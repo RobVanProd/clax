@@ -2,10 +2,10 @@
 /* Reachability: breadth-first search over REAL physics (CLAX_PHYS.stepPlayer at 120 Hz) with a small set of
    0.1 s input macros.  Anything it reports reached was reached by an actual input sequence; "not reached" only
    means this search did not find a route (enemies, bullets and vents are not simulated; spikes count as walls
-   of death, which is stricter than the game).  Exit code 1 if an exit, checkpoint or witness is not reached.
-   Usage: node tools/reach.js [levelNumber ...] [--max=N] */
+   of death, which is stricter than the game).  Exit code 1 if an exit, checkpoint, item, gold tag or witness is not reached.
+   Usage: node tools/reach.js [levelNumber ...] [--max=N] [--phases=6] */
 const { P, DB } = require('./load')(), K = P.K, TS = P.TS, STEP = 1 / 120, TICKS = 12;
-const args = process.argv.slice(2), MAX = +(args.find(a => a.startsWith('--max=')) || '--max=6000000').slice(6);
+const args = process.argv.slice(2), MAX = +(args.find(a => a.startsWith('--max=')) || '--max=12000000').slice(6);
 const count = DB.stages ? DB.stages.length : 3, which = args.filter(a => /^\d+$/.test(a)).map(a => a - 1);
 const ACTIONS = [];
 for (const x of [-1, 0, 1]) { ACTIONS.push({ x }); ACTIONS.push({ x, press: 1, hold: 1 }); ACTIONS.push({ x, hold: 1 }); }
@@ -14,6 +14,9 @@ let fail = false;
 for (let li = 0; li < count; li++) {
   if (which.length && !which.includes(li)) continue;
   const L = DB.make(li), crumbles = L.movers.filter(q => q.kind === 'crumble'), timed = [...L.movers.filter(q => q.kind !== 'crumble'), ...L.hooks.filter(h => h.ax || h.ay)];
+  // The time key is a search heuristic only. The actual platforms and
+  // hooks are always stepped with the full, unrounded simulation clock.
+  const phases = +(args.find(a => a.startsWith('--phases=')) || '--phases=6').slice(9);
   const goals = [];
   L.checkpoints.forEach((c, i) => goals.push({ kind: 'checkpoint', name: '#' + (i + 1), x: c.x, y: c.y, rx: 46, ry: 70 }));
   L.npcs.forEach(n => goals.push({ kind: 'witness', name: n.name, x: n.x, y: n.y, rx: 58, ry: 95 }));
@@ -22,16 +25,17 @@ for (let li = 0; li < count; li++) {
   if (L.boss) goals.push({ kind: 'arena', name: 'boss gate', x: L.boss.gate + 200, y: L.boss.y, rx: 140, ry: 400 });
   const bucket = new Map(), bk = (x, y) => (Math.floor(x / 256) << 12) | Math.floor((y + 512) / 256);
   for (const g of goals) for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) { const k = bk(g.x + dx * 256, g.y + dy * 256); if (!bucket.has(k)) bucket.set(k, []); bucket.get(k).push(g); }
-  const check = p => { const a = bucket.get(bk(p.x, p.y)); if (!a) return; for (const g of a) { if (g.hit) continue; if (g.r ? Math.hypot(g.x - p.x, g.y - p.y) < g.r : Math.abs(p.x - g.x) < g.rx && Math.abs(p.y - g.y) < g.ry && (!g.ground || p.grounded)) g.hit = true; } };
+  let remaining = goals.length;
+  const check = p => { const a = bucket.get(bk(p.x, p.y)); if (!a) return; for (const g of a) { if (g.hit) continue; if (g.r ? Math.hypot(g.x - p.x, g.y - p.y) < g.r : Math.abs(p.x - g.x) < g.rx && Math.abs(p.y - g.y) < g.ry && (!g.ground || p.grounded)) { g.hit = true; remaining--; } } };
   const start = Object.assign(P.makePlayer(L.start.x, L.start.y), { dashCool: 0, sinceAttack: 5 });
   const nearTimed = p => { for (const q of timed) if (Math.abs((q.baseX ?? q.cx ?? q.x) - p.x) < 700 && Math.abs((q.baseY ?? q.cy ?? q.y) - p.y) < 700) return true; return false; };
   /* state key packed into one number (< 2^53): 40px cells, coarse velocity, movement flags, and a clock phase only where the clock matters */
-  const NX = Math.ceil(L.width / 40) + 2, NY = Math.ceil((L.height + 600) / 40) + 2;
+  const NY = Math.ceil((L.height + 600) / 40) + 2;
   const key = n => { const p = n.p; let k = Math.floor(p.x / 40); k = k * NY + Math.floor((p.y + 300) / 40); k = k * 5 + Math.max(-2, Math.min(2, Math.round(p.vx / 330))) + 2; k = k * 4 + Math.max(-1, Math.min(2, Math.round(p.vy / 520))) + 1;
     k = k * 2 + (p.grounded ? 1 : 0); k = k * 3 + p.jumps; k = k * 2 + (p.swing ? 1 : 0); k = k * 2 + (p.airDash ? 1 : 0); k = k * 2 + (p.pressure < 24 ? 0 : 1);
-    k = k * 13 + (nearTimed(p) ? 1 + Math.floor(n.t * 2) % 12 : 0); let cr = 0; for (const c of n.cs) if (c[0] > 0 || c[1] > 0) { cr = 1 + Math.floor(n.t * 3) % 9; break; } return k * 10 + cr; };
+    k = k * (phases + 1) + (nearTimed(p) ? 1 + Math.floor(n.t * phases / 6) % phases : 0); let cr = 0; for (const c of n.cs) if (c[0] > 0 || c[1] > 0) { cr = 1 + Math.floor(n.t * 3) % 9; break; } return k * 10 + cr; };
   const seen = new Set(), queue = [{ p: start, t: 0, cs: crumbles.map(() => [0, 0]) }]; seen.add(key(queue[0])); let head = 0, maxX = start.x;
-  const T0 = Date.now(); while (head < queue.length && queue.length < MAX) { if (process.env.PROG && head % 20000 === 0) console.error(head, queue.length, ((Date.now() - T0) / 1000).toFixed(1) + "s", "c" + (maxX / TS).toFixed(0));
+  const T0 = Date.now(); while (remaining && head < queue.length && queue.length < MAX) { if (process.env.PROG && head % 20000 === 0) console.error(head, queue.length, ((Date.now() - T0) / 1000).toFixed(1) + "s", "c" + (maxX / TS).toFixed(0));
     const n = queue[head]; queue[head++] = null;
     for (const a of ACTIONS) {
       const p = { ...n.p, swing: n.p.swing ? { ...n.p.swing } : null }; let t = n.t, dead = false;
@@ -44,7 +48,7 @@ for (let li = 0; li < count; li++) {
       for (let i = 0; i < TICKS; i++) {
         t += STEP; P.stepMovers(L, t, STEP); p.dashCool = Math.max(0, p.dashCool - STEP); p.sinceAttack += STEP; if (p.floating) p.sinceAttack = 0; if (p.sinceAttack > .35) p.pressure = Math.min(100, p.pressure + STEP * 28);
         P.stepPlayer(p, inp, L, STEP); p.x = Math.max(30, Math.min(L.width - 30, p.x));
-        if (p.y > L.height + 220 || P.hazard(L, p)) { dead = true; break; }
+        if (P.belowCourse(L,p) || P.hazard(L, p)) { dead = true; break; }
         check(p);
       }
       if (dead) continue;
@@ -53,7 +57,7 @@ for (let li = 0; li < count; li++) {
   }
   const sum = kind => { const a = goals.filter(g => g.kind === kind); return [a.filter(g => g.hit).length, a.length, a.filter(g => !g.hit)]; };
   const miss = g => `${g.name}@c${(g.x / TS).toFixed(1)},r${(g.y / TS).toFixed(1)}`, line = [];
-  for (const kind of ['exit', 'arena', 'checkpoint', 'witness', 'item', 'tag']) { const [h, n, m] = sum(kind); line.push(`${kind} ${h}/${n}` + (m.length && kind !== 'tag' ? ` (MISSING ${m.map(miss).join(' ')})` : '')); if (h < n && ['exit', 'checkpoint', 'witness', 'arena'].includes(kind)) fail = true; }
+  for (const kind of ['exit', 'arena', 'checkpoint', 'witness', 'item', 'tag']) { const [h, n, m] = sum(kind); line.push(`${kind} ${h}/${n}` + (m.length && kind !== 'tag' ? ` (MISSING ${m.map(miss).join(' ')})` : '')); if (h < n) fail = true; }
   console.log(`[${li + 1}] ${L.name || L.biome.name}: ${line.join(' | ')}  — ${queue.length} states${queue.length >= MAX ? ' (CAP HIT)' : ''}, furthest c${(maxX / TS).toFixed(0)}/${L.cols}`);
   const mt = sum('tag')[2]; if (mt.length) console.log('     tags not reached: ' + mt.slice(0, 12).map(miss).join(' ') + (mt.length > 12 ? ` …+${mt.length - 12}` : ''));
 }
