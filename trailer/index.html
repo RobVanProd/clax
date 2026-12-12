@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#041423">
+  <title>CLAX — The Unsinkable | Watch the trailer</title>
+  <meta name="description" content="One rejected shrimp. One stolen rescue suit. One whale with a very inconvenient sneeze. Watch the 40-second trailer, then play CLAX free in your browser.">
+  <link rel="canonical" href="https://robvanprod.github.io/clax/trailer/">
+  <meta property="og:type" content="video.other">
+  <meta property="og:title" content="CLAX — The Unsinkable | Game trailer">
+  <meta property="og:description" content="Port Flounder is out of air. Its last hope is a four-inch shrimp and a whale with a tickly nose. Watch the trailer and play free.">
+  <meta property="og:url" content="https://robvanprod.github.io/clax/trailer/">
+  <meta property="og:image" content="https://robvanprod.github.io/clax/trailer/share.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Clax grins through a diving helmet beside Hiccup at the Pressure Trench Carnival.">
+  <meta property="og:video" content="https://robvanprod.github.io/clax/trailer/clax-landscape.mp4">
+  <meta property="og:video:type" content="video/mp4">
+  <meta property="og:video:width" content="1920">
+  <meta property="og:video:height" content="1080">
+  <meta property="video:duration" content="40">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../assets/paint/clax.webp">
+  <link rel="stylesheet" href="trailer.css">
+  <script src="trailer.js" defer></script>
+  <noscript>
+    <style>
+      video { background: center / cover url(poster.webp) }
+      @media (max-aspect-ratio: 4/5) { video { background-image: url(poster-vertical.webp) } }
+    </style>
+  </noscript>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+    <symbol id="gamepad" viewBox="0 0 24 24">
+      <path d="M8 5h8c3 0 4.2 2.4 5 6.7l.9 5.1a2.5 2.5 0 0 1-4.4 2.1L14.8 16H9.2l-2.7 2.9a2.5 2.5 0 0 1-4.4-2.1l.9-5.1C3.8 7.4 5 5 8 5Z"/>
+      <path d="M6 10.5h4m-2-2v4M17.6 9h.1m-3.2 3h.1"/>
+    </symbol>
+    <symbol id="share" viewBox="0 0 24 24">
+      <circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/>
+      <path d="m8.5 10.5 7-4m-7 7 7 4"/>
+    </symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path d="M6 4v16l14-8Z" fill="currentColor"/></symbol>
+    <symbol id="again" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></symbol>
+    <symbol id="save" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M3 15v5h18v-5"/></symbol>
+    <symbol id="script" viewBox="0 0 24 24">
+      <rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 12h10M7 15h5"/>
+    </symbol>
+  </svg>
+
+  <main>
+    <header>
+      <h1>
+        <a class="logo" href="../" aria-label="CLAX — The Unsinkable">
+          <img src="../assets/story/logo.webp" width="1080" height="410" alt="CLAX">
+          <span>The Unsinkable</span>
+        </a>
+      </h1>
+      <button class="share" id="share-link" hidden>
+        <svg aria-hidden="true"><use href="#share"/></svg><span>Share</span>
+      </button>
+      <a class="play-game" href="../">
+        <svg aria-hidden="true"><use href="#gamepad"/></svg>Play free
+      </a>
+    </header>
+
+    <section class="player" aria-label="CLAX game trailer">
+      <video controls playsinline preload="none" poster="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="
+             aria-label="CLAX trailer, 40 seconds" aria-describedby="synopsis">
+        <source media="(max-aspect-ratio: 4/5)" src="clax-vertical.mp4" type="video/mp4">
+        <source src="clax-landscape.mp4" type="video/mp4">
+        <source media="(max-aspect-ratio: 4/5)" src="clax-vertical.webm" type="video/webm">
+        <source src="clax-landscape.webm" type="video/webm">
+        <track kind="captions" label="English" srclang="en" src="captions.vtt">
+        <a href="clax-landscape.mp4">Watch the trailer (MP4)</a>
+      </video>
+      <button id="watch" hidden>
+        <picture>
+          <source media="(max-aspect-ratio: 4/5)" srcset="poster-vertical.webp">
+          <img src="poster.webp" alt="" fetchpriority="high" width="1672" height="941">
+        </picture>
+        <span class="watch-label">
+          <span class="disc"><svg aria-hidden="true"><use href="#play"/></svg></span>
+          <span>Watch trailer</span>
+          <span class="duration">0:40</span>
+        </span>
+      </button>
+      <a id="end-card" href="../" aria-label="Play CLAX free" hidden></a>
+      <button id="replay" hidden><svg aria-hidden="true"><use href="#again"/></svg>Replay</button>
+      <p id="error" role="alert" hidden>Can’t play the trailer here. <a href="clax-landscape.mp4">Open the MP4</a> or <a href="../">play CLAX</a>.</p>
+    </section>
+
+    <footer>
+      <p id="synopsis"><img src="../assets/paint/mail_fast.webp" alt="">41 rejection letters. One last sneeze.</p>
+      <nav aria-label="Trailer extras">
+        <a class="extra" href="#transcript" id="read"><svg aria-hidden="true"><use href="#script"/></svg>Transcript</a>
+        <a class="extra" href="#download" id="get"><svg aria-hidden="true"><use href="#save"/></svg>Download</a>
+      </nav>
+    </footer>
+  </main>
+
+  <section id="download" class="extra-content" aria-labelledby="download-title">
+    <h2 id="download-title">Take the trailer</h2>
+    <p>Both MP4s include the game address and a QR code to play.</p>
+    <a href="clax-landscape.mp4" download>
+      <svg aria-hidden="true"><use href="#save"/></svg>Landscape <span>1920 × 1080 · 45 MB</span>
+    </a>
+    <a href="clax-vertical.mp4" download>
+      <svg aria-hidden="true"><use href="#save"/></svg>Portrait <span>1080 × 1920 · 42 MB</span>
+    </a>
+  </section>
+  <section id="transcript" class="extra-content" aria-labelledby="transcript-title">
+    <h2 id="transcript-title">Trailer transcript</h2>
+    <p>A typewriter clatters. The Port Flounder Rescue Corps replies to Clax for the 41st time.</p>
+    <p><b>Rescue Corps</b> “Dear Clax, you’re too small to save anyone.”</p>
+    <p>A red stamp slams down. REJECTED.</p>
+    <p><b>Clax</b> “Fine! I’ll save everyone!”</p>
+    <p>Brass kicks in. A tiny shrimp in a huge rescue suit charges across the docks and leaps over a canal.</p>
+    <p><b>Ada</b> “The Bureau stole the town’s air!”</p>
+    <p><b>Clax</b> “I found it!”</p>
+    <p><b>Ada</b> “It’s in a whale.”</p>
+    <p>Hiccup puffs up and sneezes. Letters fly everywhere. Clax bounces into the sky, races through the Archive and dashes over a gap. There are 18 locals to rescue.</p>
+    <p><b>Ada</b> “Even your rejection letters bite.”</p>
+    <p>A tiny envelope with teeth blocks a hit.</p>
+    <p><b>Letter</b> “Denied!”</p>
+    <p>Six big bosses! A giant crab, a furious archivist and a brass colossus take turns getting snapped.</p>
+    <p><b>Director Drydock</b> “Who gave the shrimp a whale?!”</p>
+    <p><b>Clax</b> “He adopted me!”</p>
+    <p>Clax rides Hiccup through nine rings on a roller coaster. One huge sneeze sends the Refund Department reeling.</p>
+    <p><b>Announcer</b> “Clax. The Unsinkable!”</p>
+    <p>The music ends with a squeak. <a href="../">Play CLAX free</a>.</p>
+  </section>
+  <dialog aria-label="Trailer extras">
+    <form method="dialog"><button type="submit" autofocus aria-label="Close">×</button></form>
+    <div id="share-panel" hidden>
+      <h2 id="share-title">Share the trailer</h2>
+      <label for="share-url">Anyone with this link can watch and play.</label>
+      <input id="share-url" type="url" readonly>
+      <button type="button" id="copy">Copy link</button>
+      <span role="status"></span>
+    </div>
+  </dialog>
+</body>
+</html>
