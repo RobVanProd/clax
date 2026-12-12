@@ -1,45 +1,89 @@
 # CLAX — The Unsinkable
 
-Single-file HTML5 action platformer. `index.html` is the whole game (art embedded) and is what GitHub Pages serves.
+**[Play on GitHub Pages](https://robvanprod.github.io/clax/)** · Keyboard, controller or touch · No install
 
-Six expeditions across three districts:
+Forty-one rejection letters later, a four-inch shrimp has stolen a rescue suit. The suit would like a word. The town of Port Flounder would like its air back. And a whale named Hiccup has just sneezed up the mail.
 
-| # | Expedition | District art | Boss |
-|---|---|---|---|
-| 1 | Sunken Rescue Yard | yard | Foreman Clampright |
-| 2 | The Duty Canal | yard | Quartermaster Slick |
-| 3 | The Inflatable Fortress | fortress | Director Drydock |
-| 4 | The Unrecorded Archive | fortress | The Head Archivist |
-| 5 | The Admission Gates | carnival | The Head Barker |
-| 6 | Pressure Trench Carnival | carnival | The Refund Department |
+## Six ways to get into trouble
 
-## Source of truth
+| Sunken Rescue Yard | The Duty Canal |
+|---|---|
+| ![Clax crossing beneath a whale skeleton suspended from cranes](promo-art/play/yard.webp) | ![Clax jumping over the canal under a hot air balloon](promo-art/play/canal.webp) |
+| Chase lifeboats over the scrap heap or dive into the bilge of the S.S. Caution. | Dodge paddle steamers, follow the laundry line and take a ferry through customs. |
+| **The Inflatable Fortress** | **The Unrecorded Archive** |
+| ![The courtyard and its giant dog fountain](promo-art/play/fortress.webp) | ![A river of ink spirals overhead as Clax and Hiccup meet in the stacks](promo-art/play/archive.webp) |
+| Take the balloons over the courtyard or bounce up the Tower of Forms. | Drop through the mail slots. There's a whole floor of unclaimed Tuesdays. |
+| **The Admission Gates** | **Pressure Trench Carnival** |
+| ![Pufferfish in a sunset parade at the carnival gates](promo-art/play/gates.webp) | ![Clax rides Hiccup through the skeleton on the coaster route](promo-art/play/carnival.webp) |
+| Ride the seahorses or slip through a leak in a three-story queue. | Race the high coaster, ride Hiccup through the trench or risk the crumbling service platforms. |
 
-`index.html` **is** the source, plus the painted parallax backdrops in `assets/backdrops/` (`<level>_far.webp`, `<level>_mid.webp`). The game loads those in the background and falls back to the paintings embedded in `index.html` if they are missing, so the single file still runs on its own. Comments inside it mention `src/game/`, `tools/build.js`, `docs/LEVEL_DESIGN.md` and
-`tools/cut_rig.py`; none of those files exist in this repository, and the only other copy of the game (the build 0.1
-package) is an older single-file build with a different level format and none of the v0.2 movement. Edit `index.html`
-directly. The file is line-oriented: line 14 is the embedded art (1.8 MB, do not open it in an editor that reflows),
-everything after it is ordinary readable JavaScript in four `<script>` blocks: physics, world data, audio, game.
+Every expedition is available from **Stage select**. **Continue** returns to the start of your current expedition. Checkpoints last until you leave that stage.
+
+* Touch stranded locals for help in the boss arena. The **Rescue log** has clues for all 18. Bring everyone home across as many runs as you like to see the full ending.
+* Each stage has a hidden postcard. Find one to unlock four panoramas and a little local history in **Stage select → Postcards**.
+* Get a living rejection letter every 41 gold tags. It will deny your next hit or fall. A suspicious brass whistle is also worth a snap.
+* Best scores, settings, rescues, postcards and campaign progress stay in this browser. The game reads the older three-stage and six-stage saves. You can play with storage disabled, but progress resets when the page closes.
+
+## Controls
+
+| Action | Keyboard | Standard controller |
+|---|---|---|
+| Move | A / D or ← / → | Left stick or D-pad |
+| Jump, double jump, wall kick | Space, W, Z or ↑ | A |
+| Snap, return a shot, grab a ring | J or X | X or RB |
+| Aim straight up while stationary | Hold I and snap | Up and X |
+| Dash | K, Shift or C | B or LB |
+| Burst | Q, L or E | Y |
+| Drop through a thin deck | S or ↓ plus jump | Down and A |
+| Pause or resume | Esc or P | Start |
+| Mute, fullscreen | M, F | Pause menu and on-screen controls |
+
+Hold the second jump to float. Tap Snap near a ring while airborne, steer to swing and jump to release. Hold Snap to keep firing. Stop firing to refill air. A yellow segment buys a Burst. Dodge a boss's big move and snap during recovery for double damage.
+
+Jump on Hiccup's plunger for a lift or snap him forward. On the four longer rides, hold Jump to rise, Down to dive and Dash to hop off. Aim for the bonus rings.
+
+On a phone, landscape gives the clearest view. **Settings** includes touch controls, audio, camera shake and Rescue Assist. Assist gives Clax ten hull points and halves damage starting on the next stage or respawn.
+
+## Run locally
+
+Serve the repository root and open [localhost:8000](http://localhost:8000/).
+
+```sh
+python3 -m http.server 8000 --bind 127.0.0.1
+```
+
+GitHub Pages serves the root of `main` directly. Keep `index.html` and `assets/` together. The embedded art lets the game run if external files fail to load. The full paintings, illustrated cast and custom fonts load from the adjacent folders.
 
 ## Checks
 
-The physics and level data inside `index.html` are pure (no DOM), so the tools load them straight from the built file.
+The level data and 120 Hz physics are plain JavaScript. The first two checks need only Node.js.
 
-```
-node tools/audit.js        # static placement: every grounded prop/enemy stands on a surface, nothing is inside terrain
-node tools/reach.js [n…]   # reachability: BFS over the real 120 Hz physics; exit, checkpoints, witnesses, items, tags
-node tools/soak.js         # runtime: headless game, every enemy watched for 20 s (needs Playwright + Chromium)
-node tools/touch.js        # phone layout: control sizes and real touch input at three phone sizes (needs Playwright)
+```sh
+node tools/audit.js
+node tools/reach.js 1       # One stage. Omit the number for all six.
 ```
 
-`audit.js` runs in well under a second and should gate every level edit. `reach.js` takes a few minutes per level.
-What each one does **not** prove is stated in its header comment — in particular `reach.js` ignores enemies,
-projectiles and vents, so it shows a route exists, not that the route is fair.
+The audit checks terrain, props, patrols, moving platforms and ride clearances. The reachability search can take tens of minutes per stage. It searches for each goal individually, treats spikes as lethal and omits enemies, shots and vents. The campaign replay also exercises combat.
 
-## Level authoring notes
+With the server running, install Playwright for the browser checks. If you already have Chromium, set `CHROMIUM_PATH` to its executable instead of downloading it.
 
-* Anything that stands on the ground (`E` walkers, `cp`, `npc`, `sign`, `crate`, `spring`, `vent`, `item`, `start`, and the
-  `flag` / `lamp` / `crane` / `tent` / `buoy` decos) is resolved in `builder.done()`, after all terrain exists. The row you
-  pass is only where the downward search starts, so placement order relative to `R`/`C`/`T` no longer matters.
-* Fliers (`buoy`, `torpedo`, `puffer`) use the row literally. Leave room for their patrol envelope; `audit.js` checks it.
-* Campaign order, names and stage-select copy live in the `stages` table next to `make()`.
+```sh
+npm install --no-save --package-lock=false playwright
+npx playwright install chromium
+export CLAX_URL=http://127.0.0.1:8000/
+node tools/campaign.js    # Normal difficulty, six stages, all rescues, full ending and reload
+node tools/postcards.js   # Six optional routes, 24 pictures, captions and saving
+node tools/mechanics.js   # Rings, parries, letters, perfect rides, solo bosses and standard ending
+node tools/recovery.js    # Pit falls, wall kicks, checkpoints, retries and mail slots
+node tools/scenery.js     # Rapid transitions, art lifetime and the musical props
+node tools/interface.js   # Controller input, save migration, assist and fallback art
+node tools/touch.js       # Multitouch and three mobile layouts
+node tools/soak.js        # Terrain checks during enemy movement
+```
+
+## Editing the game
+
+* Edit `index.html` directly. There is no build step. Avoid reflowing the large `CLAX_ASSETS` data block. The scripts after it contain the physics, world data, audio and game loop. `tools/load.js` reads the physics and world scripts from that same file.
+* Campaign order, names and stage cards live in `stages`. World coordinates use 64-pixel tiles. The builder resolves grounded actors and props after terrain is complete. For flying enemies, leave room for the entire patrol. Check `crossings` when changing a gap and `addWhales` when changing a ride.
+* The `vistas` table sets the camera boundaries between scenery paintings. Keep its order aligned with `postcards`. The parallax layers live under `assets/vistas/` and `assets/backdrops/`. Materials, arena paintings, story panels, stage thumbnails and character cels have separate folders under `assets/`.
+* New illustrations are original AI-assisted artwork prepared for this game and exported as WebP. Bangers and Lilita One are bundled with their [OFL licenses](assets/fonts/). The screenshots above come from the normal-difficulty replay.

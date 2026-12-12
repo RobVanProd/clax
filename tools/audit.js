@@ -24,6 +24,51 @@ for (let i = 0; i < n; i++) {
       if (P.boxSolid(L, e.x - e.w * .3, e.y - e.h * .8, e.x + e.w * .3, e.y - 40)) out.push(`${k} body IN TERRAIN at ${cr(e.x, e.y)}`);
     }
   }
+  // A player can stand on the last 12 px beyond a moving deck. Sweep the
+  // entire orbit, with standing room for the suit at both extremes.
+  for (const pit of L.pits) {
+    if (pit.x < 0 || pit.x+pit.w > L.width || pit.bottom >= L.height) out.push('Pit out of bounds at '+cr(pit.x,pit.y));
+    for (let dx=TS/2; dx<pit.w; dx+=TS) {
+      if (P.groundBelow(L,pit.x+dx,pit.bottom,L.height)!==null ||
+          P.pointSolid(L,pit.x+dx,pit.bottom)) out.push('Pit cuts off terrain at '+cr(pit.x+dx,pit.bottom));
+    }
+  }
+  const margin = P.makePlayer(0,0).w / 2 + 12;
+  const blocked = new Set();
+  for (let f = 0; f < 1500; f++) {
+    P.stepMovers(L, f / 60, 0);
+    for (const q of L.movers) {
+      if (!blocked.has(q) && L.pits.some(pit => q.x < pit.x+pit.w && q.x+q.w > pit.x && q.y > pit.bottom-3*TS)) {
+        blocked.add(q);
+        out.push('Not enough recovery space under '+q.kind+' at '+cr(q.x,q.y));
+      }
+      if (blocked.has(q) || !P.boxSolid(L, q.x-margin, q.y-P.K.standH,
+          q.x+q.w+margin, q.y-2)) continue;
+      blocked.add(q);
+      out.push(`No headroom on ${q.kind} at ${cr(q.x,q.y)}`);
+    }
+  }
+  if (L.pickups.filter(it => it.kind === 'postcard').length !== 1) out.push('Expected one hidden postcard');
+  P.stepMovers(L, 0, 0);
+  for (const q of L.whales) {
+    if (P.boxSolid(L, q.x - 41, q.y - 89, q.x + 41, q.y - 10)) out.push(`Hiccup in terrain at ${cr(q.x, q.y)}`);
+    if (!q.route) continue;
+    // Sample both extremes of steering and the space occupied by Clax above the whale.
+    for (const offset of [-134, -67, 0, 67, 134]) {
+      const end = q.route.at(-1).x;
+      for (let x = q.x; x < end + 10; x += 10) {
+        const col = Math.min(end, x);
+        const y = DB.rideLimit(L, col, DB.trackY(q, col) + offset);
+        if (!Number.isFinite(y) || P.boxSolid(L, col - 32, y - 204, col + 32, y - 5)) {
+          out.push(`Ride crosses terrain at ${cr(col, y)}, offset ${offset}`);
+          break;
+        }
+      }
+    }
+  }
+  grounded('whistle', L.whistle, 24);
+  if (P.boxSolid(L, L.whistle.x - 37, L.whistle.y - 105, L.whistle.x + 37, L.whistle.y - 5))
+    out.push('Whistle intersects terrain at ' + cr(L.whistle.x, L.whistle.y));
   for (const c of L.checkpoints) grounded('checkpoint', c, 20);
   for (const c of L.npcs) grounded(`npc:${c.name}`, c, 20);
   for (const c of L.signs) grounded('sign', c);
@@ -32,6 +77,14 @@ for (let i = 0; i < n; i++) {
   for (const c of L.vents) grounded('vent', c, 20);
   for (const d of L.deco) if (['flag', 'crane', 'tent', 'buoy'].includes(d.t) || d.t === 'lamp' && !d.hang) grounded(`deco:${d.t}`, d);
   for (const d of L.deco) if (d.t === 'lamp' && d.hang && !P.pointSolid(L, d.x, d.y - 6) && !L.deco.some(q => q.t === 'pipe' && d.x >= q.x && d.x <= q.x + q.w * TS && Math.abs(d.y - q.y) < 20)) out.push(`deco:hanging lamp NOT UNDER A CEILING OR PIPE at ${cr(d.x, d.y)}`);
+  // A trail laid out before terrain is final can land on a higher deck.
+  for (let j = 0; j < L.pickups.length; j++) {
+    const a = L.pickups[j];
+    for (const b of L.pickups.slice(j+1)) {
+      const min = a.kind === 'postcard' || b.kind === 'postcard' ? 86 : 47;
+      if (Math.hypot(b.x-a.x, b.y-a.y) < min) out.push(`Overlapping ${a.kind} and ${b.kind} at ${cr(a.x,a.y)} / ${cr(b.x,b.y)}`);
+    }
+  }
   for (const it of L.pickups) if (P.pointSolid(L, it.x, it.y)) out.push(`pickup:${it.kind} IN TERRAIN at ${cr(it.x, it.y)}`);
   for (const it of L.pickups) if (it.kind !== 'tag' && !onSurface(it.x, it.y + 56)) out.push(`pickup:${it.kind} FLOATING at ${cr(it.x, it.y)} (${gap(it.x, it.y + 56)})`);
   grounded('start', L.start); grounded('exit', L.exit, 40); if (L.boss) grounded('boss', L.boss.fly ? { x: L.boss.x, y: L.exit.y } : L.boss);
