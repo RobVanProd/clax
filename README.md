@@ -1,8 +1,12 @@
 # CLAX — The Unsinkable
 
-**[Play on GitHub Pages](https://robvanprod.github.io/clax/)** · Keyboard, controller or touch · No install
+**[Play on GitHub Pages](https://robvanprod.github.io/clax/)** · **[Watch the trailer](https://robvanprod.github.io/clax/trailer/)** · Keyboard, controller or touch · No install
 
 Forty-one rejection letters later, a four-inch shrimp has stolen a rescue suit. The suit would like a word. The town of Port Flounder would like its air back. And a whale named Hiccup has just sneezed up the mail.
+
+[![Watch the 40-second trailer for CLAX — The Unsinkable. Hiccup and Clax at the Pressure Trench Carnival.](trailer/share.jpg)](https://robvanprod.github.io/clax/trailer/)
+
+The [trailer page](https://robvanprod.github.io/clax/trailer/) includes captions, a transcript and a clickable **Play free** end card. The [landscape](https://robvanprod.github.io/clax/trailer/clax-landscape.mp4) and [portrait](https://robvanprod.github.io/clax/trailer/clax-vertical.mp4) MP4s carry a QR code and the game address for sharing.
 
 ## Six ways to get into trouble
 
@@ -79,6 +83,7 @@ node tools/scenery.js     # Rapid transitions, art lifetime and the musical prop
 node tools/interface.js   # Controller input, save migration, assist and fallback art
 node tools/touch.js       # Multitouch and three mobile layouts
 node tools/soak.js        # Terrain checks during enemy movement
+node tools/trailer.js     # Player, captions, rotation, replay and links in both directions
 ```
 
 ## Editing the game
@@ -86,4 +91,5 @@ node tools/soak.js        # Terrain checks during enemy movement
 * Edit `index.html` directly. There is no build step. Avoid reflowing the large `CLAX_ASSETS` data block. The scripts after it contain the physics, world data, audio and game loop. `tools/load.js` reads the physics and world scripts from that same file.
 * Campaign order, names and stage cards live in `stages`. World coordinates use 64-pixel tiles. The builder resolves grounded actors and props after terrain is complete. For flying enemies, leave room for the entire patrol. Check `crossings` when changing a gap and `addWhales` when changing a ride.
 * The `vistas` table sets the camera boundaries between scenery paintings. Keep its order aligned with `postcards`. The parallax layers live under `assets/vistas/` and `assets/backdrops/`. Materials, arena paintings, story panels, stage thumbnails and character cels have separate folders under `assets/`.
+* The 40-second trailer combines captured gameplay with the HUD hidden, illustrated interludes, an original arrangement of the Yard theme and synthesized dialogue. The score uses [FluidR3 GM](https://packages.debian.org/trixie/fluid-soundfont-gm), and the voices use [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M). The two 1080p MP4s run at 60 fps. Data Saver, slower networks and browsers without MP4 support can use the 540p WebM versions at 30 fps. If you replace the videos, keep the timing of the Play free button in sync with the player in `trailer/`.
 * New illustrations are original AI-assisted artwork prepared for this game and exported as WebP. Bangers and Lilita One are bundled with their [OFL licenses](assets/fonts/). The screenshots above come from the normal-difficulty replay.

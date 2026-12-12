@@ -27,6 +27,11 @@ h1,h2,h3{font:400 68px/1 var(--display);letter-spacing:2px}
 .title-screen.homecoming{background-image:linear-gradient(90deg,#01132677,transparent 56%),url(assets/story/homecoming.webp)}
 #hero-render{position:absolute;right:14px;top:23px;width:710px;height:674px;object-fit:contain}
 .painted #hero-render{display:none}
+.trailer-link{position:absolute;right:34px;bottom:28px;display:inline-flex;align-items:center;gap:10px;padding:0 21px;height:50px;border-radius:27px;border:3px solid #ffe99a;color:var(--cream);background:#061525ed;font:22px var(--label);text-decoration:none;box-shadow:0 4px var(--ink)}
+.trailer-link svg{width:1em;height:1em;color:var(--gold)}
+.trailer-link:hover,.trailer-link:focus-visible{color:var(--gold);background:var(--ink)}
+.trailer-link:focus-visible{outline:4px solid white;outline-offset:5px}
+.touch-ui .trailer-link{height:78px;font-size:31px;border-radius:42px;right:24px;bottom:20px;padding:0 26px}
 .title-copy{position:absolute;left:30px;top:47px;width:532px;text-align:center}
 .brand{transform:rotate(-2deg);height:210px;position:relative;font-size:206px;color:var(--gold);text-shadow:0 10px 0 #95371f,0 17px 0 var(--ink);filter:drop-shadow(0px 8px 1px #010e1eac)}
 #logo{width:100%;height:100%;object-fit:contain;animation:drift 4.5s ease-in-out infinite alternate}
@@ -205,6 +210,7 @@ select{background:var(--blue);border:2px solid #80cabe;padding:4px 16px;border-r
       <div class="button-row"><button class="button" id="open-guide">How to play</button><button class="button" id="open-settings">Settings</button></div>
     </div>
   </div>
+  <a class="trailer-link" href="trailer/"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M5 2v20l17-10z"/></svg>Watch trailer</a>
 </section>
 <section id="stage-screen" class="screen wide-screen" hidden>
   <header><h2>Stage select</h2><p>Port Flounder</p><button class="button" id="open-album">Postcards</button><button class="button back-top" data-back>Back</button></header>
@@ -1736,7 +1742,7 @@ function navigateMenu(dir) {
   };
   const [x, y] = center(here);
   let choice = here, cost = Infinity;
-  for (const el of document.querySelectorAll('.screen:not([hidden]) :is(button,input,select)')) {
+  for (const el of document.querySelectorAll('.screen:not([hidden]) :is(button,input,select,.trailer-link)')) {
     if (el.offsetParent === null || el === here) continue;
     const [xx, yy] = center(el), dx = xx - x, dy = yy - y;
     const forward = step ? dx * step : dy * (dir === 'up' ? -1 : 1);
