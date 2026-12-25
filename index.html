@@ -828,7 +828,7 @@ const enemyInfo = {
   puffer: { name: 'Puffer Barker', hp: 3, w: 90, h: 100, speed: 47, kind: 'puffer', score: 175 },
   carnival: { name: 'Ticket Collector', hp: 5, w: 104, h: 121, speed: 64, kind: 'walk', score: 250 } };
 const bosses = [
-  { sprite: 'crab', art: 'clampright', name: 'FOREMAN CLAMPRIGHT', title: 'Certified to make things worse.', hp: 86, w: 232, h: 202, kind: 'clamp' },
+  { sprite: 'crab', art: 'clampright', name: 'FOREMAN CLAMPRIGHT', title: 'Certified to make things worse.', hp: 78, w: 232, h: 202, kind: 'clamp' },
   { sprite: 'warden', art: 'drydock', name: 'DIRECTOR DRYDOCK', title: 'There is a form for that explosion.', hp: 116, w: 200, h: 278, kind: 'director' },
   { sprite: 'carnival', art: 'refund', name: 'THE REFUND DEPARTMENT', title: 'Your safety is our recurring revenue.', hp: 156, w: 286, h: 302, kind: 'refund' },
   { sprite: 'eel', art: 'slick', name: 'QUARTERMASTER SLICK', title: 'Everything here is salvage. Including you.', hp: 94, w: 186, h: 258, kind: 'looter' },
@@ -2872,10 +2872,10 @@ function damageEnemy(e, d, x, ignore = false) {
   if (boss && e.kind === 'refund' && !e.unplugged && e.hp <= e.maxHp * .5) {
     e.hp = e.maxHp * .5; startVacuum(e); return;
   }
-  // Half a hull is as far as any one blow can take him. Then the room joins in.
-  if (boss && e.kind !== 'refund' && !e.shifted && e.hp <= e.maxHp * .5) {
-    e.hp = e.maxHp * .5; openRoom(e); return;
-  }
+  // Half a hull is as far as any one blow can take him. Then the room joins in. The Refund Department has just been
+  // unplugged by then, so that opening is allowed to hurt.
+  const floor = e.maxHp * (e.kind === 'refund' ? .4 : .5);
+  if (boss && !e.shifted && e.hp <= floor) { e.hp = floor; openRoom(e); return; }
   if (e.hp <= 0) {
     e.hp = 0; e.dead = true; e.death = 0; e.deathDir = Math.sign(e.x - x) || 1; G.kills++; G.combo++; G.comboTime = 4; G.bestCombo = Math.max(G.bestCombo, G.combo); const score = (e.score || 1500) * Math.min(8, G.combo); G.score += score; floater('+' + score, e.x, e.y - e.h, '#ffe0a3', 25);
     particles(e.x, e.y - e.h * .45, boss ? 65 : 23, '#ffb45e', 240); G.player.over = clamp(G.player.over + 7, 0, 100);
@@ -3189,7 +3189,7 @@ function contact(e) {
   if (Math.abs(e.x - p.x) < e.w * .36 + p.w * .42 && p.y > e.y - e.h * .85 && p.y - p.h < e.y - 8) {
     if (p.py <= e.y - e.h * .6 && p.vy > 100 && e.kind !== 'turret') { damageEnemy(e, 3, p.x, true); p.vy = held.has('jump') ? -760 : -560; p.grounded = false; p.jumps = 1; p.airDash = false; p.floatSpent = false; p.cut = true; p.bounce = .2; audio.fx('double'); rigKick(0, 14); }
     else if (p.dashTime > 0) { if (!e.dashHit || G.time - e.dashHit > .4) { e.dashHit = G.time; damageEnemy(e, 2, p.x, true); } }
-    else damagePlayer(1, e.x);
+    else if (e.attackPhase !== 'recover') damagePlayer(1, e.x);   // a dazed boss is an opening, not a wall
   }
 }
 const rally = {
@@ -3514,6 +3514,8 @@ function openRoom(e, again = false) {
     G.hitstop = .2; punch(.08); shake(13); audio.fx('boss');
     impact(e.x, e.y - e.h * .5, 380); particles(e.x, e.y - e.h * .5, 46, f.glow, 380);
     G.radioQueue = []; say(f.shift, e.art.toUpperCase(), true);
+    // The first-aid kit he was sitting on lands at Clax's feet.
+    if (p.hp < p.maxHp) G.level.pickups.push({ x: p.x + clamp(e.x - p.x, -64, 64), y: e.floor - 56, kind: 'health' });
   }
   toast(f.name, f.hint, 3.4);
   soon(e, .5, () => throwLever(e));
@@ -3575,7 +3577,7 @@ function updateBoss(e, dt) {
   if (e.dir !== e.face) { if (e.face !== undefined) e.turn = .22; e.face = e.dir; } e.turn = Math.max(0, (e.turn || 0) - dt); e.fire = Math.max(0, (e.fire || 0) - dt);
   if (e.vacuum) { vacuum(e, dt); return; }
   // Second try after a relocation: he keeps his dents, and the room starts again from cold.
-  if (e.act !== 2 && e.attackPhase === 'idle' && e.hp <= e.maxHp * .5) openRoom(e, e.shifted);
+  if (e.act !== 2 && e.attackPhase === 'idle' && e.hp <= e.maxHp * .5) { if (e.intro > .4) return; openRoom(e, e.shifted); }
   if (e.act === 2) runRoom(e, dt, rage); else { for (const q of e.queue ||= []) if ((q.t -= dt) <= 0) q.f(); e.queue = e.queue.filter(q => q.t > 0); }
   if (e.dead) return;
   if (e.fly && !e.dive) e.y = ease(e.y, e.originY + Math.sin(e.t * 1.7) * 16, 3, dt);
