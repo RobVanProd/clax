@@ -693,17 +693,17 @@ const biomes = [
   { id: 'carnival', name: 'Pressure Trench Carnival', subtitle: 'NO REFUNDS. NO ESCAPE.', tag: '03 / THE LAST RELIEF VALVE', sky: ['#160e32', '#43204d'], deep: '#110e29', haze: '#4e2d69', accent: '#ef95de', floor: '#3c2852', edge: '#f4bf59', shadow: '#1e1634', tex: 'purple', wall: '#150d26', cap: '#f0b84f', capDark: '#4a2060', fog: 'rgba(70,36,110,' }];
 
 const lines = {
-  snap: ['Stand back! I am almost qualified!', 'I read HALF the warning!', 'That was a controlled catastrophe.', 'Your concern has been ignored.', 'Not stolen. Urgently reassigned.', 'I brought my own applause.', 'Put that on my heroic record.'],
-  dash: ['A perfectly normal walking speed.', 'No brakes. Strong opinions.', 'Coming through! Eventually!', 'Momentum is a recommendation.'],
-  hurt: ['That part was rented!', 'Minor setback. Major complaint.', 'My dignity has a warranty!', 'I felt that in my paperwork.'],
-  rescue: ['Safety third. People first.', 'One rescue. Hold the paperwork.', 'You are welcome. Tell everybody.', 'Nobody sinks on my shift!'],
-  ada: ['Impact detected. Ego remains intact.', 'Rescue successful. Dignity unrecoverable.', 'I have logged that as a landing.', 'Congratulations. You are now the hazard.'],
-  burst: ['EMERGENCY! ME!', 'Warning labels are just spoilers.', 'I am the flotation device!'],
-  death: ['Still unsinkable. Temporarily elsewhere.', 'Please disregard the previous landing.', 'The suit survived. My argument did not.'],
-  swing: ['I meant to grab that!', 'Rated for wreckage. I qualify.', 'Wheee— I mean. Tactical.'],
-  float: ['I am the flotation device!', 'Inflating the ego. And the suit.', 'Technically this is still falling.'],
-  fall: ['I have logged that as a shortcut.', 'Depth assessment: more than expected.'],
-  idle: ['Heroes do not tap their feet. This is a patrol.', 'ADA, how do I look? Do not answer.', 'Any moment now, someone will need me.'],
+  snap: ['Stand back! I am almost qualified!', 'I read HALF the warning!', 'That was a controlled catastrophe.', 'Your concern has been ignored.', 'Not stolen. Urgently reassigned.', 'I brought my own applause.', 'Put that on my heroic record.', 'That was a warning shot. The warning was the shot.', 'Consider yourself politely pinched.', 'I have never been taller.'],
+  dash: ['A perfectly normal walking speed.', 'No brakes. Strong opinions.', 'Coming through! Eventually!', 'Momentum is a recommendation.', 'I left my shadow a note.', 'Late for something I haven’t thought of yet.', 'The floor was only slowing me down.'],
+  hurt: ['That part was rented!', 'Minor setback. Major complaint.', 'My dignity has a warranty!', 'I felt that in my paperwork.', 'Ow! In triplicate!', 'I don’t even HAVE ribs, and that was one of them!', 'That’s going in the diary. In crayon.'],
+  rescue: ['Safety third. People first.', 'One rescue. Hold the paperwork.', 'You are welcome. Tell everybody.', 'Nobody sinks on my shift!', 'Hop in. It’s roomy. It’s mostly nerve.', 'You’re saved. There’s a small amount of dancing.'],
+  ada: ['Impact detected. Ego remains intact.', 'Rescue successful. Dignity unrecoverable.', 'I have logged that as a landing.', 'Congratulations. You are now the hazard.', 'A new dent. I shall call it Gerald.', 'Your pulse is playing a polka.', 'I felt nothing. I was built that way. I resent it.'],
+  burst: ['EMERGENCY! ME!', 'Warning labels are just spoilers.', 'I am the flotation device!', 'I’VE BEEN HOLDING THAT SINCE TUESDAY!', 'Everybody out of the shrimp!'],
+  death: ['Still unsinkable. Temporarily elsewhere.', 'Please disregard the previous landing.', 'The suit survived. My argument did not.', 'I saw a light. It asked for my licence.', 'I’ve met the seabed. We’ve agreed to see other people.'],
+  swing: ['I meant to grab that!', 'Rated for wreckage. I qualify.', 'Wheee— I mean. Tactical.', 'I’m a chandelier now. Respect it.', 'My arm is having an adventure without me.'],
+  float: ['I am the flotation device!', 'Inflating the ego. And the suit.', 'Technically this is still falling.', 'Nobody tell gravity.', 'I am a cloud with a job.'],
+  fall: ['I have logged that as a shortcut.', 'Depth assessment: more than expected.', 'The bottom has asked us to stop visiting.', 'We appear to have discovered down.', 'Filed under swimming, vertical.'],
+  idle: ['Heroes do not tap their feet. This is a patrol.', 'ADA, how do I look? Do not answer.', 'Any moment now, someone will need me.', 'If I stand very still I become a landmark.', 'ADA, do shrimp have knees? Don’t tell me.', 'My left antenna says we should leave. My left antenna is a coward.'],
 };
 
 /* A district is a chapter. An optional third value
@@ -1040,7 +1040,7 @@ function yard() {
   T(153, 14, 'D15');                      // the bow, one long slide
   B.whistle(107,28,'KLAK!');
   B.area(107, 'THE S.S. CAUTION', 'Never sailed. Too risky.');
-  B.radio(108, [['DOT', 'The S.S. Caution. Built to evacuate the whole harbor. Never sailed. Too risky.'], ['ADA', 'Hull breach ahead. I recommend not making a second one.']]);
+  B.radio(108, [['DOT', 'The S.S. Caution. Built to evacuate the whole harbor. Never sailed. Too risky.'], ['ADA', 'Hull breach ahead. The ship is embarrassed about it. Try not to stare.']]);
   E('eel', 116, 24); B.crate(113, 24); B.crate(119, 24); B.tags(114, 24.2, 4); B.tags(112, 28.2, 9);
   B.hint(120, 'Drop through the hatch for the bilge. Someone is knocking.', 'Or jump the gap and keep going. Rescues are optional, and worth it.', 26, 30);
   B.npc(112, 33, 'MABEL', 'cook of a ship that never left', 'I have been making soup for a voyage since March.');
@@ -1305,7 +1305,7 @@ function canal() {
   B.hint(44, 'Hop on Hiccup for the express ferry.', 'Steer through bubble rings for a bonus. Or take the barges.');
   B.mover(54.5, 29, 3, { ax: 3.2, speed: .8 }); B.tags(52, 27.8, 5, 2, 0);
   E('turret', 64, 26); deck(62, 24, 3); B.npc(63, 22, 'BARNABY', 'ferryman, technically still on shift', 'I kept the ferry running. Nobody told it the canal was closed.'); B.tags(62, 23.2, 3);
-  B.radio(62, [['ADA', 'Customs manifest, barge four: "public air pump, one, dismantled". Barge five: "the rest of it".']]);
+  B.radio(62, [['ADA', 'Customs manifest, barge four: "public air pump, one, dismantled". Barge five: "the rest of it".'], ['SLICK', 'Barge six is a pineapple. I don’t discuss barge six.']]);
   B.hook(69.5, 22.4); B.hook(75.5, 22.4, { ax: 1.4, speed: 1 }); B.mover(70, 29, 2.5, { ax: 3.4, speed: .75 }); B.arc(66.5, 25.6, 9, 13, -1.2);
   B.cp(82, 26); B.item('health', 83.5, 26);
   B.crumble(86, 28, 2); B.crumble(89.5, 28, 2); B.arc(85, 26.8, 6, 7, 1.4); E('torpedo', 89, 24.2);
@@ -1346,7 +1346,7 @@ function canal() {
   B.mover(172.1,28,2.8,{ax:.45,ay:1.7,speed:1.45,phase:Math.PI});
 
   B.area(141, 'THE LOCK GATES', 'Raised for inspection. Lowered for a fee.');
-  B.radio(143, [['DOT', 'Past the lock gates is the fortress road. Old Sal mends nets up on the gate mast. She will have seen everything.'], ['ADA', 'A witness with elevation. Useful. Also inconvenient.']]);
+  B.radio(143, [['DOT', 'Past the lock gates is the fortress road. Old Sal mends nets up on the gate mast. She will have seen everything.'], ['ADA', 'I can hear her needles from here. She is knitting us. We come out rather well.']]);
   B.trail(141, 151, 22, 1.5); E('eel', 149, 23); B.arc(151.5, 23.8, 6, 5, 1.6); E('buoy', 154.5, 20.4);
   B.vent(158.5, 23, .3); B.item('pressure', 160, 23); B.trail(161, 165, 22, 1.5);
   B.hook(169, 21.6); B.hook(173, 21.6); B.arc(166, 24.4, 8, 9.5, -1.2);
@@ -1418,7 +1418,7 @@ function archive() {
   // -- The Dead Letter Office
   T(61, 40, 'F6 G5 O4 G5 F6 S2 F8 G12 F6 U2 F7 G7 F9');
   B.cp(63, 38); B.area(61, 'THE DEAD LETTER OFFICE', 'Every complaint ever posted. None of them opened.', 28, 46);
-  B.radio(64, [['ADA', 'These are complaints addressed to the Bureau. Delivery status: "pending", since the building was inflated.']], 28, 46);
+  B.radio(64, [['ADA', 'These are complaints addressed to the Bureau. Delivery status: "pending", since the building was inflated.'], ['CLAX', 'Do any of them start “Dear Clax”?'], ['ADA', 'Forty-one. Those were delivered twice.']], 28, 46);
   B.trail(61, 66, 36, 1.5); B.arc(66.5, 38.6, 5, 5, 2.4); B.arc(75.5, 38.6, 5, 5, 2.4); E('torpedo', 73.5, 35);
   E('warden', 84, 38); B.crate(82, 38);
   E('guard', 90, 40); B.vent(92.5, 40, .5); B.item('pressure', 88, 40); B.trail(90, 94, 38, 1.5);
@@ -1497,7 +1497,7 @@ function gates() {
   B.radio(86,[['BO','That’s my balloon gas! Quick, say something!'],['CLAX','I sound EXACTLY like a shrimp.']],13,18.2);
 
   B.area(57, 'THE SWITCHBACK QUEUE', 'The front of the line is a rumour.', 10, 31);
-  B.radio(60, [['ADA', 'Queue management: three floors of rope line. The front of each queue is, by design, the back of the next.']], 24, 30);
+  B.radio(60, [['ADA', 'Queue management: three floors of rope line. The front of each queue is, by design, the back of the next.'], ['CLAX', 'What happens if you get to the front?'], ['ADA', 'You are thanked, and turned round.']], 24, 30);
   E('carnival', 70, 28); E('puffer', 80, 27.4); B.tags(62, 29.2, 12); B.crate(66, 28);
   B.hint(88, 'Lifts on the right, bubble jets on the left.', '', 26, 30);
   E('eel', 76, 22); E('turret', 67, 22); B.tags(70, 23.2, 2); B.tags(73, 23.2, 9); B.npc(84, 22, 'BO', 'balloon seller, balloons confiscated as unlicensed air', 'They charged me rent on my own balloons. Then they popped them, for my safety.'); B.item('pressure', 72, 22);

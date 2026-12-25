@@ -10,7 +10,7 @@ const { launch, gameUrl } = require('./browser');
     const min = name.includes('portrait') ? 22 : 26;
     await small('title', min);
     await pg.tap('#open-guide'); await small('how to play', min); await pg.tap('#guide-screen [data-back]');
-    await pg.tap('#open-log'); await small('rescue log', min); await pg.tap('#log-screen [data-back]');
+    await pg.tap('#open-log'); await small('rescue log', min); await pg.tap('#open-breaths'); await small('loose breaths', min); await pg.tap('#breath-screen [data-back]'); await pg.tap('#log-screen [data-back]');
     await pg.tap('#open-settings'); await small('settings', min); await pg.tap('#settings-screen .button.primary');
     await pg.tap('#choose-stage'); await small('stage select', min);
     await pg.tap('#open-album'); await small('postcard album', min);
