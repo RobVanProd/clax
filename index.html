@@ -828,12 +828,12 @@ const enemyInfo = {
   puffer: { name: 'Puffer Barker', hp: 3, w: 90, h: 100, speed: 47, kind: 'puffer', score: 175 },
   carnival: { name: 'Ticket Collector', hp: 5, w: 104, h: 121, speed: 64, kind: 'walk', score: 250 } };
 const bosses = [
-  { sprite: 'crab', art: 'clampright', name: 'FOREMAN CLAMPRIGHT', title: 'Certified to make things worse.', hp: 52, w: 232, h: 202, kind: 'clamp' },
-  { sprite: 'warden', art: 'drydock', name: 'DIRECTOR DRYDOCK', title: 'There is a form for that explosion.', hp: 78, w: 200, h: 278, kind: 'director' },
-  { sprite: 'carnival', art: 'refund', name: 'THE REFUND DEPARTMENT', title: 'Your safety is our recurring revenue.', hp: 104, w: 286, h: 302, kind: 'refund' },
-  { sprite: 'eel', art: 'slick', name: 'QUARTERMASTER SLICK', title: 'Everything here is salvage. Including you.', hp: 60, w: 186, h: 258, kind: 'looter' },
-  { sprite: 'guard', art: 'archivist', name: 'THE HEAD ARCHIVIST', title: 'Your incident has been filed under "never happened".', hp: 68, w: 214, h: 258, kind: 'archivist' },
-  { sprite: 'puffer', art: 'barker', name: 'THE HEAD BARKER', title: 'Step right up. Stay right down.', hp: 64, w: 226, h: 254, kind: 'barker', fly: true }];
+  { sprite: 'crab', art: 'clampright', name: 'FOREMAN CLAMPRIGHT', title: 'Certified to make things worse.', hp: 78, w: 232, h: 202, kind: 'clamp' },
+  { sprite: 'warden', art: 'drydock', name: 'DIRECTOR DRYDOCK', title: 'There is a form for that explosion.', hp: 116, w: 200, h: 278, kind: 'director' },
+  { sprite: 'carnival', art: 'refund', name: 'THE REFUND DEPARTMENT', title: 'Your safety is our recurring revenue.', hp: 156, w: 286, h: 302, kind: 'refund' },
+  { sprite: 'eel', art: 'slick', name: 'QUARTERMASTER SLICK', title: 'Everything here is salvage. Including you.', hp: 94, w: 186, h: 258, kind: 'looter' },
+  { sprite: 'guard', art: 'archivist', name: 'THE HEAD ARCHIVIST', title: 'Your incident has been filed under "never happened".', hp: 102, w: 214, h: 258, kind: 'archivist' },
+  { sprite: 'puffer', art: 'barker', name: 'THE HEAD BARKER', title: 'Step right up. Stay right down.', hp: 98, w: 226, h: 254, kind: 'barker', fly: true }];
 
 /* ------------------------------------------------------------------ level builder */
 // Start and end columns of each open crossing and the height of its
@@ -979,12 +979,23 @@ function builder(index, cols, rows) {
     start(c, r) { L.start = land({ x: B.px(c), y: r * TS }, c, r); },
     arena(c0, c1, r, exitC) {
       const sp = bosses[st.boss], y = r * TS, bx = (c1 - 5) * TS, by = sp.fly ? y - 150 : y;
-      L.boss = { ...sp, x: bx, y: by, floor: y, originX: bx, originY: by, minX: (c0 + 2) * TS, maxX: (c1 - 1.5) * TS, gate: (c0 - 1.5) * TS, dir: -1, t: 0, cool: 1.9, attackPhase: 'idle', hp: sp.hp, maxHp: sp.hp, hit: 0, dead: false, active: false, phaseTime: 0 };
+      L.boss = { ...sp, x: bx, y: by, floor: y, originX: bx, originY: by, minX: (c0 + 2) * TS, maxX: (c1 - 1.5) * TS, gate: (c0 - 1.5) * TS, dir: -1, t: 0, cool: 1.9, attackPhase: 'idle', hp: sp.hp, maxHp: sp.hp, hit: 0, dead: false, active: false, phaseTime: 0, rig: { belts: [], currents: [], stamps: [], decks: [], dark: [] } };
       L.exit = { x: B.px(exitC), y };
     },
     done() { for (const f of later) f(); L.grid = g.map(r => r.join('')); L.back = bk.map(r => r.join('')); P.stepMovers(L, 0, 0); setCrossings(L, pits); return L; },
   };
   return B;
+}
+
+/* The machines in a boss arena. Belts and stamps wait in plain sight. Currents, beat decks and darkness stay in the
+   cupboard until his second phase (openRoom) and go back into it whenever Clax is sent back to the door (closeRoom). */
+const IDLE = { period: 1e6, phase: .5 };
+function rig(B, build) {
+  const { L } = B, [f, p, m, d] = [L.flows, L.presses, L.movers, L.dark].map(a => a.length);
+  build();
+  const flows = L.flows.splice(f), belts = flows.filter(q => q.belt);
+  L.flows.push(...belts);
+  L.boss.rig = { belts, currents: flows.filter(q => !q.belt), stamps: L.presses.slice(p), decks: L.movers.splice(m), dark: L.dark.splice(d) };
 }
 
 /* ------------------------------------------------------------------ 01 SUNKEN RESCUE YARD */
@@ -1079,9 +1090,10 @@ function yard() {
   B.deco('crane', 180, 29, { h: 12 }); B.deco('crane', 196, 29, { h: 12, flip: true }); B.deco('chain', 187, 12, { len: 8 }); B.deco('lamp', 201, 27); B.deco('lamp', 169, 29);
   yardAct(B, A, Z);
   // -- The Pump House
-  T(217+Z, 29, 'F29'); deck(222+Z, 26, 4); deck(235+Z, 25, 5); B.hook(230+Z,21.8); R(217+Z, 0, 1, 23); BK(218+Z, 17, 28, 12, 'v');
+  T(217+Z, 29, 'F29'); deck(219+Z, 26, 3); deck(240+Z, 26, 3); B.hook(228+Z,21.8); B.hook(234+Z,21.8); R(217+Z, 0, 1, 23); BK(218+Z, 17, 28, 12, 'v');
   B.area(218+Z, 'THE PUMP HOUSE', 'One coupler. One foreman. One opinion.');
   B.arena(218+Z, 244+Z, 29, 243+Z);
+  rig(B, () => { B.belt(219+Z, 29, 12, 0); B.belt(231+Z, 29, 12, 0); for (const c of [225, 231, 237]) B.press(c+Z, 29, { ...IDLE, word: 'APPROVED' }); });
   B.deco('pipe', 218+Z, 19, { w: 27 }); B.deco('lamp', 226+Z, 19.2, { hang: true }); B.deco('lamp', 238+Z, 19.2, { hang: true });
   B.L.objective = 'Find the pump coupler. Get the stranded crew home.';
   return B.done();
@@ -1173,6 +1185,7 @@ function fortress() {
   deck(178+Z,10,5); BK(167+Z, 2, 28, 12, 'v');
   B.area(167+Z, 'THE DIRECTOR\'S OFFICE', 'Nine years. Zero incidents. One shrimp.', 0, 22);
   B.arena(167+Z, 193+Z, 14, 192+Z);
+  rig(B, () => { for (const [c, r, g] of [[168.4,11.5,0], [172.2,9.3,1], [175.4,11.7,0], [183.2,11.7,1], [186.4,9.3,0], [189.6,11.5,1]]) B.beat(c+Z, r, 2.6, g); });
   B.deco('window', 172+Z, 6); B.deco('window', 180+Z, 6); B.deco('window', 188+Z, 6); B.deco('banner', 176+Z, 3.6, { text: 'ZERO RECORDED INCIDENTS' });
   B.L.objective = 'Climb the keep. Break the Bureau lock. Recover the relief valve.';
   return B.done();
@@ -1265,6 +1278,10 @@ function carnival() {
   B.rail(192+Z,21.5,202+Z,21.5,3,.5); BK(185+Z, 14, 28, 12, 'v');
   B.area(185+Z, 'THE REFUND DEPARTMENT', 'Your call is important to our revenue.', 0, 30);
   B.arena(185+Z, 211+Z, 26, 210+Z);
+  rig(B, () => {
+    for (const c of [187, 192, 197, 202]) B.belt(c+Z, 26, 5, 0);
+    B.flow(185+Z, 17, 28, 9, { vx: 3.5, ...IDLE }); B.dark(185+Z, 213+Z, .8, 8, 30);
+  });
   B.deco('bulbs', 185+Z, 15, { w: 26, sag: 3 }); B.deco('banner', 195+Z, 15.6, { text: 'NO REFUNDS. NO ESCAPE.' });
   B.L.objective = 'Open the final valve. Give the harbor its air back.';
   return B.done();
@@ -1363,6 +1380,7 @@ function canal() {
   B.mover(219+Z,21.4,3.8,{ax:3,ay:1.25,speed:1.32,phase:Math.PI}); R(202+Z, 0, 1, 19); BK(203+Z, 13, 28, 12, 'v');
   B.area(203+Z, 'THE LOCK', 'One gate. One quartermaster. One toll.');
   B.arena(203+Z, 229+Z, 25, 228+Z);
+  rig(B, () => B.flow(203+Z, 16.5, 28, 8.5, { vx: 4.2, ...IDLE }));
   B.deco('pipe', 203+Z, 15, { w: 27 }); B.deco('lamp', 211+Z, 15.2, { hang: true }); B.deco('lamp', 223+Z, 15.2, { hang: true });
   B.L.objective = 'Cross the canal. Break the customs lock. Look for stranded passengers.';
   return B.done();
@@ -1442,10 +1460,11 @@ function archive() {
 
   archiveAct(B, A, Z);
   // -- The Reading Room
-  T(138+Z, 40, 'F29'); R(138+Z, 0, 1, 34); B.crumble(144+Z,37,3.5); B.crumble(152+Z,35,3.5);
-  B.mover(158+Z,37,3.1,{ax:1.5,ay:1,speed:1.3}); BK(139+Z, 28, 28, 12, 'v');
+  T(138+Z, 40, 'F29'); R(138+Z, 0, 1, 34); B.crumble(144.6+Z,37,2.8); B.crumble(150.6+Z,35,2.8);
+  B.mover(156.6+Z,37,2.8,{ay:1,speed:1.3}); BK(139+Z, 28, 28, 12, 'v');
   B.area(139+Z, 'THE READING ROOM', 'Silence. This is your final warning.', 20, 46);
   B.arena(139+Z, 165+Z, 40, 164+Z);
+  rig(B, () => { for (const c of [142.5, 148.5, 154.5, 160.5]) B.press(c+Z, 40, { ...IDLE, w: 2.8, word: 'FILED' }); });
   B.deco('window', 144+Z, 32); B.deco('window', 152+Z, 32); B.deco('window', 160+Z, 32); B.deco('banner', 147+Z, 29.6, { text: 'NO TALKING. NO EVIDENCE.' });
   B.L.objective = 'Descend the stacks. Recover the lease. Mind the Head Archivist.';
   return B.done();
@@ -1524,6 +1543,7 @@ function gates() {
   T(153+Z, 29, 'F29'); R(153+Z, 0, 1, 23); B.wheel(166.5+Z,25,2.9,4,-.77,2.7); BK(154+Z, 17, 28, 12, 'v');
   B.area(154+Z, 'THE ADMISSION GATES', 'Free to enter. Itemised to leave.', 0, 36);
   B.arena(154+Z, 180+Z, 29, 179+Z);
+  rig(B, () => B.flow(154+Z, 18.5, 28, 10.5, { vx: 4, ...IDLE }));
   B.deco('bulbs', 154+Z, 18, { w: 26, sag: 3 }); B.deco('banner', 163+Z, 18.6, { text: 'STEP RIGHT UP. STAY RIGHT DOWN.' });
   B.L.objective = 'Cut the queue. Open the gates. Silence the megaphone.';
   return B.done();
@@ -1878,7 +1898,7 @@ Object.defineProperties(window, {
     BACKDROPS[art].map(layer => preloadBackdrop(art, layer)))) }
 });
 function bossCel(e) {
-  const phase = e.dead ? 'defeat' : e.vacuum ? 'attack' : e.attackPhase;
+  const phase = e.dead ? e.fall?.pose || 'defeat' : e.vacuum ? 'attack' : e.attackPhase === 'shift' ? (e.phaseTime < .5 ? 'windup' : 'attack') : e.attackPhase;
   return images[painting(e.art + '_' + phase)];
 }
 let seed = 7391; const rand = () => { seed = seed * 16807 % 2147483647; return (seed - 1) / 2147483646; };
@@ -2511,6 +2531,16 @@ function updateShots(dt) {
   for (const b of G.bullets) {
     if (b.life <= 0) continue;
     b.px = b.x; b.py = b.y; b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
+    if (!b.returned && b.hop) {                      // life rings bounce their way across the room
+      b.vy += 1700 * dt;
+      if (b.vy > 0 && b.y + b.r >= boss.floor) { b.y = boss.floor - b.r; b.vy = -b.hop; audio.fx('land'); }
+    }
+    if (!b.returned && b.swoop > 0) {                // a hungry letter circles before it bites
+      b.swoop -= dt; b.life = 2.4;
+      b.x = ease(b.x, p.x + b.ox, 4.5, dt); b.y = ease(b.y, p.y - 318 + Math.sin(G.time * 6 + b.ox) * 16, 5, dt);
+      if (b.swoop <= 0) { const a = Math.atan2(p.y - 58 - b.y, p.x - b.x); b.vx = Math.cos(a) * 610; b.vy = Math.sin(a) * 610; b.kind = 'mail_bite'; audio.fx('puff'); }
+      continue;
+    }
     if (b.kind === 'stamp' && b.y+b.r>=boss.floor) {
       b.y=boss.floor; b.life=0; stampImpact(b); continue;
     }
@@ -2584,7 +2614,7 @@ function damagePlayer(d, x) {
 function die() { if (G.deathTimer > 0) return; G.deathTimer = .85; G.deaths++; shake(12); audio.fx('burst'); particles(G.player.x, G.player.y - 60, 36, '#f4bf64', 310); quip('death', 'CLAX', true); G.bullets = []; }
 function respawn() {
   const old = G.player; G.player = makePlayer(G.checkpoint.x, G.checkpoint.y); G.player.over = Math.max(40, old.over); G.player.invincible = 2; G.safe = { ...G.checkpoint }; resetRig(); snapCamera(); G.opened = G.clock;
-  G.bullets = []; G.waves = []; G.combo = 0; G.level.boss.helper = null; G.level.boss.stunt = null; G.hitstop = 0; Object.assign(G.level.boss, { attackPhase: 'idle', phaseTime: 0, cool: 1.8, leap: null, dive: false, y: G.level.boss.originY }); if (!G.level.boss.dead) { G.level.boss.active = false; audio.boss = false; }
+  G.bullets = []; G.waves = []; G.combo = 0; G.level.boss.helper = null; G.level.boss.stunt = null; G.hitstop = 0; Object.assign(G.level.boss, { attackPhase: 'idle', phaseTime: 0, cool: 1.8, leap: null, dive: false, y: G.level.boss.originY }); if (!G.level.boss.dead) { G.level.boss.active = false; audio.boss = false; closeRoom(G.level.boss); G.night = 0; }
   for (const q of G.level.chases) if (q.x1 > G.checkpoint.x) resetChase(q);
   toast('EMERGENCY RELOCATION', 'The suit refuses to discuss the landing.', 2);
 }
@@ -2855,7 +2885,7 @@ function burst() {
 function damageEnemy(e, d, x, ignore = false) {
   if (e.dead) return;
   const boss = e === G.level.boss;
-  if (boss && (!e.active || e.vacuum)) return;
+  if (boss && (!e.active || e.vacuum || e.attackPhase === 'shift')) return;
   if (boss && !ignore && e.attackPhase === 'recover') {
     d *= 2;
     floater('×2', e.x - e.dir * 42, e.y - e.h * .78, '#9fffc2', 36);
@@ -2868,10 +2898,14 @@ function damageEnemy(e, d, x, ignore = false) {
   if (boss && e.kind === 'refund' && !e.unplugged && e.hp <= e.maxHp * .5) {
     e.hp = e.maxHp * .5; startVacuum(e); return;
   }
+  // Half a hull is as far as any one blow can take him. Then the room joins in. The Refund Department has just been
+  // unplugged by then, so that opening is allowed to hurt.
+  const floor = e.maxHp * (e.kind === 'refund' ? .4 : .5);
+  if (boss && !e.shifted && e.hp <= floor) { e.hp = floor; openRoom(e); return; }
   if (e.hp <= 0) {
     e.hp = 0; e.dead = true; e.death = 0; e.deathDir = Math.sign(e.x - x) || 1; G.kills++; G.combo++; G.comboTime = 4; G.bestCombo = Math.max(G.bestCombo, G.combo); const score = (e.score || 1500) * Math.min(8, G.combo); G.score += score; floater('+' + score, e.x, e.y - e.h, '#ffe0a3', 25);
     particles(e.x, e.y - e.h * .45, boss ? 65 : 23, '#ffb45e', 240); G.player.over = clamp(G.player.over + 7, 0, 100);
-    if (boss) { G.slow = 1.15; G.hitstop = .2; punch(.1); shake(14); G.effects.push({ kind:'impact', x:e.x, y:e.y - e.h * .5, size:420, spin:.2, life:.3, max:.3 }); audio.boss = false; audio.fx('win'); G.bullets = []; G.player.hp = Math.min(G.player.maxHp, G.player.hp + 2); G.player.win = 1.6; toast('BUREAU OVERRULED', 'The way is open. Head for the exit hatch.', 4); say('Rescue successful. Dignity unrecoverable.', 'ADA', true); }
+    if (boss) { G.slow = 1.15; G.hitstop = .2; punch(.1); shake(14); G.effects.push({ kind:'impact', x:e.x, y:e.y - e.h * .5, size:420, spin:.2, life:.3, max:.3 }); audio.boss = false; audio.fx('win'); G.bullets = []; G.player.hp = Math.min(G.player.maxHp, G.player.hp + 2); G.player.win = 1.6; toast('BUREAU OVERRULED', 'The way is open. Head for the exit hatch.', 4); startDefeat(e); }
     else if (rand() < .24) G.level.pickups.push({ x: e.x, y: e.y - 50, kind: 'pressure' });
   }
 }
@@ -2999,7 +3033,7 @@ function update(dt) {
   for (const e of L.enemies) updateEnemy(e, dt);
   if (p.x > boss.gate + 60 && Math.abs(p.y - boss.y) < 420 && !boss.active && !boss.dead) { boss.active = true; boss.intro = 1.9; G.speechTimer = 0; G.areaTimer = 0; G.toastTimer = 0; audio.boss = true; audio.fx('boss'); G.checkpoint = { x: boss.gate + 110, y: boss.floor }; G.safe = { ...G.checkpoint }; p.pressure = 100; p.over = Math.max(p.over, 50); G.radioQueue = []; }
   if (boss.active && !boss.dead) { updateBoss(boss, dt); updateBackup(boss, dt); moveStunt(boss, dt); }
-  if (boss.dead && (boss.death || 0) < 1.3) { boss.death = (boss.death || 0) + dt; if (rand() < .35) particles(boss.x + (rand() - .5) * boss.w * .7, boss.y - rand() * boss.h * .8, 3, rand() < .5 ? '#ffd98b' : '#bfeee6', 150, rand() < .5 ? 'bubble' : 'spark'); }
+  if (boss.dead) updateDefeat(boss, dt);
   for (const w of G.waves) {
     if (w.delay > 0) {
       w.delay -= dt;
@@ -3119,7 +3153,8 @@ function cameraTarget() {
   const pit = L.pitAt[Math.floor(p.x / TS)];
   // Keep the rim in view during a miss so a wall kick is easy to aim.
   const bottom = pit ? Math.min(pit.y - 280, L.height - H) : L.height - H;
-  const boss = L.boss, fight = boss.active && !boss.dead ? clamp((boss.x - p.x) * .3, -190, 190) - c.lead * .5 : 0;
+  // Watch him all the way down, then go back to whoever is walking.
+  const boss = L.boss, fall = boss.dead && boss.death < 3.4 && boss.fall, fight = fall ? clamp((fall.x - p.x) * .5, -260, 260) - c.lead : boss.active && !boss.dead ? clamp((boss.x - p.x) * .3, -190, 190) - c.lead * .5 : 0;
   return [clamp(p.x - W / 2 + c.lead + fight, 0, L.width - W), clamp(c.anchor - 505 + c.look, 0, bottom)];
 }
 function updateCamera(dt) {
@@ -3130,7 +3165,7 @@ function updateCamera(dt) {
   const [tx, ty] = cameraTarget(); c.x = ease(c.x, tx, 7, dt); c.y = ease(c.y, ty, p.grounded ? 5.5 : 7, dt);
   // Pull back for spectacle, lean in for the finish.
   const boss = G.level.boss, apart = Math.abs(boss.x - p.x);
-  const want = reducedMotion ? 1 : boss.dead && boss.death < 1.2 ? 1.2 : boss.active && !boss.dead ? (apart > 620 || boss.intro > 0 ? .87 : .95) :
+  const want = reducedMotion ? 1 : boss.dead && boss.death < 1.9 ? 1.16 : boss.active && !boss.dead ? (apart > 620 || boss.intro > 0 || boss.act === 2 ? .87 : .95) :
     G.level.chases.some(q => q.state === 'run') ? .87 : p.ride ? .91 : p.tube ? .93 : 1;
   c.punch = Math.max(0, c.punch - dt * .28);
   c.pz = c.zoom; c.zoom = ease(c.zoom, want, want > 1 ? 5 : 2.2, dt);
@@ -3180,7 +3215,7 @@ function contact(e) {
   if (Math.abs(e.x - p.x) < e.w * .36 + p.w * .42 && p.y > e.y - e.h * .85 && p.y - p.h < e.y - 8) {
     if (p.py <= e.y - e.h * .6 && p.vy > 100 && e.kind !== 'turret') { damageEnemy(e, 3, p.x, true); p.vy = held.has('jump') ? -760 : -560; p.grounded = false; p.jumps = 1; p.airDash = false; p.floatSpent = false; p.cut = true; p.bounce = .2; audio.fx('double'); rigKick(0, 14); }
     else if (p.dashTime > 0) { if (!e.dashHit || G.time - e.dashHit > .4) { e.dashHit = G.time; damageEnemy(e, 2, p.x, true); } }
-    else damagePlayer(1, e.x);
+    else if (e.attackPhase !== 'recover') damagePlayer(1, e.x);   // a dazed boss is an opening, not a wall
   }
 }
 const rally = {
@@ -3202,7 +3237,7 @@ const stunts = {
   barker:   ['ENCORE!', 'Snap the falling stars back at him.', 'star']
 };
 function startStunt(b) {
-  if (!stunts[b.kind] || b.stuntUsed || b.hp <= 0 || b.hp > b.maxHp*.6) return;
+  if (!stunts[b.kind] || b.stuntUsed || b.stunt || b.hp <= 0 || b.hp > b.maxHp*.76) return;
   const p=G.player, [name,hint,art]=stunts[b.kind];
   b.stuntUsed=true;
   const dir = p.x < (b.minX+b.maxX)*.5 ? -1 : 1;
@@ -3228,8 +3263,16 @@ function startStunt(b) {
       add(x,above,0,star ? 418 : 592,.65+Math.abs(n)*.15,star ? 18 : 23);
     }
   }
-  b.stunt={time:0,lanes,name,hint};
   G.toastTimer=0;
+  cue(b,lanes,name,hint);
+}
+// Anything that comes from the edge of the scene is painted there first. The name only needs saying once.
+function cue(b,lanes,name,hint) {
+  const told=b.told ||= {}, late=b.stunt ? b.stunt.time : 0;
+  for (const q of lanes) q.delay+=late;
+  if (b.stunt) { b.stunt.lanes.push(...lanes); b.stunt.end=Math.max(b.stunt.end,...lanes.map(q=>q.delay+.35)); }
+  else b.stunt={time:0,lanes,name:told[name] ? '' : name,hint,end:Math.max(...lanes.map(q=>q.delay+.35))};
+  told[name]=true;
   audio.fx('chirp');
 }
 function moveStunt(b,dt) {
@@ -3243,7 +3286,7 @@ function moveStunt(b,dt) {
     const shot=G.bullets.at(-1);
     shot.r=q.r; shot.prop=true;
   }
-  if (s.time>2.35) b.stunt=null;
+  if (s.time>s.end) b.stunt=null;
 }
 function stuntWarning(b,cx,cy) {
   if (!b.active || b.dead || !b.stunt) return;
@@ -3294,7 +3337,7 @@ function stampImpact(b) {
   floater('FILED!',b.x,b.y-55,'#ff8172',40);
 }
 function updateBackup(b,dt) {
-  if (b.vacuum || b.dead) return;
+  if (b.vacuum || b.dead || b.attackPhase === 'shift') return;
   if (!b.helper) {
     b.helpTimer = (b.helpTimer ?? 2.5) - dt;
     const n = G.level.npcs.find(n => n.rescued && !n.helped);
@@ -3363,55 +3406,303 @@ function popRefund(q) {
   floater('A-CHOO!',b.x,b.y-b.h,'#ffdc6f',58);
   say('All sales are FI— fi— fiiii—', 'REFUND', true);
 }
-const attackTip = (e, next) => ({
-  clamp: next % 2 ? 'JUMP!' : 'FLOOR WAVE',
-  looter: next % 2 ? 'DASH PAST!' : 'RETURN FIRE!',
-  archivist: 'MOVE!',
-  barker: next % 2 ? 'STAR BURST!' : 'DIVE!',
-  refund: next % 3 ? 'RECEIPTS!' : 'CHARGE!',
-  director: 'JUMP + SNAP!'
-})[e.kind];
+/* ---- Boss fights ---------------------------------------------------------------------------------------
+   A boss repeats: idle (drift toward Clax) -> windup (telegraph) -> attack -> recover (exposed) -> idle.
+   `one` and `two` are the moves of each act, in order. At half a hull he hands the room to the machine his
+   stage was built around, and the second act is the exam on it. */
+const fights = {
+  clamp: { one: ['charge', 'waves'], two: ['stamps', 'charge', 'waves'], glow: '#ff5a1f',
+    name: 'SHIFT CHANGE!', hint: 'Mind the belts. Stay out from under the stamps.',
+    shift: 'Shift change! Belts on! If it moves, stamp it. If it has stopped moving, stamp it and ask why.',
+    taunt: 'I stamped my own lunch once. APPROVED. It was the proudest sandwich in the harbor.',
+    end: 'Tell the night shift… the kettle is on… and the kettle is also condemned.' },
+  looter: { one: ['lunge', 'bolts'], two: ['tide', 'bolts', 'lunge'], glow: '#1fd6c4',
+    name: 'THE SLUICES ARE OPEN!', hint: 'Lean into the current. A dash cuts through it.',
+    shift: 'Open the sluices! Anything that floats is mine, and everything floats if you are rude enough to it.',
+    taunt: 'Lovely tide, isn’t it? I impounded it from a moon with no paperwork.',
+    end: 'I appear to be a knot… that’s four separate forms… and I’ve only the one stamp.' },
+  director: { one: ['salute', 'rings'], two: ['anthem', 'rings', 'salute'], glow: '#ffb01f',
+    name: 'ALL RISE FOR THE ANTHEM!', hint: 'Hop between the decks when the beat turns.',
+    shift: 'All rise for the anthem! One hundred and six verses. I wrote the one about my knees.',
+    taunt: 'NOBODY sits during the verse about my knees!',
+    end: 'I am not deflating. I am… releasing… a statement… pffffffffffff.' },
+  archivist: { one: ['leap', 'overdue'], two: ['filing', 'post', 'leap', 'overdue'], glow: '#6effa8',
+    name: 'LAST POST!', hint: 'The safest place is where a stamp has just been.',
+    shift: 'Shhh. Last post. These are all the letters you never answered. They have not been fed.',
+    taunt: 'Kindly lie flat. You are being filed between “Clatter” and “Clavicle, Regrettable”.',
+    end: 'Put me back… when you’re finished… I go under A… for “Aaaaah”…' },
+  barker: { one: ['burst', 'dive'], two: ['breath', 'dive', 'burst'], glow: '#ff4fa3',
+    name: 'THE ROOM IS BREATHING!', hint: 'In, then out. Dash against it.',
+    shift: 'Everybody IN! Everybody OUT! That’s the room breathing, folks, and it had onions!',
+    taunt: 'Guess the weight of the wind! Winner takes home a smaller wind!',
+    end: 'Show’s over, folks… kindly leave… through the fish…' },
+  refund: { one: ['receipts', 'notice', 'rush'], two: ['returns', 'rush', 'notice', 'receipts'], glow: '#ff3d2e',
+    name: 'LIGHTS OUT!', hint: 'The belts turn when it inhales. Jump off, dash away.',
+    shift: 'Your light has been returned for store credit. Please remain where we last saw you.',
+    taunt: 'Press one for teeth. Press two for the other teeth.',
+    end: 'How would you rate… today’s… bite…' }
+};
+const volley = (e, n, kind, v, step = .22, turn = 0) => {
+  const p = G.player, sy = e.y - e.h * .53, a = Math.atan2(p.y - 65 - sy, p.x - e.x) + turn;
+  for (let i = 0; i < n; i++) { const an = a + (i - (n - 1) / 2) * step; shoot(e, e.x, sy, Math.cos(an) * v, Math.sin(an) * v, kind); }
+  e.fire = .32; return G.bullets.slice(-n);
+};
+const shock = (e, v) => {
+  for (const d of [-1, 1]) shoot(e, e.x, e.floor - 18, d * v, 0, 'floor');
+  shake(7); particles(e.x, e.floor, 22, '#ffc58e', 220);
+};
+const soon = (e, t, f) => e.queue.push({ t, f });
+/* tip shows in the boss bar during the windup. wind and len are seconds. ready runs when the windup starts, go when
+   the attack does, run on every tick of the attack. r is his temper: 1, then 1.22 near the end. */
+const moves = {
+  // Act one.
+  charge: { tip: 'JUMP!', go: e => { e.moveAttack = 490; } },
+  rush: { tip: 'CHARGE!', go: e => { e.moveAttack = 420; } },
+  lunge: { tip: 'DASH PAST!', go: (e, r) => { e.moveAttack = 580; e.bounces = r > 1 ? 1 : 0; } },
+  dive: { tip: 'DIVE!', len: 1.15, go: e => { e.dive = true; e.moveAttack = 430; } },
+  leap: { tip: 'MOVE!', go: (e, r) => { e.leap = { x0: e.x, x1: e.targetX }; e.attackLen = .85 / r; } },
+  waves: { tip: 'FLOOR WAVE', go: (e, r) => { shock(e, 370 * r); e.squash = 1; audio.fx('thud'); } },
+  bolts: { tip: 'RETURN FIRE!', go: (e, r) => { volley(e, 4, 'bolt', 330 * r, .17); shake(4); } },
+  salute: { tip: 'JUMP + SNAP!', go: (e, r) => { volley(e, 3, 'bolt', 300 * r); shock(e, 370 * r); } },
+  receipts: { tip: 'RECEIPTS!', go: (e, r) => { volley(e, 5, 'receipt', 300 * r); shock(e, 370 * r); } },
+  burst: { tip: 'STAR BURST!', go: (e, r) => {
+    const n = r > 1 ? 10 : 8; for (let i = 0; i < n; i++) { const an = i / n * Math.PI * 2 + e.attackCycle * .4; shoot(e, e.x, e.y - e.h * .53, Math.cos(an) * 250 * r, Math.sin(an) * 250 * r, 'star'); }
+    e.fire = .32; e.squash = 1; shake(5);
+  } },
+  // Two regulation life rings, bounced across the office. Run under a high one, jump a low one, or send it back.
+  rings: { tip: 'LIFE RINGS!', len: .95, go: (e, r) => {
+    const d = e.chargeDir;
+    for (const [t, v] of [[0, 235], [.42, 320]]) soon(e, t, () => {
+      shoot(e, e.x + d * 50, e.y - e.h * .5, d * v * r, -260, 'buoy');
+      Object.assign(G.bullets.at(-1), { r: 23, prop: true, hop: 640, life: 4.6 }); e.fire = .32; audio.fx('eject');
+    });
+  } },
+  overdue: { tip: 'RETURN TO SENDER!', go: (e, r) => { for (const b of volley(e, 3, 'mail_fast', 290 * r, .3)) Object.assign(b, { r: 16, prop: true }); audio.fx('tube'); shake(4); } },
+  notice: { tip: 'LOOK UP!', len: 1.1, ready: e => cue(e, overhead(e, 150, 'receipt', 420, 19, .72), 'THE FINE PRINT!', 'It reads itself to you. Snap it back.') },
+  // Act two: the exam.
+  stamps: { tip: 'STAMPS!', len: 2.2, go: e => {
+    // The nearest one first, then the ones beside it. There is always a gap to stand in.
+    const p = G.player; [...e.rig.stamps].sort((a, b) => Math.abs(a.x - p.x) - Math.abs(b.x - p.x)).forEach((q, i) => strike(q, .78 + i * .55));
+  } },
+  filing: { tip: 'ODD, THEN EVEN!', len: 2.6, go: (e, r) => {
+    const near = [...e.rig.stamps].sort((a, b) => Math.abs(a.x - G.player.x) - Math.abs(b.x - G.player.x))[0], first = e.rig.stamps.indexOf(near) % 2;
+    e.rig.stamps.forEach((q, i) => { strike(q, .78 + (i % 2 === first ? 0 : .95)); if (r > 1 && i % 2 === first) soon(e, 1.9, () => strike(q, .78)); });
+    if (r > 1) e.attackLen = 3.1;
+  } },
+  tide: { tip: 'HIGH TIDE!', wind: .95, len: 1.9, ready: e => {
+    const p = G.player, dir = p.x < (e.minX + e.maxX) * .5 ? -1 : 1, from = clamp(p.x - dir * 575, e.gate + 40, G.level.width - 65);
+    e.surge = dir; audio.fx('inhale');
+    cue(e, [['crate', 32, .95], ['canal_visitor', 158, 1.5], ['crate', 32, 2.05]].map(([art, h, delay]) =>
+      ({ x: from, y: e.floor - h, vx: dir * 455, vy: 0, delay, r: 24, art, depth: h })), 'HIGH TIDE!', 'Jump the crates. Stay low for the boat.');
+  } },
+  anthem: { tip: 'UP ON THE DECKS!', wind: .9, len: 9, go: e => { e.stomps = 0; e.up = false; }, run: (e, dt, r) => {
+    // He stamps exactly when the decks trade places. Off the floor, the shock passes underneath.
+    const left = turnover(e), last = e.hp < e.maxHp * .22 ? 3 : 2;
+    if (!e.up) { if (left > .5) e.up = 1; return; }
+    if (left < .46) { e.y = e.floor - Math.sin(left / .46 * Math.PI) * 96; e.up = 2; return; }
+    if (e.up !== 2) return;
+    e.up = 1; e.y = e.floor; e.squash = 1; shock(e, 370 * r); shake(9); audio.fx('thud');
+    if (++e.stomps >= last) e.attackLen = 0;
+  } },
+  post: { tip: 'HUNGRY LETTERS!', wind: .8, len: 1.9, go: e => {
+    for (const [i, ox] of [-150, 150, -30].entries()) {
+      shoot(e, e.x, e.y - e.h, 0, 0, 'mail_flap');
+      Object.assign(G.bullets.at(-1), { r: 19, prop: true, swoop: 1 + i * .55, ox });
+    }
+    e.fire = .32; audio.fx('tube');
+  } },
+  breath: { tip: 'DASH AWAY!', wind: 1.05, len: 1.5, ready: e => { e.surge = Math.sign(e.x - G.player.x) || 1; audio.fx('inhale'); }, go: (e, r) => {
+    e.surge *= -1; audio.fx('burst'); shake(7); volley(e, 5, 'star', 215 * r, .3);
+    soon(e, .55, () => { volley(e, 4, 'star', 215 * r, .3); audio.fx('puff'); });
+  } },
+  returns: { tip: 'DASH AWAY!', wind: .95, len: 1.7, ready: e => { audio.fx('warning'); }, go: e => {
+    e.surge = Math.sign(e.x - G.player.x) || 1; audio.fx('inhale'); shake(6);
+    soon(e, 1.3, () => { e.surge = 0; volley(e, 5, 'receipt', 300, .26); e.squash = 1; audio.fx('eject'); });
+  } }
+};
+// Falling things, centred on Clax: one on him, then outward.
+function overhead(b, gap, art, vy, r, wait) {
+  return [0, -1, 1, -2, 2].map(n => ({ x: G.player.x + n * gap, y: b.floor - 485, vx: 0, vy, delay: wait + Math.abs(n) * .15, r, art, depth: 485 }))
+    .filter(q => q.x > b.gate + 38 && q.x < G.level.width - 38);
+}
+/* A boss works his machines by hand, by moving them along their own clock. The physics stays a pure function of time. */
+const strike = (q, wait) => { q.phase = 1 - (G.time + wait) / q.period; };
+const lean = (q, k) => { q.phase = Math.asin(clamp(k, -1, 1) / 1.8) / (Math.PI * 2) - G.time / q.period; };
+const turnover = e => { const q = e.rig.decks[0], u = 1 - q.wait / q.period; return (u < .5 ? .5 - u : 1 - u) * q.period; };
 
-/* Boss loop: idle (drift toward Clax) -> windup (telegraph) -> attack -> recover (exposed) -> idle.
-   clamp charges; director fires a fan + floor waves from behind a shield; refund does both;
-   looter alternates a lunge (which rebounds off the wall when enraged) with thrown loot;
-   archivist leaps onto Clax's position and lands with floor waves; barker hovers, bursts stars and dive-bombs. */
+function openRoom(e, again = false) {
+  const f = fights[e.kind], p = G.player;
+  Object.assign(e, { act: 2, step: 0, attackPhase: 'shift', phaseTime: 0, moveAttack: false, leap: null, dive: false, stunt: null,
+    queue: [], heat: 0, breath: 0, surge: 0, gear: 0, clock: 0, taunted: false, shifted: true });
+  G.bullets = []; p.invincible = Math.max(p.invincible, 1.9);
+  if (!again) {
+    e.shifts = (e.shifts || 0) + 1;
+    G.hitstop = .2; punch(.08); shake(13); audio.fx('boss');
+    impact(e.x, e.y - e.h * .5, 380); particles(e.x, e.y - e.h * .5, 46, f.glow, 380);
+    G.radioQueue = []; say(f.shift, e.art.toUpperCase(), true);
+    // The first-aid kit he was sitting on lands at Clax's feet.
+    if (p.hp < p.maxHp) G.level.pickups.push({ x: p.x + clamp(e.x - p.x, -64, 64), y: e.floor - 56, kind: 'health' });
+  }
+  toast(f.name, f.hint, 3.4);
+  soon(e, .5, () => throwLever(e));
+}
+// The room comes on. Stamps give one harmless demonstration while Clax is still protected.
+function throwLever(e) {
+  const { rig } = e, L = G.level;
+  L.flows.push(...rig.currents); L.movers.push(...rig.decks); L.dark.push(...rig.dark);
+  for (const q of rig.decks) { q.phase = -q.group / 2 - G.time / q.period; q.wasOn = undefined; }
+  rig.stamps.forEach((q, i) => strike(q, .72 + i * .07));
+  e.lit = true; shake(8); audio.fx({ looter: 'tube', director: 'tick', barker: 'inhale', refund: 'crumble' }[e.kind] || 'thud');
+}
+// Every machine back to how the arena was built. Nothing may outlive the act that switched it on.
+function closeRoom(e) {
+  const { rig } = e, L = G.level;
+  L.flows = L.flows.filter(q => !rig.currents.includes(q)); L.movers = L.movers.filter(q => !rig.decks.includes(q)); L.dark = L.dark.filter(q => !rig.dark.includes(q));
+  for (const q of rig.belts) { q.vx = 0; q.roll = 0; }
+  for (const q of rig.stamps) { q.phase = .5; q.down = q.warn = 0; q.hot = q.wasHot = false; q.ink = -9; }
+  Object.assign(e, { act: 1, step: 0, lit: false, queue: [], surge: 0, breath: 0, stunt: null });
+}
+function runRoom(e, dt, r) {
+  const p = G.player, { rig } = e, busy = e.attackPhase === 'attack', move = busy || e.attackPhase === 'windup' ? e.move : '';
+  e.heat = approach(e.heat, 1, dt * 1.4); e.clock += dt;
+  for (const q of e.queue) if (e.act === 2 && (q.t -= dt) <= 0) q.f();
+  e.queue = e.queue.filter(q => q.t > 0);
+  if (!e.lit) return;
+  // Belts. Clampright changes gear each time he has to stop for breath; the Refund Department's lead away, until it inhales.
+  if (e.attackPhase === 'recover' ? !e.geared : e.geared) { e.geared = !e.geared; if (e.geared) { e.gear++; if (rig.belts.length) audio.fx('tock'); } }
+  for (const [i, q] of rig.belts.entries()) {
+    const mid = q.x + q.w / 2, out = e.x > q.x && e.x < q.x + q.w ? Math.sign(p.x - e.x) || 1 : Math.sign(mid - e.x);
+    const to = e.kind === 'clamp' ? [[1, -1], [1, 1], [-1, 1], [-1, -1]][e.gear % 4][i] * 2.8 : move === 'returns' ? out * -2.2 : out * 1.5;
+    q.vx = approach(q.vx, to * TS, dt * 5.5 * TS); q.roll = (q.roll || 0) + q.vx * dt;
+  }
+  // Currents. The canal turns every few seconds. The gates breathe. The Refund Department only ever breathes in.
+  if (rig.currents.length) {
+    const u = mod(e.clock, 9.2), slack = e.attackPhase === 'recover' ? .5 : 1;
+    const calm = e.kind === 'looter' ? (u < 3.7 ? .5 : u < 4.6 ? 0 : u < 8.3 ? -.5 : 0) : e.kind === 'barker' ? Math.sin(e.clock * 1.25) * .5 : 0;
+    const to = move === 'tide' ? (busy ? e.surge : 0) : move === 'breath' ? e.surge * (busy ? 1 : .85) : move === 'returns' ? (busy ? e.surge : 0) : calm * slack;
+    e.breath = approach(e.breath, to, dt * 2.4);
+    for (const q of rig.currents) {
+      lean(q, e.breath);
+      // Everything loose goes with it: the shots, the coins and, in his own canal, Slick.
+      for (const b of G.bullets) if (!b.returned && !b.prop && b.kind !== 'floor') b.vx += q.vx * e.breath * 1.2 * dt;
+      if (e.kind === 'looter' && !e.moveAttack) e.x = clamp(e.x + q.vx * e.breath * .85 * dt, e.minX, e.maxX);
+      if (rand() < Math.abs(e.breath) * .5) particles(e.breath > 0 === q.vx > 0 ? q.x + 90 : q.x + q.w - 60, q.y + rand() * q.h, 2, '#c8fff3', 90, 'bubble', [e.breath * q.vx * 2.4, 0]);
+    }
+  }
+  // Stamps are not particular about who they stamp.
+  for (const q of rig.stamps) {
+    if (!q.hot) q.bit = false;
+    else if (!q.bit && e.attackPhase !== 'shift' && e.y > e.floor - 30 && Math.abs(e.x - q.x) < q.w * .5 + e.w * .18) {
+      q.bit = true; e.leap = null; e.dive = e.moveAttack = false; e.attackPhase = 'recover'; e.phaseTime = 0;
+      floater(e.kind === 'clamp' ? 'SELF-APPROVED!' : 'SELF-FILED!', e.x, e.y - e.h - 30, '#9fffc2', 40); damageEnemy(e, 7, q.x, true);
+    }
+  }
+}
 function updateBoss(e, dt) {
   const p = G.player; e.px = e.x; e.py = e.y; e.t += dt; e.hit = Math.max(0, e.hit - dt); e.squash = Math.max(0, (e.squash || 0) - dt * 5); e.dir = p.x < e.x ? -1 : 1; e.phaseTime += dt; const rage = e.hp < e.maxHp * .45 ? 1.22 : 1;
   if (e.dir !== e.face) { if (e.face !== undefined) e.turn = .22; e.face = e.dir; } e.turn = Math.max(0, (e.turn || 0) - dt); e.fire = Math.max(0, (e.fire || 0) - dt);
-  const sy = e.y - e.h * .53, fan = (n, kind, v, step = .22) => { const a = Math.atan2(p.y - 65 - sy, p.x - e.x); for (let i = 0; i < n; i++) { const an = a + (i - (n - 1) / 2) * step; shoot(e, e.x, sy, Math.cos(an) * v, Math.sin(an) * v, kind); } e.fire = .32; };
-  const waves = () => { shoot(e, e.x, e.floor - 18, -370 * rage, 0, 'floor'); shoot(e, e.x, e.floor - 18, 370 * rage, 0, 'floor'); shake(7); particles(e.x, e.floor, 22, '#ffc58e', 220); };
   if (e.vacuum) { vacuum(e, dt); return; }
+  // Second try after a relocation: he keeps his dents, and the room starts again from cold.
+  if (e.act !== 2 && e.attackPhase === 'idle' && e.hp <= e.maxHp * .5) { if (e.intro > .4) return; openRoom(e, e.shifted); }
+  if (e.act === 2) runRoom(e, dt, rage); else { for (const q of e.queue ||= []) if ((q.t -= dt) <= 0) q.f(); e.queue = e.queue.filter(q => q.t > 0); }
+  if (e.dead) return;
   if (e.fly && !e.dive) e.y = ease(e.y, e.originY + Math.sin(e.t * 1.7) * 16, 3, dt);
-  if (e.attackPhase === 'idle') { e.cool -= dt * rage; e.x = ease(e.x, clamp(p.x - e.dir * 240, e.minX + 70, e.maxX - 50), .35, dt); if (e.cool <= 0) { e.attackPhase = 'windup'; e.phaseTime = 0; e.chargeDir = e.dir; e.tell = attackTip(e, (e.attackCycle || 0) + 1); e.targetX = clamp(p.x,e.minX,e.maxX); audio.fx('warning'); } }
+  if (e.attackPhase === 'shift') {
+    if (!e.fly) e.y = approach(e.y, e.floor, 900 * dt);
+    if (e.phaseTime > 1.9) { e.attackPhase = 'idle'; e.cool = .5; e.phaseTime = 0; }
+    return;
+  }
+  if (e.attackPhase === 'idle') {
+    e.cool -= dt * rage; e.x = ease(e.x, clamp(p.x - e.dir * 240, e.minX + 70, e.maxX - 50), .35, dt);
+    if (e.cool <= 0) {
+      const list = fights[e.kind][e.act === 2 ? 'two' : 'one']; e.step ||= 0; e.move = list[e.step++ % list.length];
+      e.attackPhase = 'windup'; e.phaseTime = 0; e.chargeDir = e.dir; e.tell = moves[e.move].tip; e.targetX = clamp(p.x, e.minX, e.maxX); audio.fx('warning');
+      moves[e.move].ready?.(e);
+      if (e.act === 2 && !e.taunted && e.step === 2) { e.taunted = true; say(fights[e.kind].taunt, e.art.toUpperCase(), true); }
+    }
+  }
   else if (e.attackPhase === 'windup') {
-    if (e.phaseTime > .72 / rage) {
-      e.phaseTime = 0; e.attackPhase = 'attack'; e.attackCycle = (e.attackCycle || 0) + 1; e.moveAttack = false; e.attackLen = .75; e.bounces = 0;
-      if (e.kind === 'clamp') {
-        if (e.attackCycle % 2) e.moveAttack = true;
-        else { waves(); e.squash = 1; audio.fx('thud'); }
-      }
-      else if (e.kind === 'refund' && e.attackCycle % 3 === 0) e.moveAttack = true;
-      else if (e.kind === 'looter') { if (e.attackCycle % 2) { e.moveAttack = true; e.bounces = rage > 1 ? 1 : 0; } else { fan(4, 'bolt', 330 * rage, .17); shake(4); } }
-      else if (e.kind === 'archivist') { e.leap = { x0: e.x, x1: e.targetX }; e.attackLen = .85 / rage; }
-      else if (e.kind === 'barker') { if (e.attackCycle % 2 === 0) { e.dive = true; e.moveAttack = true; e.attackLen = 1.15; } else { const n = rage > 1 ? 10 : 8; for (let i = 0; i < n; i++) { const an = i / n * Math.PI * 2 + e.attackCycle * .4; shoot(e, e.x, sy, Math.cos(an) * 250 * rage, Math.sin(an) * 250 * rage, 'star'); } e.fire = .32; e.squash = 1; shake(5); } }
-      else { fan(e.kind === 'refund' ? 5 : 3, e.kind === 'refund' ? 'receipt' : 'bolt', 300 * rage); waves(); }
+    const m = moves[e.move];
+    if (e.phaseTime > (m.wind || .72) / rage) {
+      e.phaseTime = 0; e.attackPhase = 'attack'; e.attackCycle = (e.attackCycle || 0) + 1; e.moveAttack = false; e.attackLen = m.len || .75; e.bounces = 0;
+      m.go?.(e, rage);
     }
   } else if (e.attackPhase === 'attack') {
+    moves[e.move].run?.(e, dt, rage);
     if (e.leap) {
       const k = Math.min(1, e.phaseTime / e.attackLen); e.x = lerp(e.leap.x0, e.leap.x1, k); e.y = e.floor - Math.sin(k * Math.PI) * 300;
-      if (k >= 1) { e.y = e.floor; e.leap = null; e.squash = 1; waves(); shake(10); audio.fx('thud'); e.attackPhase = 'recover'; e.phaseTime = 0; }
+      if (k >= 1) { e.y = e.floor; e.leap = null; e.squash = 1; shock(e, 370 * rage); shake(10); audio.fx('thud'); e.attackPhase = 'recover'; e.phaseTime = 0; }
     } else {
       if (e.moveAttack) {
-        const nx = e.x + e.chargeDir * ({ clamp: 490, looter: 580, barker: 430 }[e.kind] || 420) * rage * dt;
+        const nx = e.x + e.chargeDir * e.moveAttack * rage * dt;
         if ((nx <= e.minX || nx >= e.maxX) && e.bounces > 0) { e.bounces--; e.chargeDir *= -1; e.phaseTime = 0; shake(5); }
         e.x = clamp(nx, e.minX, e.maxX); if (e.dive) e.y = ease(e.y, e.floor - 6, 9, dt); if (rand() < .18) particles(e.x - e.chargeDir * 70, e.floor, 2, '#d4b780', 80);
       }
-      if (e.phaseTime > e.attackLen) { e.attackPhase = 'recover'; e.phaseTime = 0; }
+      if (e.phaseTime > e.attackLen) { e.attackPhase = 'recover'; e.phaseTime = 0; if (!e.fly) e.y = e.floor; }
     }
   }
   else if (e.phaseTime > 1.2 / rage) { e.attackPhase = 'idle'; e.cool = .7; e.phaseTime = 0; e.dive = false; }
   contact(e);
+}
+/* ---- The long way down: a chain of hits, one last liberty taken by the scenery, and he stays where he lands. ---- */
+const LAUNCH = .95, LAND = 2.05;
+const wrecks = {
+  clamp: ['crate', 'yard_gag', 'on', 'crate', 'spring'], looter: ['canal_gag', 'crate', 'tag', 'canal_gag', 'buoy'], director: ['fortress_gag', 'star', 'fortress_gag', 'buoy', 'flag'],
+  archivist: ['mail', 'mail_flap', 'archive_gag', 'mail', 'mail_full'], barker: ['gates_gag', 'star', 'bubble', 'star', 'gates_gag'], refund: ['receipt', 'carnival_gag', 'receipt', 'star', 'tag']
+};
+function debris(e, n, force, y = e.y - e.h * .5, up = 1) {
+  const bits = wrecks[e.kind];
+  for (let i = 0; i < n; i++) {
+    const a = -Math.PI * (.12 + .76 * rand()), v = force * (.45 + .65 * rand()), size = 34 + rand() * 40;
+    G.effects.push({ kind: 'debris', art: bits[Math.floor(rand() * bits.length)], x: e.x + (rand() - .5) * e.w * .8, y: y + (rand() - .5) * 60, vx: Math.cos(a) * v, vy: Math.sin(a) * v * up,
+      floor: e.floor, size, spin: (rand() - .5) * 14, life: 2.6 + rand() * .9, max: 3.5 });
+  }
+}
+function startDefeat(e) {
+  closeRoom(e); e.death = 0; e.chain = 0; e.attackPhase = 'defeat'; e.stunt = null; G.level.boss.helper = null;
+  // Fall into the room, where Clax can see it, and never on top of the way out.
+  const near = e.x - e.gate, end = G.level.exit.x - 330, px = G.player.x;
+  e.rest = clamp(clamp(e.x + (near < 420 ? 170 : e.x > end ? -190 : e.deathDir * 170), px - 430, px + 430), e.gate + 250, end);
+  e.deathDir = Math.sign(e.rest - e.x) || 1;
+  e.fall = { x: e.x, y: e.y, y0: e.y, x0: e.x, rot: 0, sx: 1, sy: 1, pose: { archivist: 'recover', barker: 'windup', refund: 'recover' }[e.kind] || 'defeat' };
+  G.radioQueue = [['ADA', 'Rescue successful. Dignity unrecoverable.']]; say(fights[e.kind].end, e.art.toUpperCase(), true);
+}
+const once = (e, t, dt) => e.death >= t && e.death - dt < t;
+function updateDefeat(e, dt) {
+  const f = e.fall; e.heat = Math.max(0, (e.heat || 0) - dt * .8);
+  if (e.death > 4) return;
+  e.death += dt; const t = e.death, u = clamp((t - LAUNCH) / (LAND - LAUNCH), 0, 1), dir = e.deathDir;
+  for (const [i, at] of [.02, .15, .29, .42, .57, .74].entries()) if (once(e, at, dt)) {
+    impact(e.x + Math.sin(i * 2.4) * e.w * .42, e.y - e.h * (.25 + .11 * (i * 2 % 6)), 150 + i * 22);
+    debris(e, 2, 520); shake(5 + i); audio.fx(i % 2 ? 'thud' : 'hit'); f.jolt = 1;
+    particles(e.x, e.y - e.h * .5, 9, i % 2 ? '#ffd98b' : '#bfeee6', 260, i % 2 ? 'spark' : 'bubble');
+  }
+  f.jolt = Math.max(0, (f.jolt || 0) - dt * 6);
+  if (once(e, LAUNCH, dt)) {
+    punch(.07); shake(14); audio.fx('burst'); debris(e, 9, 860);
+    G.effects.push({ kind: 'burst', x: e.x, y: e.y - e.h * .5, life: .6, max: .6 }); impact(e.x, e.y - e.h * .5, 420);
+    if (e.kind === 'clamp') { G.effects.push({ kind: 'verdict', x: e.x, y: e.floor, life: 1.5, max: 1.5 }); audio.fx('stamp'); }
+    if (e.kind === 'refund' || e.kind === 'archivist') f.pose = 'defeat';
+  }
+  if (t < LAUNCH) return;
+  const s = 1 - (1 - u) ** 1.6; f.x = lerp(f.x0, e.rest, s); f.y = lerp(f.y0, e.floor, Math.min(1, u * 1.3)); f.rot = 0; f.sx = f.sy = 1;
+  const arc = Math.sin(u * Math.PI);
+  if (reducedMotion) { f.pose = 'defeat'; f.y = lerp(f.y0, e.floor, u); }
+  else if (e.kind === 'clamp') { const k = clamp(u / .3, 0, 1); f.sy = u < .3 ? 1 - .62 * k : 1; f.sx = u < .3 ? 1 + .35 * k : 1; const h = clamp((u - .3) / .7, 0, 1); f.x = lerp(f.x0, e.rest, h); f.y = e.floor - Math.sin(h * Math.PI) * 210; f.rot = dir * h * Math.PI * 2; }
+  else if (e.kind === 'looter') { f.y -= arc * 250; f.rot = dir * s * Math.PI * 4; }
+  else if (e.kind === 'director') { // Drydock leaves the way a balloon does.
+    f.x += Math.sin(u * Math.PI * 5) * 260 * (1 - u); f.y -= arc * 300 + Math.abs(Math.sin(u * 11)) * 60 * (1 - u); f.rot = dir * (Math.sin(u * 9) * 1.1 * (1 - u) + s * Math.PI * 2);
+    f.sy = 1 + .1 * Math.sin(t * 60) * (1 - u); particles(f.x - dir * 60, f.y - 120, 2, '#fff0c6', 260, 'bubble', [-dir * 300, 120]); if (once(e, 1.2, dt) || once(e, 1.5, dt)) audio.fx('puff');
+  } else if (e.kind === 'archivist') { f.x = lerp(f.x0, e.rest, .25 * s); f.sy = 1 + .1 * Math.sin(u * 20) * (1 - u); }
+  else if (e.kind === 'barker') { // He holds it, and holds it, and then does not.
+    const k = clamp(u / .34, 0, 1); if (u < .34) { f.sx = f.sy = 1 + .42 * k; f.x = f.x0 + Math.sin(t * 70) * 5 * k; f.y = f.y0; }
+    else { const h = (u - .34) / .66; if (f.pose !== 'defeat') { f.pose = 'defeat'; audio.fx('sneeze'); impact(f.x0, f.y0 - 120, 460); shake(12); particles(f.x0, f.y0 - 120, 40, '#ffd1e8', 420, 'bubble'); } f.x = lerp(f.x0, e.rest, h) + Math.sin(h * Math.PI * 2) * 210 * dir; f.y = lerp(f.y0, e.floor, h * h) - Math.sin(h * Math.PI) * 150; f.rot = dir * h * Math.PI * 4; }
+  } else { f.x = lerp(f.x0, e.rest, .4 * s); f.y -= Math.abs(Math.sin(u * Math.PI * 3)) * 90 * (1 - u); f.rot = Math.sin(u * 14) * .16 * (1 - u); if (rand() < .5) debris(e, 1, 900, e.floor - 190); }
+  if (e.kind === 'archivist' && t < 2 && rand() < .28) { debris(e, 1, 260, e.floor - 560); }
+  if (once(e, LAND, dt)) { f.pose = 'defeat'; e.squash = 1; shake(11); audio.fx('thud'); particles(f.x, e.floor, 26, '#e1c99c', 260, 'spark', [0, -60]); debris(e, 4, 420, e.floor - 60);
+    if (!reducedMotion) G.effects.push({ kind: 'bonk', x: f.x, y: e.floor - 30, life: .4, max: .4 }); }
+  // One last settle, as if he has decided to stay.
+  const v = clamp((t - LAND) / .7, 0, 1); if (t > LAND && !reducedMotion) { const w = Math.sin(v * Math.PI * 3) * (1 - v); f.sy = 1 - .16 * w; f.sx = 1 + .1 * w; f.y = e.floor; f.rot = 0; }
 }
 function updateEffects(dt) {
   for (const p of G.particles) { p.px = p.x; p.py = p.y; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 1 - dt * 1.7; p.vy += (p.kind === 'bubble' ? -90 : 400) * dt; p.life -= dt; } G.particles = G.particles.filter(p => p.life > 0);
@@ -4197,14 +4488,63 @@ function exitDoor() {
   if (open) label('EXIT', e.x, e.y - 236 + Math.sin(G.time * 4) * 4, 38, '#a2ffcf', 'center', 134, 7, true);
 }
 function drawArena(L, cx) {
-  const room = images['arena_' + L.art], x = L.boss.gate + 96, y = L.boss.floor;
+  const room = images['arena_' + L.art], b = L.boss, x = b.gate + 96, y = b.floor;
   if (!room || cx + W < x) return;
-  const w = L.width - x, h = Math.round(w / room.width * room.height);
+  const w = L.width - x, h = Math.round(w / room.width * room.height), heat = b.heat || 0, lung = reducedMotion ? 0 : (b.breath || 0) * heat;
   // Keep the playable floor and incoming projectiles brighter than the painted depth.
-  ctx.drawImage(room, x, y - h, w, h);
+  // In the Barker's second act the walls swell and sink with the breath.
+  const swell = b.kind === 'barker' ? h * .045 * lung : 0;
+  ctx.drawImage(room, x, y - h - swell, w, h + swell);
   const grad = ctx.createLinearGradient(0, y - h, 0, y);
   grad.addColorStop(0, '#071424a6'); grad.addColorStop(.4, '#07142451'); grad.addColorStop(1, '#0c182788');
   ctx.fillStyle = grad; ctx.fillRect(x, y - h, w, h);
+  if (heat > .01) act2(b, x, y, w, h, heat);
+  if (heat > .01) { // the alarm light
+    const g = ctx.createLinearGradient(0, y - 620, 0, y), k = heat * (b.kind === 'refund' ? .12 : reducedMotion ? .26 : .24 + .07 * Math.sin(G.time * 2.6)), tone = fights[b.kind].glow;
+    g.addColorStop(0, rgba(tone, k)); g.addColorStop(.55, rgba(tone, k * .35)); g.addColorStop(1, rgba(tone, k * .9));
+    ctx.fillStyle = g; ctx.fillRect(x, y - h, w, h);
+  }
+}
+/* What the whole room is doing behind the second act. Painted props only, dimmer than anything that can hurt. */
+function act2(b, x, y, w, h, heat) {
+  const t = reducedMotion ? 0 : G.time, art = id => images[painting(id)], rigged = b.rig;
+  const put = (id, px, py, s, rot = 0, a = .7, flip = 1) => { ctx.save(); ctx.globalAlpha = a * heat; ctx.translate(px, py); ctx.rotate(rot); ctx.scale(flip, 1); fit(art(id), 0, 0, s, s); ctx.restore(); };
+  ctx.save(); ctx.beginPath(); ctx.rect(x, y - h, w, h); ctx.clip();
+  if (b.kind === 'clamp') { // the overhead line: everything gets a turn under the stamps, including lunch
+    const drop = (1 - heat) * -260, line = y - 372 + drop, pitch = 236, ride = ['crate', 'yard_gag', 'crate', 'buoy', 'crate', 'yard_visitor'];
+    ctx.fillStyle = '#081a24'; ctx.fillRect(x, line - 84, w, 16); ctx.fillStyle = '#c1853c'; ctx.fillRect(x, line - 84, w, 5);
+    for (let i = -1; i < w / pitch + 1; i++) {
+      const px = x + mod(i * pitch + t * 96, w + pitch * 2) - pitch, sway = Math.sin(t * 2 + i) * 7, id = ride[mod(i, ride.length)];
+      chainLine(px, line - 72, line - 26, sway); put(id, px + sway, line + 14, id === 'yard_visitor' ? 116 : 82, sway * .012, .8);
+    }
+  } else if (b.kind === 'looter') { // two sluices and everything that was behind them
+    const q = rigged.currents[0], run = q.run || 0, junk = ['crate', 'canal_gag', 'buoy', 'canal_gag', 'tag', 'crate', 'canal_visitor'];
+    for (const [px, d] of [[x + 40, 1], [x + w - 40, -1]]) {
+      const on = clamp(b.breath * d * 1.9, 0, 1);
+      if (on > .02) for (const [dy, s] of [[-330, 1], [-215, 1.25], [-90, 1.05]]) { ctx.save(); ctx.globalAlpha = .62 * on * heat; ctx.translate(px - d * 40, y + dy + Math.sin(t * 13 + dy) * 4); ctx.scale(-d * 0 + d, 1); const jw = 540 * s * (.6 + .4 * on); if (art('dash')) ctx.drawImage(art('dash'), 0, -70 * s, jw, 140 * s); ctx.restore(); }
+      put('porthole', px, y - 330, 168, 0, .85); put('porthole', px, y - 160, 190, 0, .85);
+    }
+    for (let i = 0; i < 9; i++) { const v = 170 + 70 * hash(i, 3), id = junk[i % junk.length]; put(id, x + mod(hash(i, 1) * w * 3 + run * v, w + 200) - 100, y - 92 - 330 * hash(i, 7) + Math.sin(t * 2.2 + i) * 13, id === 'canal_visitor' ? 150 : 52 + 28 * hash(i, 5), Math.sin(t * 1.5 + i) * .35, .72); }
+  } else if (b.kind === 'director') { // the massed bands of the Bureau, two by two
+    const on = rigged.decks[0].absent ? 1 : 0, beat = b.lit ? turnover(b) / rigged.decks[0].period : .25, hop = Math.sin(clamp(1 - beat * 3.4, 0, 1) * Math.PI);
+    for (let i = 0; i < 13; i++) { const up = i % 2 === on, px = x + 60 + i * (w - 120) / 12; put('fortress_gag', px, y - 372 + (1 - heat) * 120 - (up ? hop * 34 : 0), 74, up ? Math.sin(i + t * 3) * .1 : 0, .74, i < 6 ? 1 : -1); }
+    for (let i = 0; i < 3; i++) put('fortress_visitor', x + mod(i * w / 3 + t * 38, w + 300) - 150, y - 470 + Math.sin(t * 1.3 + i * 2) * 16, 170, Math.sin(t + i) * .05, .62);
+  } else if (b.kind === 'archivist') { // the sorting office
+    for (let i = 0; i < 22; i++) {
+      const a = t * (.55 + .2 * hash(i, 2)) + i * 1.7, rx = w * (.18 + .3 * hash(i, 4)), ry = 60 + 95 * hash(i, 6), dir = Math.cos(a) > 0 ? 1 : -1;
+      put(Math.sin(t * 9 + i) > 0 ? 'mail_flap' : i % 3 ? 'mail' : 'mail_fast', x + w * .5 + Math.sin(a) * rx, y - 336 + Math.cos(a) * ry, 40 + 34 * hash(i, 8), Math.sin(a * 3) * .25, .62, dir);
+    }
+    for (let i = 0; i < 2; i++) put('archive_visitor', x + mod(i * w * .55 + t * 58, w + 260) - 130, y - 450 + Math.sin(t * 2 + i * 3) * 24, 150, 0, .7);
+  } else if (b.kind === 'barker') { // balloons fill and empty with the room
+    const run = rigged.currents[0].run || 0;
+    for (let i = 0; i < 5; i++) put('gates_visitor', x + w * (.1 + .2 * i), y - 372 + 64 * (i % 2) + Math.sin(t * 1.4 + i) * 10, 168 * (1 + .24 * b.breath * (i % 2 ? 1 : -1)), Math.sin(t + i) * .06, .74, i % 2 ? 1 : -1);
+    for (let i = 0; i < 12; i++) put(i % 3 ? 'gates_gag' : 'bubble', x + mod(hash(i, 1) * w * 3 + run * 190, w + 120) - 60, y - 70 - 330 * hash(i, 9) + Math.sin(t * 2.4 + i) * 16, 38 + 24 * hash(i, 5), Math.sin(t * 2 + i) * .3, .7);
+  } else { // the fairground looks in through the hole in the wall
+    const run = rigged.currents[0].run || 0;
+    for (const [px, s] of [[.14, 250], [.5, 300], [.86, 250]]) put('angler', x + w * px, y - 380 + Math.sin(t * .8 + px * 9) * 8, s, 0, .8, px > .5 ? -1 : 1);
+    if (b.breath) for (let i = 0; i < 16; i++) put(i % 3 ? 'receipt' : 'carnival_gag', x + mod(hash(i, 1) * w * 3 + run * 330, w + 120) - 60, y - 60 - 330 * hash(i, 9), 44, t * 4 + i, .8 * Math.min(1, Math.abs(b.breath) * 2));
+  }
+  ctx.restore();
 }
 function postcardPickup(i,y) {
   const L = G.level, art = vistas[L.art].art[0];
@@ -4379,9 +4719,10 @@ function current(q,cy) {
     guiBadge('HOLD ' + actionKey('jump'),x+w/2,py,'#84fff0',23);
   }
 }
-// Conveyors reuse the district's own deck, with lit arrows running along it.
+// Conveyors: one painting, cut into two wheels and a middle that repeats.
 function beltTop(q, cx) {
-  const art = images.paint_belt, dir = Math.sign(q.vx), t = reducedMotion ? 0 : G.time, h = 48, y = q.y - 4;
+  // A belt that changes gear keeps its own count, so that it never jumps.
+  const art = images.paint_belt, dir = Math.sign(q.vx) || 1, roll = reducedMotion ? 0 : q.roll ?? G.time * q.vx, h = 48, y = q.y - 4;
   if (!art) { box(q.x, y, q.w, 28, '#12242e', '#ffd36a', 8, 3); }
   else {
     // A wheel at each end and as much belt as it takes in between.
@@ -4391,12 +4732,12 @@ function beltTop(q, cx) {
       const w = Math.min(mid * k, end - x); if (x + w > cx - 200 && x < cx + W + 200) ctx.drawImage(art, cap, 0, w / k, art.height, x, y, w + .5, h);
     }
     for (const [sx, x] of [[0, q.x - 4], [art.width - art.height, q.x + q.w + 4 - h]]) { // the wheels turn
-      ctx.save(); ctx.translate(x + h / 2, y + h / 2); ctx.beginPath(); ctx.arc(0, 0, h * .37, 0, Math.PI * 2); ctx.clip(); ctx.rotate(t * q.vx / 24);
+      ctx.save(); ctx.translate(x + h / 2, y + h / 2); ctx.beginPath(); ctx.arc(0, 0, h * .37, 0, Math.PI * 2); ctx.clip(); ctx.rotate(roll / 24);
       ctx.drawImage(art, sx, 0, art.height, art.height, -h / 2, -h / 2, h, h); ctx.restore();
     }
   }
   // The cleats run with the belt, so its direction and speed can be read at a glance.
-  const pitch = 64, run = mod(t * q.vx, pitch); ctx.save(); ctx.beginPath(); ctx.rect(q.x + 30, y - 4, q.w - 60, h); ctx.clip();
+  const pitch = 64, run = mod(roll, pitch); ctx.save(); ctx.beginPath(); ctx.rect(q.x + 30, y - 4, q.w - 60, h); ctx.clip();
   for (let x = Math.floor((Math.max(q.x, cx - 200) - q.x) / pitch) * pitch - pitch; x < Math.min(q.w, cx + W + 200 - q.x) + pitch; x += pitch) {
     const X = q.x + x + run; ctx.fillStyle = '#0a1826'; ctx.fillRect(X - 5, y - 1, 10, 7); ctx.fillStyle = '#ffd36a'; ctx.fillRect(X - 3, y, 6, 4);
     ctx.save(); ctx.translate(X + pitch / 2, y + 27); ctx.scale(dir, 1); ctx.beginPath(); ctx.moveTo(-9, -9); ctx.lineTo(3, 0); ctx.lineTo(-9, 9);
@@ -4546,10 +4887,12 @@ function nightfall(L, p, vx, vy, z) {
   for (const q of L.presses) lamp(q.x, q.y - 40, 190, .35 + .6 * Math.max(q.warn, q.down));
   for (const e of L.enemies) if (!e.dead) lamp(e.x, e.y - e.h * .6, 130, .7);
   for (const b of G.bullets) lamp(b.x, b.y, 130);
+  if (L.boss.active || L.boss.dead) lamp(L.boss.fall?.x ?? L.boss.x, (L.boss.fall?.y ?? L.boss.y) - L.boss.h * .5, 330);
+  for (const q of L.boss.rig?.belts || []) if (L.boss.lit) for (let x = q.x + 40; x < q.x + q.w; x += 80) lamp(x, q.y + 8, 74, .7);
   for (const w of G.waves) lamp(w.x, w.y, 210);
   for (const e of G.effects) lamp(e.x, e.y, 300, clamp(e.life / e.max, 0, 1));
   for (const q of L.chases) if (q.state === 'run' && q.kind === 'swarm') lamp(q.front - 60, q.lag ?? p.y - 80, 430);
-  for (const d of L.deco) if (d.t === 'lamp' || d.t === 'bulbs') lamp(d.x + (d.w || 0) * TS / 2, d.t === 'lamp' ? d.y - (d.hang ? -58 : 150) : d.y, d.t === 'lamp' ? 270 : (d.w || 4) * TS * .7, .9);
+  for (const d of L.deco) if ((d.t === 'lamp' || d.t === 'bulbs') && !(L.boss.lit && d.x > L.boss.gate)) lamp(d.x + (d.w || 0) * TS / 2, d.t === 'lamp' ? d.y - (d.hang ? -58 : 150) : d.y, d.t === 'lamp' ? 270 : (d.w || 4) * TS * .7, .9);
   g.globalAlpha = 1; ctx.drawImage(shade, 0, 0, W, H);
 }
 // An old cartoon trick: the picture closes on Clax and opens on him again.
@@ -4712,19 +5055,20 @@ function enemy(e, a = 1) {
   if (e.dead) {
     const d = e.death || 0;
     if (boss) {
-      if (d > 1.3) return;
-      const k = d / 1.3, hop = Math.sin(Math.min(1, k * 1.65) * Math.PI);
-      ctx.save(); ctx.globalAlpha = Math.min(1, (1 - k) * 2.5);
-      ctx.translate(e.x + e.deathDir * k * 105, e.y - hop * 105);
-      ctx.rotate(e.deathDir * hop * .52); ctx.scale(e.dir < 0 ? -1 : 1, 1);
-      ctx.drawImage(im, -dw / 2, -dh, dw, dh); ctx.restore(); return;
+      const f = e.fall, jolt = reducedMotion ? 0 : f.jolt || 0;
+      if (Math.abs(f.x - G.camera.x - W / 2) > W) return;
+      ctx.fillStyle = 'rgba(1,15,24,.3)'; ctx.beginPath(); ctx.ellipse(f.x, e.floor + 2, dw * .4 * clamp(1 - (e.floor - f.y) / 700, .3, 1), 9, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.save(); ctx.translate(f.x + Math.sin(G.clock * 90) * 9 * jolt, f.y); ctx.scale(f.sx, f.sy);
+      ctx.translate(0, -dh / 2); ctx.rotate(f.rot + (d < LAUNCH ? Math.sin(G.clock * 70) * .07 * jolt : 0)); ctx.scale(e.dir < 0 ? -1 : 1, 1);
+      if (jolt > .55) ctx.filter = 'brightness(1.6) saturate(.7)';
+      celImage(im, -dw / 2, -dh / 2, dw, dh, 'boss'); ctx.filter = 'none'; ctx.restore(); return;
     }
     if (d > .6) return; ctx.save(); ctx.globalAlpha = Math.max(0, 1 - d / .6); ctx.translate(e.x + (e.deathDir || 1) * d * 260, e.y - e.h * .5 - d * 330 + d * d * 900); ctx.rotate(d * 9 * (e.deathDir || 1)); ctx.scale(e.dir < 0 ? -1 : 1, 1); ctx.drawImage(im, -dw / 2, -dh / 2, dw, dh); ctx.restore(); return;
   }
   if (boss && !e.active && Math.abs(e.x - G.camera.x - W / 2) > W) return;
   const x = lerp(e.px ?? e.x, e.x, a), y = lerp(e.py ?? e.y, e.y, a), w = e.w, h = e.h, t = e.t, kind = e.kind; ctx.save();
   const flier = boss ? e.y < e.floor - 1 : ['fly', 'charge', 'puffer'].includes(kind);
-  if (boss && (e.leap || e.kind === 'archivist' && e.attackPhase === 'windup')) { const k = .5 + .5 * Math.sin(G.time * 30); ctx.strokeStyle = `rgba(255,170,90,${.5 + k * .4})`; ctx.lineWidth = 4; ctx.beginPath(); ctx.ellipse(e.targetX, e.floor + 3, w * .5, 10, 0, 0, Math.PI * 2); ctx.stroke(); }
+  if (boss && (e.leap || e.move === 'leap' && e.attackPhase === 'windup')) { const k = .5 + .5 * Math.sin(G.time * 30); ctx.strokeStyle = `rgba(255,170,90,${.5 + k * .4})`; ctx.lineWidth = 4; ctx.beginPath(); ctx.ellipse(e.targetX, e.floor + 3, w * .5, 10, 0, 0, Math.PI * 2); ctx.stroke(); }
   const gy = flier ? P.groundBelow(G.level, x, y, 400) : y; if (gy !== null) { ctx.fillStyle = 'rgba(1,15,24,.26)'; ctx.beginPath(); ctx.ellipse(x, gy + 2, w * .38 * (gy === y ? 1 : .7), 7, 0, 0, Math.PI * 2); ctx.fill(); }
   ctx.translate(x, y); let bob = 0, sx = 1, sy = 1, rot = 0, ox = 0; const sq = e.squash || 0, facing = e.dir < 0 ? -1 : 1;
   const tk = tele ? 1 - clamp(e.cool / .45, 0, 1) : 0, fire = clamp((e.fire || 0) / .32, 0, 1);
@@ -4782,6 +5126,16 @@ function effects(a) {
       const size = e.size * (.6 + Math.sin(t * Math.PI) * .65);
       fit(images.paint_flash, 0, 0, size, size); ctx.restore(); continue;
     }
+    if (e.kind === 'debris') { // thrown clear, one bounce, then it lies there
+      const s = e.max - e.life, low = e.floor - e.size * .36, land = (-e.vy + Math.sqrt(Math.max(0, e.vy * e.vy + 2800 * (low - e.y)))) / 1400, over = s - land, slide = Math.min(over, .4);
+      const x = e.x + e.vx * (over > 0 ? land + slide * .35 : s), y = over > 0 ? low - Math.max(0, 230 * over - 700 * over * over) : e.y + e.vy * s + 700 * s * s;
+      ctx.save(); ctx.globalAlpha = Math.min(1, e.life * 2.2); ctx.translate(x, y); ctx.rotate(e.spin * Math.min(s, Math.max(0, land) + .3)); fit(images[painting(e.art)], 0, 0, e.size, e.size, 'tag'); ctx.restore(); continue;
+    }
+    if (e.kind === 'verdict') { // Clampright’s last stamp is for Clampright
+      const s = e.max - e.life, k = clamp(s / .1, 0, 1), lift = clamp((s - .42) / .5, 0, 1);
+      ctx.save(); ctx.translate(e.x, e.y - 84 - (1 - k) * 420 - lift * lift * 620); fit(images.paint_stamp, 0, -150, 350, 330, 'foe'); ctx.restore();
+      label('DISMISSED', e.x, e.y - 30, 62, '#ff4b3e', 'center', 420, 8, true); continue;
+    }
     if (e.kind === 'pad') { ctx.strokeStyle = `rgba(255,246,220,${1 - t})`; ctx.lineWidth = 4; ctx.beginPath(); ctx.ellipse(e.x, e.y, 30 + t * 70, 6 + t * 10, 0, 0, Math.PI * 2); ctx.stroke(); continue; }
     ctx.strokeStyle = `rgba(255,229,167,${(1 - t) * .8})`; ctx.lineWidth = (1 - t) * 16 + 2; ctx.beginPath(); ctx.arc(e.x, e.y, t * 350, 0, Math.PI * 2); ctx.stroke(); ctx.strokeStyle = `rgba(160,255,225,${(1 - t) * .8})`; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(e.x, e.y, t * 285, 0, Math.PI * 2); ctx.stroke();
   }
@@ -4807,6 +5161,7 @@ function effects(a) {
       }
       ctx.restore(); continue;
     }
+    if (b.swoop > 0 && b.swoop < .5) label('!', 0, -52, 42, '#ffcf5c', 'center', 60, 7, true);
     const art = images[painting(b.returned ? 'return' : b.kind)];
     if (art) {
       const d = b.returned ? 46 : b.prop ? b.r*(b.vx ? 3.7 : 2.75) : b.kind === 'receipt' ? 48 : b.kind === 'star' ? 39 : 33;
@@ -4890,7 +5245,7 @@ function scoreHUD(L) {
   label(G.rescued + '/3', x - 157, 80, 20, '#dff7e6', 'right', 62, 5);
 }
 function bossHUD(b) {
-  const open = b.attackPhase === 'recover', warn = b.attackPhase === 'windup';
+  const open = b.attackPhase === 'recover', warn = b.attackPhase === 'windup' || b.attackPhase === 'attack' && b.act === 2 && !b.moveAttack && moves[b.move].len;
   const tone = open ? '#8effc0' : warn ? '#ff9460' : '#ffcc71';
   const tip = open ? 'SNAP ×2' : warn ? (b.tell || 'DODGE!') :
     b.kind === 'director' && b.attackPhase === 'idle' ? 'SHIELD' : b.vacuum ? 'SNAP HICCUP!' : '';
@@ -4898,6 +5253,7 @@ function bossHUD(b) {
   label(b.name, 369, 38, 24, '#fff4cf', 'left', tip ? 291 : 470, 0, true);
   label(tip, 844, 39, 22, tone, 'right', 175);
   bar(368, 57, 476, 13, b.hp / b.maxHp, open ? '#6bf5af' : '#ff7148');
+  ctx.fillStyle = b.act === 2 ? '#ffcf5c' : '#071425'; ctx.fillRect(604, 54, 4, 19);
   const x = b.x - G.camera.x;
   if (x < -30 || x > W + 30) {
     const sy = clamp(b.y - b.h * .5 - G.camera.y, 160, 515);
@@ -4949,7 +5305,7 @@ function hud() {
     const count = q.hoops + '/' + (q.route.length - 2);
     guiBadge('RINGS  ' + count, 215, 109, '#75f5ea', 22);
   }
-  if (fighting && boss.stunt && boss.stunt.time<1.9) {
+  if (fighting && boss.stunt && boss.stunt.name && boss.stunt.time<1.9) {
     const s=boss.stunt;
     guiBadge(s.name+'  '+s.hint,640,114,'#ffbd6a',G.compact ? 25 : 22);
   }
