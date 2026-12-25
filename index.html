@@ -48,6 +48,8 @@ header h2,.panel h2{color:var(--gold);text-shadow:0 5px var(--ink)}
 header p{font:24px var(--label);color:#c3e7df;padding-top:16px}
 .back-top{margin-left:auto}
 #album-screen{background:radial-gradient(ellipse at 50% 0%,#225869,#091628)}
+#log-screen header{gap:18px}
+#log-screen header>*{white-space:nowrap}
 #album-screen header{margin-bottom:10px}
 #album-screen header h2{font-size:61px}
 #album-stages,#breath-stages{display:flex;gap:8px}
@@ -617,6 +619,9 @@ function stepPlayer(p, inp, L, dt, ev = () => {}) {
   let ny = p.y + p.vy * dt;
   p.grounded = false; let support = null, ground = null;
   if (p.vy < 0) {
+    // Rising into a slope: ride its face, never sink through it.
+    const sc = Math.floor(p.x / TS), sr = Math.floor((ny - 1) / TS);
+    for (const r of [sr, sr - 1]) { const ch = tile(L, sc, r); if (isSlope(ch) && isSolid(tile(L, sc, r + 1))) ny = Math.min(ny, slopeY(sc, r, ch, p.x)); }
     const r = Math.floor((ny - p.h) / TS);
     for (let c = Math.floor((p.x - p.w / 2 + 5) / TS); c <= Math.floor((p.x + p.w / 2 - 5) / TS); c++)
       if (isSolid(tile(L, c, r))) { ny = (r + 1) * TS + p.h + .01; p.vy = 0; ev('bonk'); break; }
@@ -1025,7 +1030,7 @@ function yard() {
   deck(33,21,5); B.tags(33,20.1,2); B.item('postcard',36,20);
   B.crumble(40,23,2.7); B.crumble(44,24.5,2.7); B.arc(39,20.1,6,7,-2.8);
   B.radio(25,[['CLAX','Do the lifeboats usually go this high?'],['ADA','Only the ones with a fear of water.']],0,24.5);
-  B.hint(18,'Gold tags mark two routes here.', 'Look up for a postcard. Each one opens four paintings.',0,26);
+  B.hint(18,'Gold tags mark two routes here.', 'Look up for a postcard. Each one opens six paintings.',0,26);
 
   // -- The Heap: scrapped lifeboats
   T(48, 30, 'U2 F3 D1 F2 u1 F4 D2 F4 G6 F5 U1 F9 G10 F6');
@@ -1111,7 +1116,7 @@ function yardAct(B, A, Z) {
   B.hint(219, 'This belt helps. The next one has concerns.', 'DASH to win an argument with a conveyor.');
   B.radio(222, [['DOT', 'The boat factory. It runs backwards now. Boats go in. Reasons come out.']]);
   B.trail(221, 229, 27); E('crab', 234, 25, { range: 60 }); B.crate(236, 25); B.arc(236.5, 25.6, 5, 4, 1.7);
-  B.trail(241, 246, 27, 1.25); E('turret', 247.6, 27);
+  B.trail(241, 246, 27, 1.25); E('crab', 247.4, 27, { range: 40 });
   // The upper queue: a lifeboat rides the hoist straight in through the loading door.
   B.rail(224.5, 25.4, 243, 20, 3.8, 0); deck(245, 20, 4); for (let f = .12; f < .95; f += .13) B.tag(224 + 18.5 * f, 24.3 - 5.4 * f - 1.1 * Math.sin(f * Math.PI * 2)); B.tags(245.4, 19.1, 2, 1.6); E('buoy', 238.5, 17.2);
   B.crumble(244.4, 16.2, 2.6); B.tags(245.2, 17.6, 2, 0, -2.8); B.tags(251, 11.1, 2, 1.4); B.crate(257.6, 10); B.breath(256, 10.2, 'A ROOFER', 'Take the ladder. I’ll only be a minute.');
@@ -1121,7 +1126,7 @@ function yardAct(B, A, Z) {
   R(249, 12, 63, 3); R(249, 15, 2, 14); C(249, 26, 2, 3); C(249, 17, 2, 3); BK(249, 15, 63, 26); R(259, 7, 2, 5);
   B.area(250, 'THE CONDEMNING LINE', 'Fit for service. Unfit for approval.');
   B.cp(252, 27);
-  B.hint(253, 'Wait for the stamp to hit. Then walk under it.', 'It glows first. It is only strict on the way down.', 24, 30);
+  B.hint(253, 'Let the stamp hit and lift. Then walk under it.', 'It glows first. It is strict in both directions.', 24, 30);
   B.press(258, 29, { w: 3, period: 3.2, word: 'CONDEMNED' }); B.mover(256.8, 27.8, 3.4, {}); E('crab', 260, 27, { range: 160 }); E('crab', 279.6, 27, { range: 60 });
   B.belt(263, 29, 4, 3); B.press(264.5, 29, { w: 2.8, rise: 4.2, period: 3.2, phase: .72, word: 'TOO BUOYANT' });
   B.belt(269, 29, 4, -3); B.press(270.5, 29, { w: 2.8, rise: 4.2, period: 3.2, phase: .37, word: 'UNSAFE' });
@@ -1450,7 +1455,7 @@ function carnivalAct(B, A, Z) {
   B.radio(187, [['REFUND', 'You have reached Accounts Receivable. Please hold. Hold anything.'], ['CLAX', 'What do I owe?'], ['ADA', 'One suit. And a bath.']], 22, 60);
   B.dark(195, 231, .7, 24, 60);
   B.press(195, 29, { phase: .1, word: 'OWED' }); B.crate(195, 28); E('carnival', 196.4, 27, { range: 70 });
-  B.hint(191.5, 'A stamp shivers before it drops.', 'Go as it lifts. It is nothing personal.', 24, 40);
+  B.hint(191.5, 'A stamp shivers before it drops.', 'Go once it is up. It is nothing personal.', 24, 40);
   B.belt(201, 32, 8, 3); B.press(204, 32, { phase: .55, word: 'OVERDUE' }); E('eel', 207, 31, { range: 100 });
   B.belt(215, 35, 7, -2.5); B.press(218, 35, { phase: .2, word: 'STILL OWED' }); E('carnival', 221, 34, { range: 90 });
   B.trail(187, 193, 24, 1.5); B.trail(197, 207, 27, 2); B.arc(208.5, 31.6, 4, 3.6, 1.2); B.trail(214, 227, 32, 2);
@@ -1511,7 +1516,7 @@ function carnivalAct(B, A, Z) {
   T(320, 26, 'F9 G11 F' + (A + Z - 340)); B.pit(329, 340, 30); B.mover(332.7, 26, 3.6, { ax: 3.2, speed: .5 });
   B.area(324, 'AFTER HOURS', 'The fair is quiet up here. It is counting.', 0, 30);
   B.radio(323.6, [['CLAX', 'ADA? If I don’t come back, tell Hiccup he was never luggage.'], ['ADA', 'He is right behind you.'], ['HICCUP', '“Take my coat, love. I’m not cold.”']], 0, 30);
-  B.whale(324, 25.8); B.arc(324.4, 22.6, 4, 4, 1); B.arc(330, 23.8, 6, 9, 1); B.cp(340, 25);
+  B.cp(326, 25); B.whale(324, 25.8); B.arc(324.4, 22.6, 4, 4, 1); B.arc(330, 23.8, 6, 9, 1); B.cp(340, 25);
   deck(315, 23, 3); B.breath(315.6, 21.6, 'A GIRL ON A PAINTED HORSE', 'Once more round. Then you can tell me why you packed my bear.');
   B.deco('tent', 326.6, 26, { s: .95 }); B.deco('lamp', 328.5, 25); B.deco('lamp', 342.4, 25); B.deco('bulbs', 323, 19.6, { w: 20, sag: 4 });
 
@@ -1519,7 +1524,7 @@ function carnivalAct(B, A, Z) {
   B.breath(43, 6.2, 'THE SWORD SWALLOWER', 'Ask me again in a minute, dear. I’ve got my mouth full.');
   B.breath(147, 24.7, 'THE CANNONBALL’S WIFE', 'If you must leave me, Gerald, use the door like everybody else.');
   // The locals’ own furniture.
-  B.prop(240, 42, 1); B.prop(256, 44, 2); B.prop(266, 44, 2); B.prop(327, 26, 3);
+  B.prop(240, 42, 1); B.prop(256, 44, 2); B.prop(266, 44, 3);
 }
 
 /* ------------------------------------------------------------------ 02 THE DUTY CANAL (yard → fortress) */
@@ -1636,7 +1641,7 @@ function canalAct(B, A, Z) {
   B.tags(209.5, 21.1, 2); B.arc(212.5, 20.4, 4, 4, 1.8); B.arc(220.5, 18.6, 5, 5, 1.6); B.arc(229.5, 17.4, 5, 5, 1.5); B.item('pressure', 237.4, 17);
   B.breath(229, 13.6, 'A HARBOR PILOT', 'No, left. Your OTHER left. Well, now it’s a restaurant.');
   // The head current: a dash goes straight through it
-  B.flow(233, 19.4, 11, 6.5, { vx: -4.6 });
+  B.flow(233, 19.4, 5, 6.5, { vx: -4.6 }); B.flow(238, 19.4, 3, 4.2, { vx: -4.6 }); B.flow(241, 19.4, 3, 6.5, { vx: -4.6 });
   B.hint(230, 'The current is against you. DASH.', 'Or JUMP twice, keep holding and drift across.', 20, 26);
   B.tags(234, 24.2, 4, 1.8); B.arc(241.5, 23.5, 4, 3, 1); B.crate(236, 23); B.crate(239, 23);
   E('crab', 236, 16, { range: 50 }); E('buoy', 235.4, 21.4); E('crab', 247, 23, { range: 45 });
@@ -1688,7 +1693,7 @@ function canalAct(B, A, Z) {
   B.flow(301, 12.6, 15, 4.6, { vx: 4 }); deck(311, 17, 5); B.arc(303.5, 15.4, 5, 7, .6);
   B.flow(313, 10, 3, 2.6, { vy: -9 }); B.flow(313, 12.6, 3, 4.4, { vy: -9 });
   B.hook(309.5, 18.6); B.hook(308.5, 12.6); B.tags(306, 18.6, 2, 0, -1.4); B.tags(309.6, 10.6, 3, 1.5, -.3);
-  E('buoy', 309, 8);
+  E('buoy', 305.6, 8);
   // -- The Overflow: downhill all the way to the arena
   T(316, 11, 'F4 D4 d2 F2 u1 F3 G7 S1 F3 D6 d2 F' + (A + Z - 355));
   B.pit(335, 342, 29);
@@ -1826,7 +1831,7 @@ function archiveAct(B, A, Z) {
   B.cp(186, 28); B.hint(188, 'Stamps rest between verdicts.', 'Let one lift, then run. The belts have opinions too.', 22, 31);
   deck(187, 27, 3); B.tags(187, 26.2, 2);
   post([[189, 26], [191.2, 25], [191.4, 21.6], [190.2, 17.9]], 4, -8);
-  B.belt(192, 30, 8, 3); B.press(196, 30, { w: 2.6, rise: 3.3, period: 3.4 }); B.crate(196.4, 28); B.belt(203, 30, 8, -2.5); B.press(206, 30, { w: 2.6, rise: 3.3, period: 3.4, phase: .5, word: 'LATE' });
+  B.belt(192, 30, 8, 3); B.press(196, 30, { w: 2.6, rise: 3.3, period: 3.4 }); B.crate(196.4, 28); B.belt(203, 30, 8, -2.5); deck(202, 24, 6); B.press(206, 30, { w: 2.6, rise: 3.3, period: 3.4, phase: .5, word: 'LATE' });
   B.tags(191, 29.1, 4, 1.1); B.tags(198.5, 29.1, 4); B.tags(204, 29.1, 3); B.tags(209, 29.1, 3); B.item('pressure', 202.4, 28);
   E('guard', 200.6, 28, { range: 70 }); E('buoy', 201.5, 24.8); E('warden', 212, 28, { range: 60 });
   E('guard', 185.6, 18, { range: 100 }); deck(182, 16, 3); B.breath(183, 14.7, 'A TAXIDERMIST', 'Not that one. That one’s my brother.');
@@ -1990,7 +1995,7 @@ function gatesAct(B, A, Z) {
   B.radio(218, [['ADA', 'Mind the queue. They punish cutting in by looking at you. One man got nine minutes.'], ['CLAX', 'And?'], ['ADA', 'He moved to the back. By choice.']]);
   B.flow(222, 0, 9, 27.6, { vx: 5, ...shift }); B.mover(225.1, 30.1, 2.8, { ay: 1, speed: Math.PI * 2 / breath, phase: Math.PI });
   B.flow(232, 17, 4, 14, { vy: -9, ...shift }); B.flow(235, 0, 8, 18, { vx: 6, ...shift }); B.wheel(238.5, 24, 4, 6, Math.PI / breath, 2.4);
-  B.arc(222, 27.4, 5, 8.4, 2.6); B.tags(234, 25, 3, 0, -2.6); B.arc(235.6, 17.6, 5, 7.4, .4); E('puffer', 227, 20.2); E('eel', 248, 24, { range: 110 });
+  B.arc(222, 27.4, 5, 8.4, 2.6); B.tags(234, 25, 3, 0, -2.6); B.arc(235.6, 17.6, 5, 7.4, .4); E('puffer', 227, 20.2); E('eel', 245.4, 24, { range: 90 });
   // The balconies above run on the same breath
   deck(231, 13, 3); deck(243, 14, 4); B.arc(218.6, 10.2, 8, 12, 2); B.arc(234.6, 10.4, 7, 8, 1.8); B.item('health', 243.6, 13); B.tags(244.6, 13.2, 2); E('turret', 245.8, 13);
   C(215, 17, 2, 3); B.breath(215.6, 18.8, 'SOMEONE HOLDING TWO PLACES', 'She only went to find a sandwich. She’ll be right back.');
@@ -3161,8 +3166,10 @@ function screen(n) {
   if (ui.contains(document.activeElement)) document.activeElement.blur();
   ui.classList.remove('navigating');
   for (const el of document.querySelectorAll('.screen')) el.hidden = el.id !== n; $('#touch').classList.toggle('playing', G.mode === 'play'); $('#game-tools').hidden = G.mode !== 'play'; }
-function toast(s, sub = '', seconds = 2.5) { G.toast = { s, sub }; G.toastTimer = seconds; }
-function say(s, speaker = 'CLAX', force = false) { if (!force && (G.speechCool > 0 || G.radioQueue.length)) return; G.speech = { s, speaker }; G.speechTimer = Math.max(3, 1.6 + s.length * .045); G.speechCool = 6; audio.speak(speaker, s, true); }
+// A place name that has been up for a moment does not come back after a message. A lesson is not interrupted by good news.
+function toast(s, sub = '', seconds = 2.5, hint = false) { if (G.areaTimer > 0 && G.areaTimer < 2) G.areaTimer = 0; G.toast = { s, sub, hint }; G.toastTimer = seconds; }
+const teaching = () => G.toastTimer > .4 && G.toast?.hint;
+function say(s, speaker = 'CLAX', force = false) { if (!force && (G.speechCool > 0 || G.radioQueue.length)) return; G.speech = { s, speaker }; G.speechTimer = Math.max(3, 1.6 + s.length * .045); G.speechCool = 6; if (radioVisible()) audio.speak(speaker, s, true); }
 function quip(k, s = 'CLAX', force = false) { const a = DB.lines[k]; say(a[Math.floor(rand() * a.length)], s, force); }
 
 function makePlayer(x, y) {
@@ -3258,7 +3265,7 @@ function refreshDialogue() {
   if (panel === 'homecoming' || panel === 'freed') audio.fx('win');
   $('#speaker').textContent = who;
   // Words arrive one after another. The whole line is in the page from the start, and one press still means one line.
-  $('#dialogue-text').replaceChildren(...line.split(/(?<= )/).map((word, i) => {
+  $('#dialogue-text').replaceChildren(...line.match(/\S+\s*/g).map((word, i) => {
     const el = document.createElement('span');
     el.textContent = word; el.style.animationDelay = Math.min(i * 26, 900) + 'ms';
     if (/[A-Z]{3}/.test(word) && !/[a-z]/.test(word)) el.className = 'shout';
@@ -3359,7 +3366,7 @@ function logMenu() {
     preloadBoss(DB.bosses[DB.stages[LAST].boss]);
   }
   $('#log-progress').textContent = totalRescued() + ' / 18 aboard';
-  $('#open-breaths').textContent = 'Loose breaths  ' + totalBreaths() + '/' + allBreaths;
+  $('#open-breaths').textContent = 'Breaths  ' + totalBreaths() + '/' + allBreaths;
   $('.log-grid').innerHTML = locals.map((n, k) => {
     const found = logged(Math.floor(k / 3), n.id);
     return `<button class="log-cell" aria-label="${n.name}, ${found ? 'rescued' : 'missing'}">
@@ -3382,7 +3389,7 @@ function showBreaths(i) {
   const cards = L.pickups.filter(it => it.kind === 'breath').map(it => {
     const { index, owner, line } = it.breath;
     if (caught(i, index)) return card('found', '', owner, '“' + line + '”');
-    const near = L.areas.filter(z => z.x && z.x <= it.x + TS && it.y >= z.y0 && it.y <= z.y1).sort((a, b) => b.x - a.x)[0];
+    const far = z => Math.abs(z.x - it.x) + Math.max(0, z.y0 - it.y, it.y - z.y1), near = L.areas.filter(z => z.x).sort((a, b) => far(a) - far(b))[0];
     return card('loose', '?', 'Still loose', 'Last heard near ' + (near ? near.name : 'the way in') + '.');
   });
   if (i === LAST) cards.push(allBreaths && totalBreaths() === allBreaths ?
@@ -3398,7 +3405,7 @@ function breathMenu() {
   showBreaths(save.active);
 }
 $('#open-breaths').onclick = breathMenu;
-// A district's postcard opens all four wide views, even on a later visit.
+// A district's postcard opens all six wide views, even on a later visit.
 const postcards = [
   ['The Yard','Follow the high lifeboats after Hiccup’s first sneeze.',
     ['Slipway Nine','Pip insists the fish need a lighthouse. They’ve been going in circles for years.'],
@@ -3434,7 +3441,7 @@ const postcards = [
     ['The Turnstiles','Those are actual catfish. The baskets are where they keep their lunch.'],
     ['Last Call','Every night at closing time the seahorses finish the race. They all tie.'],
     ['The Left Lung','Commuters ride the breath to work. If somebody coughs, the whole district is late.'],
-    ['Shift Change','The gatehouse has been about to sneeze since Thursday. Two weddings have been moved.']],
+    ['Shift Change','Everybody inside changes places at six. Two weddings have been moved, one of them into the other.']],
   ['Carnival','Climb above the start of the coaster. The little stall between the rails has mail.',
     ['The Midway','The anglerfish sells toffee. The dentist has a little office behind its left molar.'],
     ['Coaster of Liabilities','That skeleton bought a lifetime pass. Nobody thought to ask whose lifetime.'],
@@ -3642,7 +3649,7 @@ function deliverMail(p) {
   G.letterX = p.x - p.facing * 105;
   G.letterY = p.y - 180;
   floater('SPECIAL DELIVERY!', p.x, p.y - 170, '#fff79f', 31);
-  toast('REJECTION LETTER!', '41 tags. Your next hit will be denied.', 2.75);
+  teaching() || toast('REJECTION LETTER!', '41 tags. Your next hit will be denied.', 2.75);
   audio.fx('delivery');
 }
 function rejectDamage(p, x) {
@@ -4056,8 +4063,8 @@ function update(dt) {
     G.safeTimer = .2; const a = P.probe(L, p.x - 44, p.y - 20, p.y + 30, false), b = P.probe(L, p.x + 44, p.y - 20, p.y + 30, false);
     if (a && b && !P.hazard(L, { x: p.x - 50, y: p.y }) && !P.hazard(L, { x: p.x + 50, y: p.y })) G.safe = { x: p.x, y: p.y };
   }
-  for (const cp of L.checkpoints) if (Math.abs(p.x - cp.x) < 46 && !cp.active && p.y - cp.y < 70 && p.y - cp.y > -210 &&
-    (cp.y - p.y < 70 || Math.abs(P.groundBelow(L, p.x, p.y - 1, 230) - cp.y) < 70)) { L.checkpoints.forEach(c => c.active = false); cp.active = true; G.checkpoint = { x: cp.x, y: cp.y }; G.safe = { ...G.checkpoint }; p.hp = p.maxHp; p.pressure = 100; p.over = Math.max(p.over, 50); audio.fx('checkpoint'); particles(cp.x, cp.y - 60, 20, '#7ff2d7', 140, 'bubble'); toast('CHECKPOINT / AIR REFILLED', 'Respawn here until you leave the stage.', 2.7); }
+  for (const cp of L.checkpoints) if (Math.abs(p.x - cp.x) < 46 && !cp.active && p.y - cp.y < 70 && p.y - cp.y > -2600 &&
+    (cp.y - p.y < 70 || Math.abs(P.groundBelow(L, p.x, p.y - 1, 2620) - cp.y) < 70)) { L.checkpoints.forEach(c => c.active = false); cp.active = true; G.checkpoint = { x: cp.x, y: cp.y }; G.safe = { ...G.checkpoint }; p.hp = p.maxHp; p.pressure = 100; p.over = Math.max(p.over, 50); audio.fx('checkpoint'); particles(cp.x, cp.y - 60, 20, '#7ff2d7', 140, 'bubble'); teaching() || toast('CHECKPOINT / AIR REFILLED', 'Respawn here until you leave the stage.', 2.7); }
   for (const it of L.pickups) {
     if (it.taken) continue;
     if (Math.hypot(it.x - p.x, it.y - (p.y - 60)) < 72) {
@@ -4069,7 +4076,7 @@ function update(dt) {
         G.score += 1500; audio.fx('rescue');
         floater('+1500',it.x,it.y-105,'#fff385',38);
         toast(first ? 'POSTCARD  ' + albumCount() + '/6' : 'WISH YOU WERE DRY!',
-              first ? 'Four new paintings in Stage select → Postcards.' : 'Another copy for the fridge.',3.7);
+              first ? 'Six new paintings in Stage select → Postcards.' : 'Another copy for the fridge.',3.7);
       }
       else if (it.kind === 'breath') catchBreath(L, it, p);
       else if (it.kind === 'health') { p.hp = Math.min(p.maxHp, p.hp + 2); audio.fx('rescue'); floater('+ HULL', p.x, p.y - 130, '#90efb5', 18); }
@@ -4101,14 +4108,12 @@ function update(dt) {
       const key = actionKey(word.toLowerCase());
       return key === word ? word : word + ' [' + key + ']';
     });
-    toast(keys(z.text), keys(z.sub), 4.2);
+    toast(keys(z.text), keys(z.sub), 4.2, true);
   }
-  for (const z of L.radio) if (inZone(z)) { z.seen = true; G.radioQueue.push(...z.script.map((l, i) => [l[0], l[1], i ? null : z.x])); }
-  // Nobody wants last room's gossip. An exchange that has started is always finished.
-  while (G.speechTimer <= 0 && G.radioQueue[0]?.[2] && Math.abs(p.x - G.radioQueue[0][2]) > W * 2.2) {
-    let n = 1; while (n < G.radioQueue.length && G.radioQueue[n][2] === null) n++; G.radioQueue.splice(0, n);
-  }
-  if (G.radioQueue.length && G.speechTimer <= 0) { const [who, line] = G.radioQueue.shift(); G.speech = { s: line, speaker: who }; G.speechTimer = Math.max(3.2, 1.8 + line.length * .05); G.speechCool = 5; audio.fx('radio'); audio.speak(who, line, true); }
+  for (const z of L.radio) if (inZone(z)) { z.seen = true; G.radioQueue.push(...z.script.map(l => [l[0], l[1], z.x])); }
+  // Nobody wants last room's gossip. A line starts when its box can be seen, so the voice and the words arrive together.
+  while (G.speechTimer <= 0 && G.radioQueue.length && Math.abs(p.x - G.radioQueue[0][2]) > W * 2.2) G.radioQueue.shift();
+  if (G.radioQueue.length && G.speechTimer <= 0 && radioVisible()) { const [who, line] = G.radioQueue.shift(); G.speech = { s: line, speaker: who }; G.speechTimer = Math.max(3.2, 1.8 + line.length * .05); G.speechCool = 5; audio.fx('radio'); audio.speak(who, line, true); }
 
   for (const e of L.enemies) updateEnemy(e, dt);
   if (p.x > boss.gate + 60 && Math.abs(p.y - boss.y) < 420 && !boss.active && !boss.dead) { boss.active = true; boss.intro = 1.9; G.speechTimer = 0; G.areaTimer = 0; G.toastTimer = 0; audio.boss = true; audio.fx('boss'); G.checkpoint = { x: boss.gate + 110, y: boss.floor }; G.safe = { ...G.checkpoint }; p.pressure = 100; p.over = Math.max(p.over, 50); G.radioQueue = []; }
@@ -4174,6 +4179,8 @@ function resetChase(q) { q.state = 'idle'; q.front = 0; q.level = q.y0; q.rest =
 function updateChase(q, p, dt) {
   const L = G.level;
   if (q.state === 'done') {
+    // Once he is out over the top the lock drains, so whatever was left in it can still be fetched.
+    if (q.kind === 'flood' && p.x >= q.x1) q.level = Math.min(q.y0, q.level + 160 * dt);
     // High water stays where it stopped. It has made its point, and only throws Clax back out.
     if (q.kind === 'flood' && p.x > q.x0 && p.x < q.x1 && p.y > q.level + 26 && p.y < q.y0 && p.vy >= 0 && !p.tube && !p.ride) {
       Object.assign(p, { vy: -1080, grounded: false, support: null, swing: null, jumps: 1, airDash: false, floatSpent: false, cut: true, bounce: .25 }); audio.fx('puff');
@@ -4187,6 +4194,8 @@ function updateChase(q, p, dt) {
     toast(q.name, q.sub, 2.2); audio.fx('chase'); shake(9);
     return;
   }
+  // Step back out of the door and it drains, ready to start again. Waiting outside is not escaping.
+  if (q.kind === 'flood' && p.x < q.x0) { q.level += q.speed * 6 * dt; if (q.level >= q.y0) resetChase(q); return; }
   q.rest = Math.max(0, q.rest - dt);
   if (!G.shake && !reducedMotion) shake(1.4);
   if (q.kind === 'flood') {
@@ -4209,7 +4218,8 @@ function updateChase(q, p, dt) {
   if (!q.rest) q.front += q.speed * dt * clamp(1 + (gap - 360) / 520, .72, 2.4);
   q.front = Math.max(q.front, p.x - 1250);
   if (gap < 44 && !p.ride && !p.tube) {
-    if (p.invincible <= 0 && p.dashTime <= 0) {
+    // It waits at the rim for anyone who has fallen in. A missed jump has already cost him one.
+    if (p.invincible <= 0 && p.dashTime <= 0 && !(L.pitAt[Math.floor(p.x / TS)] && p.y > G.safe.y + 30)) {
       damagePlayer(1, p.x - 60); q.hits++;
       if (G.deathTimer > 0) return;
       p.vx = 430; p.vy = -460; q.front = p.x - 520; q.rest = .55;
@@ -4452,7 +4462,7 @@ function updateBackup(b,dt) {
 // An intermission in the final fight. The next shot must unplug Hiccup.
 // This interaction works from either direction and never needs pressure pickups.
 function startVacuum(b) {
-  b.vacuum = true; b.attackPhase = 'inhale'; b.phaseTime = 0; b.fire = 0; b.moveAttack = false;
+  b.vacuum = true; b.stunt = null; b.attackPhase = 'inhale'; b.phaseTime = 0; b.fire = 0; b.moveAttack = false;
   b.vacuumX = clamp(G.player.x + (G.player.x < b.x ? 560 : -560), b.minX + 150, b.maxX - 100);
   if (Math.abs(b.vacuumX - G.player.x) < 340)
     b.vacuumX = G.player.x > (b.minX + b.maxX) / 2 ? G.player.x - 540 : G.player.x + 540;
@@ -5946,7 +5956,7 @@ function floodWater(q, cx, cy, front) {
   if (!front && im) { const h = 300, w = h * im.width / im.height, off = mod(t * 26 + q.x0, w); for (let x = q.x0 - off; x < x1; x += w) if (x + w > x0) ctx.drawImage(im, x, top - 8, w + 1, h); ctx.fillStyle = vistas[key].tint; ctx.fillRect(x0, top + 288, x1 - x0, H + 400); }
   const g = ctx.createLinearGradient(0, top, 0, top + 340); g.addColorStop(0, rgba(vistas[key].tint, front ? .3 : .1)); g.addColorStop(1, rgba(vistas[key].tint, front ? .74 : .9)); ctx.fillStyle = g; ctx.fillRect(x0, top - 20, x1 - x0, H + 420);
   ctx.restore();
-  if (front) { ctx.save(); ctx.strokeStyle = light; ctx.lineWidth = 5; ctx.globalAlpha = .85; ctx.beginPath(); for (let x = x0; x <= x1; x += 20) ctx.lineTo(x, top + Math.sin(x * .021 + t * 3.4) * 7 + Math.sin(x * .047 - t * 2.3) * 4); ctx.stroke(); ctx.restore(); }
+  if (front) { ctx.save(); ctx.strokeStyle = light; ctx.lineWidth = 5; ctx.globalAlpha = .85; ctx.beginPath(); for (let x = x0; x <= x1; x += 20) ctx[P.pointSolid(G.level, x, q.level) ? 'moveTo' : 'lineTo'](x, top + Math.sin(x * .021 + t * 3.4) * 7 + Math.sin(x * .047 - t * 2.3) * 4); ctx.stroke(); ctx.restore(); }
 }
 function breathPickup(i, y) {
   const known = caught(G.level.index, i.breath.index), t = G.clock * 2 + i.x, s = 78 + Math.sin(t) * 5;
@@ -6320,7 +6330,7 @@ function scoreHUD(L) {
   const x = G.compact ? 1084 : 1149;
   label(String(G.score).padStart(6, '0'), x, 35, 37, '#fff4cf', 'right', 170, 7);
   fit(images.paint_tag, x - 197, 35, 30, 39);
-  label(G.tags, x - 174, 35, 26, '#ffdc62', 'left', 48, 6);
+  label(G.tags, x - 174, 35, G.tags > 99 ? 20 : 26, '#ffdc62', 'left', 48, 6);
   bar(x - 209, 52, 75, 5, (G.tags % postage) / postage, '#ffd345');
   if (G.mail) {
     const mx = x - 52;
@@ -6362,7 +6372,7 @@ function radioHUD() {
   const size = G.compact ? 26 : 21, font = 'bold ' + size + 'px Arial';
   const lines = wrap(s, font, touch ? 815 : 766);
   const w = clamp(Math.max(...lines.map(line => ctx.measureText(line).width)) + 124, 370, 950);
-  const h = 45 + lines.length * (size + 3), x = (W - w) / 2, y = touch ? 125 : H - h - 18;
+  const h = 45 + lines.length * (size + 3), x = (W - w) / 2, y = touch ? 136 : H - h - 18;
   ctx.save(); ctx.globalAlpha = Math.min(1, G.speechTimer / .25);
   box(x, y, w, h, '#071426ed', '#12293b', 14, 3);
   if (G.speech.breath) { glow(x + 42, y + h * .46, 80, '#9ffcf0', .6); fit(images.paint_bubble, x + 42, y + h * .46, 92 + Math.sin(G.clock * 5) * 5, 92); }
@@ -6420,8 +6430,9 @@ function draw(a = 1) {
     const vx = z === 1 ? cx : clamp(cx + (W - vw) / 2, 0, L.width - vw), vy = z === 1 ? cy : clamp(cy + (H - vh) / 2, 0, L.height - vh);
     ctx.scale(z, z); ctx.translate(-Math.round(vx * 2) / 2, -Math.round(vy * 2) / 2);
     const vis = (x, y, m = 140) => x > cx - m && x < cx + W + m && y > cy - m - 200 && y < cy + H + m + 200;
-    for (const d of L.deco) if (['crane', 'tent'].includes(d.t) && vis(d.x, d.y, 700)) drawDeco(d, G.clock);
-    drawChunks('b', vx, vy, vw, vh); drawArena(L, cx); undertow(L,cx,cy,G.clock);
+    for (const d of L.deco) if (d.t === 'crane' && vis(d.x, d.y, 700)) drawDeco(d, G.clock);
+    drawChunks('b', vx, vy, vw, vh);
+    for (const d of L.deco) if (d.t === 'tent' && vis(d.x, d.y, 700)) drawDeco(d, G.clock); drawArena(L, cx); undertow(L,cx,cy,G.clock);
     for (const d of L.deco) if (!['crane', 'tent'].includes(d.t) && vis(d.x + (d.w || 0) * TS / 2, d.y, 200 + (d.w || d.len || 0) * TS)) drawDeco(d, G.clock);
     for (const q of L.movers) if (q.kind === 'wheel' && q.hub && vis(q.cx, q.cy, 900)) wheelFrame(q);
     for (const q of L.movers) if (q.kind === 'rail' && vis(q.baseX,q.baseY,q.span)) rollerRail(q);
@@ -6463,7 +6474,7 @@ function draw(a = 1) {
     nightfall(L, p, vx, vy, z);
     // foreground: soft vignette keeps the eye on the play plane
     const vg = ctx.createRadialGradient(W / 2, H / 2, H * .45, W / 2, H / 2, H * .95); vg.addColorStop(0, 'rgba(3,10,18,0)'); vg.addColorStop(1, 'rgba(3,10,18,.42)'); ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
-    if (p) { if (G.mode === 'play') iris((p.x - vx) * z, (p.y - 62 - vy) * z); hud(); bossCard(L.boss); }
+    if (p) { if (G.mode === 'play') iris((p.x - vx) * z, (p.y - 62 - vy) * z); if (!(L.boss.intro > 0)) hud(); bossCard(L.boss); }
     if (['pause', 'clear', 'dialogue'].includes(G.mode)) { ctx.fillStyle = G.mode === 'dialogue' ? 'rgba(4,15,23,.34)' : 'rgba(4,15,23,.68)'; ctx.fillRect(0, 0, W, H); }
     if (G.deathTimer > 0) { ctx.fillStyle = `rgba(12,23,31,${.25 + Math.sin(G.deathTimer / .85 * Math.PI) * .25})`; ctx.fillRect(0, 0, W, H); text('EMERGENCY RELOCATION', 640, 335, 34, '#ffe0a4', 'center', 900); text('Please disregard the previous landing.', 640, 368, 16, '#b6d7cc', 'center', 500); }
   }

@@ -95,6 +95,7 @@ node tools/campaign.js    # Normal difficulty, six stages, all rescues, full end
 node tools/postcards.js   # Six optional routes, 36 pictures, captions and saving
 node tools/machines.js    # Every belt, stamp, tube, chase and flood, and all 41 breaths
 node tools/bosses.js      # Both phases of the six fights, retries included
+node tools/fair.js        # Slopes, resting at checkpoints, missed jumps in a chase and interrupted hints
 node tools/listen.js      # Measures the score and effects. --wav=dir saves them to listen to
 node tools/mechanics.js   # Rings, parries, letters, perfect rides, solo bosses and standard ending
 node tools/recovery.js    # Pit falls, wall kicks, checkpoints, retries and mail slots
