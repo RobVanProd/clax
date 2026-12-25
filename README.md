@@ -25,14 +25,16 @@ The [trailer page](https://robvanprod.github.io/clax/trailer/) includes captions
 
 Every stage has a second act. The bosses have moved to the end of it and brought equipment.
 
-| Stage | Second act | What it does to you |
-|---|---|---|
-| Sunken Rescue Yard | The boat factory, running backwards | Belts, rubber stamps the size of a lifeboat, and the opinions of both |
-| The Duty Canal | The sluices and Lock Number Nine | Currents in every direction and a lock that fills immediately |
-| The Inflatable Fortress | The morning rehearsal | A floor that takes part in the anthem. Gold and teal take turns being there |
-| The Unrecorded Archive | The post room | Post tubes. Then all forty-one rejection letters, at once, behind you |
-| The Admission Gates | The windpipe | A building that breathes. Go out with the exhale |
-| Pressure Trench Carnival | Accounts receivable | All of the above, and something with a lamp |
+| The Yard: the boat factory, running backwards | The Canal: the sluices and Lock Number Nine |
+|---|---|
+| ![Clax between rubber stamps the size of lifeboats on the condemning line](promo-art/play/yard_2.webp) | ![Clax above the canal in front of a lock gate with a face](promo-art/play/canal_2.webp) |
+| Belts, stamps and the opinions of both. Boats go in. Reasons come out. | Currents in every direction and a lock that fills immediately. |
+| **The Fortress: the morning rehearsal** | **The Archive: the post room** |
+| ![Clax on a gold cushion in front of a walrus built into an organ](promo-art/play/fortress_2.webp) | ![A crowd of rejection letters with teeth chases Clax](promo-art/play/archive_2.webp) |
+| A floor that takes part in the anthem. Gold and blue take turns being there. | Post tubes. Then all forty-one rejection letters, at once, behind you. |
+| **The Gates: the windpipe** | **The Carnival: accounts receivable** |
+| ![Clax by a big wheel in a hall of queues](promo-art/play/gates_2.webp) | ![Something with a lamp follows Clax past the merry-go-round](promo-art/play/carnival_2.webp) |
+| A building that breathes. Go out with the exhale. | All of the above, and something with a lamp. |
 
 At half a hull, each boss turns the machinery on.
 
