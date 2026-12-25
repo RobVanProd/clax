@@ -63,6 +63,7 @@ for (let i = 0; i < n; i++) {
   for (const q of L.tubes) for (const a of [q.pts[0], q.pts.at(-1)]) if (P.boxSolid(L, a.x - 24, a.y - 50, a.x + 24, a.y + 46)) out.push(`tube end in terrain at ${cr(a.x, a.y)}`);
   for (const q of L.chases) if (q.x1 >= L.boss.gate || q.x0 >= q.x1 || q.y0 === q.y1) out.push(`chase runs into the arena at ${cr(q.x0, q.y0)}`);
   if (L.cuts.some((c, i) => i && c <= L.cuts[i - 1]) || Math.abs(L.cuts.at(-1) * TS - L.boss.gate) > 6 * TS) out.push('Panorama boundaries out of order');
+  if (L.cuts.some((c, i) => i && c - L.cuts[i - 1] < 20)) out.push('A panorama has fewer than 20 columns to scroll by');
   if (L.pickups.filter(it => it.kind === 'postcard').length !== 1) out.push('Expected one hidden postcard');
   P.stepMovers(L, 0, 0);
   for (const q of L.whales) {
