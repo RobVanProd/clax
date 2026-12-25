@@ -1587,96 +1587,692 @@ root.CLAX_WORLD = api;
 if (typeof module !== 'undefined') module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 </script><script>'use strict';
-window.ClaxAudio=class{
-constructor(){this.ctx=null;this.enabled=true;this.music=true;this.volume=.65;this.step=0;this.next=0;this.biome=0;this.running=false;this.boss=false;}
-init(){try{if(!this.ctx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;this.ctx=new AC();this.master=this.ctx.createGain();this.master.gain.value=this.volume;this.master.connect(this.ctx.destination);this.musicBus=this.ctx.createGain();this.musicBus.gain.value=.30;this.musicBus.connect(this.master);this.fxBus=this.ctx.createGain();this.fxBus.gain.value=.65;this.fxBus.connect(this.master);this.noise=this.ctx.createBuffer(1,this.ctx.sampleRate*.5,this.ctx.sampleRate);const d=this.noise.getChannelData(0);let seed=717;for(let i=0;i<d.length;i++){seed=seed*16807%2147483647;d[i]=seed/2147483647*2-1;}this.timer=setInterval(()=>this.schedule(),35);}if(this.ctx.state==='suspended')this.ctx.resume().catch(()=>{});}catch(e){}}
-setMute(m){this.enabled=!m;if(this.master)this.master.gain.setTargetAtTime(m?0:this.volume,this.ctx.currentTime,.04);}
-setMusic(on){this.music=on;if(this.musicBus)this.musicBus.gain.setTargetAtTime(on?.30:0,this.ctx.currentTime,.08);}
-tone(f,len,type='square',gain=.08,when=null,end=null,bus=null){if(!this.ctx)return;let t=when??this.ctx.currentTime,o=this.ctx.createOscillator(),g=this.ctx.createGain();o.type=type;o.frequency.setValueAtTime(Math.max(20,f),t);if(end)o.frequency.exponentialRampToValueAtTime(Math.max(20,end),t+len);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,gain),t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(g);g.connect(bus||this.fxBus);o.start(t);o.stop(t+len+.02);}
-hiss(len,gain=.12,when=null,cut=2400,bus=null){if(!this.ctx)return;let t=when??this.ctx.currentTime,s=this.ctx.createBufferSource(),g=this.ctx.createGain(),f=this.ctx.createBiquadFilter();s.buffer=this.noise;f.type='lowpass';f.frequency.value=cut;g.gain.setValueAtTime(gain,t);g.gain.exponentialRampToValueAtTime(.0001,t+len);s.connect(f);f.connect(g);g.connect(bus||this.fxBus);s.start(t);s.stop(t+len);}
-fx(n){if(!this.ctx||!this.enabled)return;let t=this.ctx.currentTime;switch(n){
-case 'whistle':
-  switch(this.stage) {
-    case 0:
-      this.tone(138,.5,'sawtooth',.093,t,52);
-      for (let i=0;i<4;i++) this.hiss(.035,.24,t+.47+i*.08,3900);
-      break;
-    case 1:
-      this.hiss(.5,.19,t,1320);
-      this.tone(526,.44,'sine',.22,t,1290);
-      this.tone(1270,.36,'triangle',.18,t+.31,372);
-      break;
-    case 2:
-      for (let i=0;i<3;i++) this.tone(534-i*82,.18,'sawtooth',.085,t+i*.16,139);
-      break;
-    case 3:
-      this.hiss(.82,.26,t,6880);
-      this.tone(418,.98,'sine',.15,t,995);
-      this.tone(521,.8,'sine',.13,t+.15,277);
-      break;
-    case 4:
-      [220,294,370,440,147].forEach((f,i)=>this.tone(f,i===4?.52:.17,'sawtooth',.068,t+i*.115,f*.92));
-      break;
-    case 5:
-      [216,390,655,307,519,245].forEach((f,i)=>this.tone(f,.105,'sine',.23,t+i*.064,f*2.1));
-      break;
-  }
-  break;
-case 'delivery':
-  [390,582,780,1164].forEach((f,i)=>this.tone(f,.11,'triangle',.19,t+.06*i)); break;
-case 'deny':
-  this.tone(310,.17,'sawtooth',.09,t,75); this.hiss(.08,.27,t+.28,2000);
-  this.tone(124,.16,'triangle',.29,t+.28,45); break;
-case 'inhale':
-  this.hiss(.48,.17,t,1250); this.tone(85,.85,'triangle',.22,t,540);
-  this.tone(102,.9,'sine',.24,t+.18,620); break;
-case 'stamp':
-  this.tone(96,.2,'triangle',.34,t,38); this.hiss(.1,.24,t,1500); this.tone(720,.05,'square',.03,t+.02,300); break;
-case 'tube':
-  this.hiss(.5,.2,t,5200); this.tone(180,.42,'sine',.2,t,880); break;
-case 'eject':
-  this.tone(300,.16,'sine',.3,t,1040); this.hiss(.2,.16,t,3000); break;
-case 'tick': this.tone(784,.08,'triangle',.14,t,770); break;
-case 'tock': this.tone(523,.08,'triangle',.14,t,515); break;
-case 'chase':
-  [98,104,110,117].forEach((f,i)=>this.tone(f,.26,'sawtooth',.1,t+i*.13,f*1.4)); this.hiss(.8,.16,t,900); break;
-case 'escape':
-  [523,659,784,1047].forEach((f,i)=>this.tone(f,.16,'triangle',.18,t+i*.07)); break;
-case 'breath':
-  this.hiss(.7,.09,t,1800); [660,990,1320].forEach((f,i)=>this.tone(f,.5,'sine',.1,t+i*.11,f*1.01)); break;
-case 'puff':
-  this.hiss(.16,.1,t,1200); this.tone(190,.21,'sine',.3,t,960); break;
-case 'sneeze':
-  this.hiss(.34,.2,t,3200); this.tone(690,.14,'triangle',.32,t,120);
-  this.tone(440,.35,'sawtooth',.08,t+.04,55); this.tone(115,.24,'sine',.38,t+.12,590); break;
-case 'return':
-  this.tone(740,.11,'square',.075,t,1550); this.tone(1170,.27,'sine',.21,t+.045,1680); break;
-case 'hoop':
-  this.tone(988,.14,'triangle',.21,t); this.tone(1480,.2,'sine',.2,t+.06); break;
-case 'chirp':
-  this.tone(370,.14,'triangle',.16,t,776); this.tone(523,.19,'sine',.19,t+.06,420); break;
+/* The Port Flounder harbor band: six themes, forty-odd effects and everybody's voice, all synthesized on the spot.
+   SCORE   what the band plays. Six leitmotifs, each with a form, a tempo, a metre and a groove of its own.
+   writeBar turns one bar of a theme into a page of notes for the mood of the moment. Pure, so tools/listen.js can read it.
+   ClaxAudio owns the mixing desk, plays pages a sixteenth at a time, and does the effects (SOUNDS) and voices (CAST). */
+window.ClaxAudio = (() => {
+const hz = n => 440 * 2 ** ((n - 69) / 12), mod = (a, b) => ((a % b) + b) % b;
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), once = fn => { const m = {}; return k => m[k] ??= fn(k); };
+// A repeatable coin toss, so a bar is varied but always the same bar.
+const toss = (...a) => { let h = 717; for (const n of a) h = Math.imul(h ^ n + 101, 16807) >>> 0; return ((h ^ h >>> 13) >>> 0) % 1000 / 1000; };
 
-case'jump':this.tone(180,.14,'square',.08,t,540);break;case'double':this.tone(360,.15,'triangle',.18,t,980);this.hiss(.12,.09,t);break;case'snap':this.hiss(.12,.24,t,7000);this.tone(170,.13,'sawtooth',.12,t,45);break;case'hit':this.tone(110,.1,'square',.14,t,45);this.hiss(.09,.1,t);break;case'dash':this.hiss(.24,.18,t,3400);this.tone(120,.20,'triangle',.1,t,400);break;case'tag':this.tone(880,.065,'sine',.13,t);this.tone(1320,.09,'sine',.09,t+.04);break;case'pressure':this.tone(330,.12,'triangle',.12,t,660);break;case'hurt':this.tone(300,.22,'sawtooth',.10,t,55);this.hiss(.13,.11,t);break;case'burst':this.hiss(.45,.28,t,4500);this.tone(90,.6,'sawtooth',.12,t,25);break;case'rescue':case'checkpoint':[440,554,660,880].forEach((f,i)=>this.tone(f,.18,'square',.075,t+i*.07));break;case'warning':this.tone(420,.15,'square',.07,t);this.tone(300,.15,'square',.07,t+.18);break;case'boss':this.tone(65,.6,'sawtooth',.13,t,40);break;case'win':[261.6,329.6,392,523.2,659.2,784].forEach((f,i)=>this.tone(f,.3,'square',.07,t+i*.09));break;case'land':this.hiss(.06,.045,t,400);break;case'thud':this.hiss(.1,.12,t,300);this.tone(70,.12,'sine',.25,t,40);break;case'walljump':this.tone(240,.12,'square',.08,t,620);this.hiss(.08,.08,t,3000);break;case'latch':this.tone(900,.05,'square',.09,t,500);this.tone(210,.09,'triangle',.14,t+.03,140);break;case'release':this.tone(300,.16,'triangle',.12,t,760);break;case'bounce':this.tone(140,.2,'sine',.3,t,420);break;case'spring':this.tone(200,.25,'triangle',.2,t,900);this.hiss(.1,.08,t,2500);break;case'inflate':this.hiss(.3,.07,t,1500);this.tone(160,.3,'sine',.07,t,260);break;case'step':this.hiss(.03,.03,t,900);break;case'radio':this.tone(1200,.04,'square',.04,t);this.tone(1600,.04,'square',.04,t+.06);break;case'crumble':this.hiss(.3,.1,t,700);break;case'skid':this.hiss(.14,.06,t,1800);break;}}
-// Six short calls in the spaces between bass phrases. A boss answers a fourth down.
-call(step,t,d,bus,root,hz) {
-  const tunes = [
-    [19,0,22,24,0,19,22,0,24,0,27,0,26,22,19,0],
-    [12,0,19,0,22,0,19,22,0,15,0,17,19,0,0,0],
-    [24,24,0,19,0,22,24,0,27,0,26,24,19,0,15,0],
-    [12,0,0,13,0,0,19,0,15,0,0,17,0,13,0,0],
-    [19,0,19,0,20,0,24,23,22,0,17,0,19,0,0,0],
-    [24,0,19,0,20,22,0,23,24,0,27,0,26,0,23,0]
-  ];
-  const phrase = tunes[this.stage || 0], k = step % 16, note = phrase[k];
-  if (!note) return;
-  const f = hz(root + note - (this.boss ? 5 : 0));
-  const length = phrase[k + 1] ? d : d * 1.9;
-  this.tone(f,length,this.boss ? 'sawtooth' : 'triangle',this.boss ? .065 : .17,t,f * .988,bus);
-  this.tone(f*2,d*.7,'sine',.05,t,null,bus);
-}
-schedule(){if(!this.ctx||this.ctx.state!=='running')return;const now=this.ctx.currentTime;if(!this.running){this.next=now+.07;return;}if(this.next<now-.3)this.next=now+.025;let loops=0;while(this.next<now+.14&&loops++<12){let dur=60/([126,136,142][this.biome]+(this.boss?12:0))/4;this.note(this.step++,this.next,dur);this.next+=dur;}}
-note(s,t,d){if(!this.enabled||!this.music)return;const bus=this.musicBus,bar=Math.floor(s/16)%8,k=s%16,roots=[[45,45,48,43,41,43,45,40],[43,43,46,41,39,41,43,38],[42,42,45,40,38,40,42,37]][this.biome],r=roots[bar],hz=n=>440*2**((n-69)/12),pat=[[0,0,12,0,7,0,10,7],[0,7,0,12,0,10,7,12],[0,12,7,0,10,12,7,3]][this.biome];if(k%2===0){let n=r+pat[k/2];this.tone(hz(n),d*1.55,'triangle',.24,t,null,bus);this.tone(hz(n)*2,d*.6,'sawtooth',.035,t,null,bus);}if([0,8,11].includes(k))this.tone(120,.13,'sine',.5,t,38,bus);if(k===4||k===12){this.hiss(.105,.16,t,5600,bus);this.tone(180,.075,'triangle',.1,t,70,bus);}if(k%2===0||this.boss)this.hiss(.025,.045,t,8500,bus);const melody=[[12,15,19,22,19,15,14,10],[12,19,22,24,22,19,15,10],[12,13,19,22,24,22,19,13]][this.biome];if(bar%2 && (bar!==3 || this.boss))this.call(s,t,d,bus,r,hz);if(k%2===1&&bar%2===0)this.tone(hz(r+melody[(Math.floor(k/2)+bar)%8]),d*.9,'square',.055,t,null,bus);if(k===0||k===10)[0,3,7].forEach(n=>this.tone(hz(r+12+n),d*2.8,'triangle',.045,t,null,bus));}
+/* ------------------------------------------------------------------ the score
+   A tune is 'E5:4 -:2 | ...': note, length in sixteenths, bars split by |. Chords go one to a bar, or two as 'C/B7'.
+   Groove strings have one character per sixteenth. Bass: r root, f fifth, l fifth below, t third, v seventh, o octave,
+   a step into the next bar. Chords: c short, C held. Drums: a digit is how hard. '-' holds, '.' rests.
+   Leads: '+' doubles the line, '/' harmonizes below it. A list takes turns, one for each time the section comes round. */
+const SCORE = [
+  { name: 'yard', bpm: 126, steps: 16, beat: 4, key: 'A2', rel: 'C3', scale: 'A B C D E F G G#', trim: 1, comp: 'squeeze', answer: 'squeeze', bed: 0,
+    form: 'I A A B A C',
+    call: 'E5:2 G5:1 A5:2 E5:1 G5:2 A5:2 C6:2 B5:1 G5:1 E5:2',
+    A: ['Am Am C G F G Am E7', 'E5:4 G5:2 A5:4 E5:2 G5:4 | A5:4 C6:4 B5:2 G5:2 E5:4 | G5:4 C6:2 E6:4 D6:2 C6:4 | B5:4 D6:4 B5:2 A5:2 G5:4 | A5:4 C6:2 F6:4 E6:2 C6:4 | D6:4 B5:2 G5:4 A5:2 B5:4 | C6:4 B5:2 A5:4 G5:2 E5:4 | G#5:4 B5:4 E5:6 -:2'],
+    B: ['Dm Am Dm Am F C Bdim/E7 E7', 'F5:6 E5:2 D5:8 | E5:6 D5:2 C5:8 | F5:4 G5:4 A5:6 F5:2 | E5:12 -:4 | A5:6 G5:2 F5:4 C6:4 | G5:6 E5:2 G5:8 | F5:4 D5:4 G#5:4 B5:4 | E6:4 D6:4 B5:4 G#5:4'],
+    C: ['Am F C G Am F E7 Am', 'E5:2 G5:1 A5:2 E5:1 G5:2 A5:2 C6:2 B5:1 G5:1 E5:2 | A4:2 C5:2 F5:4 E5:2 C5:2 A4:4 | E5:2 G5:1 A5:2 E5:1 G5:2 A5:2 C6:2 B5:1 G5:1 E5:2 | D5:2 B4:2 G4:4 B4:2 D5:2 G5:4 | E5:2 G5:1 A5:2 E5:1 G5:2 A5:2 C6:2 B5:1 G5:1 E5:2 | F5:2 A5:1 C6:2 A5:1 F5:2 E5:2 C5:2 A4:4 | E5:2 F5:2 G#5:2 B5:2 D6:2 B5:2 G#5:2 E5:2 | A5:4 -:2 E5:2 A5:4 -:4'],
+    R: ['F G C Am F G C G7', 'C5:6 D5:2 F5:8 | D5:6 E5:2 G5:8 | E5:4 G5:2 A5:4 E5:2 G5:4 | A5:4 C6:4 B5:2 G5:2 E5:4 | F5:6 A5:2 C6:8 | B5:6 C6:2 D6:8 | E6:6 D6:2 C6:4 G5:4 | F5:4 D5:4 B5:4 D6:4'],
+    leads: { A: ['trumpet', 'squeeze+xylo', 'trumpet/squeeze'], B: ['squeeze', 'theremin'], C: ['xylo+trumpet', 'xylo+squeeze'] },
+    A_: { bass: 'r--.r.r.l--.l.a.', comp: '..c...c...c...c.', kick: '9.....5.8..5....', snare: '....8..2....8.23', hat: '5.3.5.3.5.3.5.3.', clank: ['............5...', '....4.......5.3.'] },
+    B_: { bass: 'r-----..f-----..', comp: 'C-------C-------', kick: '9.......7.......', snare: '....5.......5...', shaker: '3.5.3.5.3.5.3.5.', arp: 'x.x.x.x.x.x.x.x.' },
+    C_: { bass: ['r..r..r.........', 'r.r.f.f.o.o.f.a.'], comp: ['c..c..c.........', '..c...c...c...c.'], kick: ['9..7..8.........', '9...7...9...7...'], snare: ['............3.55', '....8.......8..3'], clank: ['......5.........', '................'], hat: '5.3.5.3.5.3.5.3.' } },
+
+  { name: 'canal', bpm: 104, steps: 12, beat: 6, key: 'D2', rel: 'F2', scale: 'D E F G A Bb B C C#', trim: 1, comp: 'squeeze', answer: 'whistle', bed: 0,
+    form: 'I A A B A C B',
+    call: 'D5:4 A5:2 C6:4 A5:2 | C6:2 F5:2 G5:2 A5:6',
+    A: ['Dm Dm C C F C Gm/A7 Dm', 'D5:4 A5:2 C6:4 A5:2 | C6:2 F5:2 G5:2 A5:6 | C5:4 G5:2 C6:4 G5:2 | E5:2 F5:2 G5:2 E5:4 C5:2 | F5:4 A5:2 C6:4 A5:2 | C6:2 D6:2 C6:2 G5:4 E5:2 | Bb5:2 A5:2 G5:2 A5:4 E5:2 | F5:4 E5:2 D5:4 -:2'],
+    B: ['Bb F Gm Dm Bb F A7 A7', 'D6:6 F6:4 D6:2 | C6:6 A5:6 | Bb5:4 C6:2 D6:4 Bb5:2 | A5:10 -:2 | D6:6 F6:4 D6:2 | C6:4 A5:2 F5:6 | G5:4 A5:2 Bb5:4 G5:2 | A5:6 C#5:4 E5:2'],
+    C: ['Dm G Dm C Dm G Bb/C Dm', 'D5:2 F5:2 A5:2 D6:2 C6:2 A5:2 | B5:2 A5:2 G5:2 D5:4 B4:2 | D5:2 F5:2 A5:2 C6:4 A5:2 | G5:2 E5:2 C5:2 E5:4 G5:2 | A5:2 F5:2 D5:2 A5:2 F5:2 D5:2 | B5:4 G5:2 D6:4 B5:2 | Bb5:2 D6:2 F6:2 E6:2 C6:2 G5:2 | D6:6 D5:4 -:2'],
+    R: ['Bb C F Dm Bb C F C7', 'D5:6 F5:6 | E5:6 G5:6 | A5:4 C6:2 A5:4 F5:2 | D5:4 A5:2 C6:4 A5:2 | Bb5:6 D6:6 | C6:6 E6:6 | F6:6 C6:4 A5:2 | G5:4 Bb5:2 C6:6'],
+    leads: { A: ['squeeze', 'whistle+squeeze', 'squeeze/trumpet'], B: ['trumpet/squeeze', 'whistle/squeeze'], C: ['whistle+xylo', 'squeeze+xylo'] },
+    A_: { bass: ['r---..l---..', 'r---..l-..a.'], comp: '....c.....c.', kick: '9.....6.....', snare: '......7...2.', shaker: '5.2.3.4.2.3.', tamb: '....3.....3.' },
+    B_: { bass: 'r-----l-----', comp: 'C-----C-----', kick: '9.....9.....', clap: '......8.....', tamb: '5.2.3.5.2.3.', tom: '..........4.' },
+    C_: { bass: 'r...f.o...f.', comp: '..c.c...c.c.', kick: '9.....8.....', snare: '......8...3.', tamb: '5.3.3.5.3.3.', block: '..4.....4.4.' } },
+
+  { name: 'fortress', bpm: 150, steps: 16, beat: 4, key: 'G2', rel: 'Bb2', scale: 'G A Bb C D Eb F F#', trim: 1, comp: 'squeeze', answer: 'whistle', bed: 1,
+    form: 'I A A B A C C',
+    call: 'G5:1 G5:2 D5:2 F5:1 G5:2 Bb5:2 A5:1 G5:1 D5:2 Bb4:2',
+    A: ['Gm Gm Eb F Gm Cm D7 Gm', 'G5:2 G5:4 D5:4 F5:2 G5:4 | Bb5:4 A5:2 G5:2 D5:4 Bb4:4 | G5:2 G5:4 Eb5:4 F5:2 G5:4 | A5:4 G5:2 F5:2 C5:4 A4:4 | Bb5:4 D6:4 Bb5:2 A5:2 G5:4 | C6:6 Bb5:2 G5:4 Eb5:4 | D5:4 F#5:4 A5:4 C6:4 | Bb5:4 A5:2 F#5:2 G5:4 -:4'],
+    B: ['Cm Gm D7 Gm Cm F Bb D7', 'Eb5:2 G5:2 C6:2 G5:2 Eb5:2 G5:2 C6:4 | D5:2 G5:2 Bb5:2 G5:2 D5:2 G5:2 Bb5:4 | C6:4 A5:4 F#5:4 D5:4 | G5:8 -:2 D5:2 G5:2 A5:2 | C6:2 G5:2 Eb5:2 G5:2 C6:2 D6:2 Eb6:4 | C6:2 A5:2 F5:2 A5:2 C6:2 D6:2 C6:4 | D6:6 Bb5:2 F5:4 D5:4 | D5:4 E5:2 F#5:2 A5:4 D6:4'],
+    C: ['Eb Bb Eb Eb Ab Eb Bb7 Eb/D7', 'Eb5:6 F5:2 G5:4 Bb5:4 | Bb5:6 Ab5:2 F5:4 D5:4 | Eb5:6 F5:2 G5:4 Eb5:4 | Bb5:12 -:4 | C6:6 Bb5:2 Ab5:4 C6:4 | Bb5:6 G5:2 Eb5:8 | D5:4 F5:4 Ab5:4 F5:4 | Eb5:8 F#5:4 A5:4'],
+    R: ['Eb F Bb Gm Eb F Bb F7', 'G5:6 Bb5:2 Eb6:8 | A5:6 C6:2 F6:8 | D6:4 D6:2 Bb5:4 C6:2 D6:4 | G5:2 G5:4 D5:4 F5:2 G5:4 | Bb5:6 C6:2 Eb6:8 | C6:6 D6:2 F6:8 | F6:6 D6:2 Bb5:8 | A5:4 C6:4 Eb6:4 C6:4'],
+    leads: { A: ['trumpet/trumpet', 'trumpet+xylo', 'squeeze/trumpet'], B: ['xylo+squeeze', 'xylo+whistle'], C: ['trumpet/squeeze', 'squeeze/trumpet'] },
+    A_: { bass: ['r...l...r...l...', 'r...l...r...l.a.'], comp: '..c...c...c...c.', kick: '9.......9.......', snare: '..2.7.22..2.7.32', zing: '....3.......3...', squeak: ['................', '..............4.'] },
+    B_: { bass: 'r...f...o...f...', comp: '..c...c...c...c.', kick: '9.......8.......', squeak: ['5.......4.......', '5...4...5.......'], block: '..3.5.33..3.5.33' },
+    C_: { bass: ['r-----..f-----..', 'r-----..f-..a...'], comp: 'C-------C-------', kick: '9.......6.......', snare: '..2.4.22..2.4.32', zing: '....2.......2...', arp: 'x...x.x...x.x.x.' } },
+
+  { name: 'archive', bpm: 92, steps: 16, beat: 4, key: 'E2', rel: 'G2', scale: 'E F G A B C D D#', trim: 1, comp: 'organ', answer: 'theremin', bed: 1,
+    form: 'I A A B C A B',
+    call: 'E5:3 F5:3 B5:2 G5:3 A5:2 F5:3',
+    A: ['Em F Em C Am Em F B7', 'E5:6 F5:6 B5:4 | G5:6 A5:4 F5:6 | E5:6 G5:6 B5:4 | C6:6 G5:6 E5:4 | A5:6 C6:6 B5:4 | B5:6 G5:4 E5:6 | F5:6 A5:6 C6:4 | B5:8 D#5:6 -:2'],
+    B: ['Am Dm Am Em F C B7 Em', 'C6:12 B5:4 | A5:8 F5:8 | E5:12 A5:4 | G5:14 -:2 | A5:8 C6:8 | E6:10 D6:2 C6:4 | B5:8 A5:4 F#5:4 | E5:12 -:4'],
+    C: ['Em D C B7 Em D C/B7 Em', 'E5:2 B4:1 E5:1 G5:2 E5:2 B5:2 G5:2 E5:4 | D5:2 A4:1 D5:1 F#5:2 D5:2 A5:2 F#5:2 D5:4 | C5:2 G4:1 C5:1 E5:2 C5:2 G5:2 E5:2 C5:4 | B4:2 D#5:2 F#5:2 A5:2 B5:4 A5:2 F#5:2 | E5:3 F5:3 B5:2 G5:3 A5:2 F5:3 | D5:3 E5:3 A5:2 F#5:3 G5:2 E5:3 | C5:3 E5:3 G5:2 F#5:3 D#5:2 B4:3 | E5:6 -:2 E5:2 -:6'],
+    R: ['C D G Em C D G B7', 'E5:6 G5:6 C6:4 | F#5:6 A5:6 D6:4 | B5:6 D6:6 B5:4 | E5:6 G5:6 B5:4 | C6:6 E6:6 C6:4 | D6:6 A5:6 F#5:4 | G5:6 B5:6 D6:4 | D#6:8 B5:8'],
+    leads: { A: ['glass+trumpet', 'trumpet', 'trumpet/organ'], B: ['theremin', 'theremin/trumpet'], C: ['xylo', 'xylo+glass'] },
+    A_: { bass: 'r-----f-----l-..', comp: 'C---------------', kick: '7.....5.....4...', tick: '5...3...4...3...', type: ['..2.22....2.2.2.', '......2.22......'] },
+    B_: { bass: 'r-------f-------', comp: 'C-------C-------', kick: '6...............', tick: '4...2...3...2...', arp: 'x...x...x...x...' },
+    C_: { bass: ['r.r...r.r.r...f.', 'r.r...r.r.l...a.'], comp: 'c.....c...c.....', kick: '8.....7...7.....', type: ['4.32.3..4.32.32.', '4.32.3..4.3333.5'], shaker: '....4.......4...', tick: '4...4...4...4...' } },
+
+  { name: 'gates', bpm: 118, steps: 16, beat: 4, key: 'C2', rel: 'Eb2', scale: 'C D Eb F G Ab Bb B', trim: 1, swing: .2, comp: 'squeeze', answer: 'trumpet', bed: 2,
+    form: 'I A A B A C A',
+    call: 'G5:2 G5:2 Ab5:2 C6:1 B5:1 Bb5:2 F5:2 G5:4',
+    A: ['Cm Bb Ab G7 Cm Fm Ab/G7 Cm', 'G5:4 G5:4 Ab5:4 C6:2 B5:2 | Bb5:4 F5:4 G5:8 | Ab5:4 Ab5:4 Bb5:4 C6:2 Bb5:2 | B5:4 F5:4 G5:8 | G5:4 G5:4 Ab5:4 C6:2 D6:2 | C6:4 Eb6:4 Ab5:4 F5:4 | Eb5:4 Ab5:4 B5:4 D6:4 | C6:4 G5:2 Eb5:2 C5:4 -:4'],
+    B: ['Fm Cm G7 Cm Fm Cm D7 G7', 'C6:3 C6:1 C6:4 Ab5:4 F5:4 | G5:3 G5:1 G5:4 Eb5:4 C5:4 | D5:4 F5:4 B5:4 D6:4 | C6:8 G5:4 -:4 | F6:4 Eb6:2 C6:2 Ab5:4 C6:4 | Eb6:4 D6:2 C6:2 G5:4 Eb5:4 | F#5:4 A5:4 C6:4 A5:4 | B5:4 D6:4 F6:4 -:4'],
+    C: ['Eb Bb7 Eb Ab Eb C7 Fm G7', 'G5:2 Bb5:4 G5:2 Eb6:4 Bb5:4 | Ab5:2 Bb5:4 F5:2 D6:4 Bb5:4 | G5:2 Bb5:4 G5:2 Eb6:4 G6:4 | Eb6:6 C6:2 Ab5:8 | Bb5:2 G5:2 Eb5:2 G5:2 Bb5:4 Eb6:4 | Bb5:2 C6:4 G5:2 E5:4 G5:4 | Ab5:4 C6:4 F6:4 Eb6:2 C6:2 | D6:4 B5:4 G5:4 F5:4'],
+    R: ['Ab Bb Eb Cm Ab Bb Eb G7', 'C6:6 Bb5:2 Ab5:4 C6:4 | D6:6 C6:2 Bb5:4 D6:4 | Eb6:6 D6:2 Eb6:4 Bb5:4 | G5:4 G5:4 Ab5:4 C6:2 B5:2 | C6:4 Eb6:4 Ab5:8 | D6:4 F6:4 Bb5:8 | Eb6:8 Bb5:4 G5:4 | F5:4 G5:4 B5:4 D6:4'],
+    leads: { A: ['trumpet', 'xylo+squeeze', 'trumpet/squeeze', 'squeeze+xylo'], B: ['trumpet/trumpet', 'squeeze/trumpet'], C: ['xylo+whistle', 'xylo+organ'] },
+    A_: { bass: ['r---....l---....', 'r---....l---..a.'], comp: ['....c.......c.c.', '....c.......c...'], kick: '8.......7.......', snare: '....6..2....6.2.', hat: '4.3.4.3.4.3.4.3.', horn: ['................', '................', '................', '............5...'] },
+    B_: { bass: ['r.......r.......', 'r---f---o---a---'], comp: ['c.......c.......', '....c.......c...'], kick: '9.......9.......', clap: ['....7.......7...', '....6.......6.4.'], tamb: '..3...3...3...3.' },
+    C_: { bass: 'r---..f-o---f-a.', comp: '..c.c.c...c.c.c.', kick: '9.....5.7.......', snare: '....6..2....6.23', tamb: '5.3.5.3.5.3.5.3.', horn: ['................', '..............4.'] } },
+
+  { name: 'carnival', bpm: 180, steps: 12, beat: 4, key: 'F#2', rel: 'A2', scale: 'F# G# A B C# D E F', trim: 1, comp: 'organ', answer: 'squeeze', bed: 2,
+    form: 'I A B A C C',
+    call: 'F#5:4 C#5:4 D5:2 E5:2 | F5:2 F#5:4 A5:2 G#5:2 F5:2',
+    A: ['F#m D F#m C#7 F#m D Bm C#7 D A Bm F#m D G#dim C#7 F#m', 'F#5:8 C#5:4 | D5:4 E5:4 F5:4 | F#5:8 A5:4 | G#5:8 F5:4 | F#5:8 C#5:4 | D5:4 E5:4 F#5:4 | B5:8 D6:4 | C#6:12 | D6:8 C#6:4 | C#6:4 B5:4 A5:4 | B5:8 A5:4 | A5:4 G#5:4 F#5:4 | F#5:4 A5:4 D6:4 | D6:4 B5:4 G#5:4 | F5:4 G#5:4 B5:4 | F#5:8 -:4'],
+    B: ['A A E7 E7 E7 E7 A A D D A F#7 Bm E7 C#7 C#7', 'C#6:4 E6:4 C#6:4 | A5:8 E5:4 | D6:4 E6:4 D6:4 | B5:8 G#5:4 | G#5:2 A5:2 B5:2 C#6:2 D6:2 E6:2 | D6:4 B5:4 G#5:4 | A5:4 C#6:4 E6:4 | C#6:8 -:4 | F#6:8 D6:4 | A5:4 D6:4 F#6:4 | E6:8 C#6:4 | A#5:4 C#6:4 E6:4 | D6:8 B5:4 | B5:4 D6:4 G#5:4 | F5:4 G#5:4 C#6:4 | B5:4 G#5:4 F5:4'],
+    C: ['F#m F#m D D Bm Bm C#7 C#7', 'F#5:4 C#5:4 D5:2 E5:2 | F5:2 F#5:4 A5:2 G#5:2 F5:2 | D5:4 F#5:4 A5:2 D6:2 | C#6:2 A5:4 F#5:2 D5:4 | B4:4 D5:4 F#5:2 B5:2 | A5:2 F#5:4 D5:2 B4:4 | C#5:2 F5:2 G#5:2 B5:2 C#6:2 D6:2 | C#6:4 B5:4 G#5:4'],
+    R: ['D E A F#m D E A C#7', 'F#5:8 A5:4 | G#5:8 B5:4 | A5:4 C#6:4 E6:4 | F#6:8 C#6:4 | D6:8 A5:4 | E6:8 B5:4 | C#6:4 E6:4 A5:4 | G#5:4 B5:4 C#6:4'],
+    leads: { A: ['trumpet', 'theremin/squeeze', 'squeeze+xylo', 'trumpet/trumpet'], B: ['whistle+organ', 'xylo+organ'], C: ['xylo+trumpet', 'trumpet/squeeze', 'xylo+theremin'] },
+    A_: { bass: ['r-------....', 'f-------....', 'r-------....', 'f-------..a.'], comp: '....c...c...', kick: '9...........', snare: '....4...4...', tamb: ['........4...', '......3.4...'] },
+    B_: { bass: ['r-------....', 'f-------....'], comp: '....c...c...', kick: '9...........', zing: '....2...2...', arp: 'x.x.x.x.x.x.' },
+    C_: { bass: 'r...r...r...', comp: '....c...c...', kick: '9...6...6...', snare: ['......4...4.', '......4.4.44'], horn: ['............', '........5...', '............', '............'], tamb: '4...4...4...' } },
+
+  // Harbor light: the yard's call again, in the major, for the title and anywhere the band is off duty.
+  { name: 'harbor', bpm: 50, steps: 12, beat: 6, key: 'C3', rel: 'C3', scale: 'C D E F G A B', trim: .62, comp: 'squeeze', answer: 'theremin', bed: 1,
+    form: 'I A B A B',
+    call: 'E5:4 G5:2 A5:4 E5:2 | G5:4 A5:2 C6:6',
+    A: ['C Am F G C Am Dm/G C', 'E5:4 G5:2 A5:4 E5:2 | G5:4 A5:2 C6:6 | A5:4 G5:2 F5:6 | D5:4 E5:2 G5:6 | E5:4 G5:2 A5:4 E5:2 | G5:4 A5:2 C6:4 E6:2 | D6:6 B5:4 G5:2 | C6:10 -:2'],
+    B: ['F C Dm Am F C D7 G7', 'A5:6 C6:6 | G5:6 E5:6 | F5:4 E5:2 D5:4 F5:2 | E5:10 -:2 | A5:6 C6:4 A5:2 | G5:6 E5:4 C5:2 | F#5:6 A5:6 | G5:6 F5:4 D5:2'],
+    C: ['F C Dm Am F C D7 G7', 'A5:6 C6:6 | G5:6 E5:6 | F5:4 E5:2 D5:4 F5:2 | E5:10 -:2 | A5:6 C6:4 A5:2 | G5:6 E5:4 C5:2 | F#5:6 A5:6 | G5:6 F5:4 D5:2'],
+    R: ['F G C Am F G C G7', 'C5:4 D5:2 F5:6 | D5:4 E5:2 G5:6 | E5:4 G5:2 A5:4 E5:2 | G5:4 A5:2 C6:6 | F5:4 A5:2 C6:6 | B5:4 C6:2 D6:6 | E6:6 C6:4 G5:2 | F5:4 D5:2 B5:6'],
+    leads: { A: ['glass', 'squeeze', 'whistle', 'glass+squeeze'], B: ['squeeze', 'theremin', 'trumpet'] },
+    A_: { bass: 'r-----------', comp: 'C-----------', arp: 'x...x.x...x.' }, B_: { bass: 'r-----f-----', comp: 'C-----------', arp: '..x...x...x.' }, C_: { bass: 'r-----------' } },
+];
+// The bass riff each district started out with still drives its chases and its foremen. By metre: 16 steps, 6/8, 3/4.
+const RIFF = [['r.r.o.r.f.r.v.f.', 'r.r.o.f.r.v.', 'r.r.o.f.v.f.'], ['r.f.r.o.r.v.f.o.', 'r.f.o.r.v.o.', 'r.f.r.o.v.f.'], ['r.o.f.r.v.o.f.t.', 'r.o.f.r.v.t.', 'r.o.f.o.v.t.']];
+const URGENT = {
+  chase: [{ comp: '..c...c...c...c.', kick: '9...8...9...8..5', snare: '3.3.8.333.3.8.35', hat: '5.2.5.2.5.2.5.2.', tom: ['................', '............4.56'] },
+    { comp: '..c.c...c.c.', kick: '9...5.8...5.', snare: '..3.338.3.33', hat: '5.2.2.5.2.2.', tom: ['............', '........4.56'] },
+    { comp: '....c...c...', kick: '9...8...8...', snare: '..5.3.5.3.55', hat: '5.3.3.3.3.3.', tom: ['............', '........4.56'] }],
+  boss: [{ comp: 'c..c..c.....c...', kick: '9..6..8...7.6...', snare: '....8..3....8.35', tom: ['..5..5....5..5..', '..5..5....5.5567'], timp: '9.......5.......', hat: '4.3.4.3.4.3.4.3.' },
+    { comp: 'c...c.c...c.', kick: '9...6.9...6.', snare: '......8...35', tom: ['..4.4...4.4.', '..4.4...4567'], timp: '9.....5.....', hat: '4.3.3.4.3.3.' },
+    { comp: 'c...c...c...', kick: '9...7...7...', snare: '....7...7.35', tom: ['..4...4...4.', '..4...4.5567'], timp: '9...........', hat: '4.3.3.3.3.3.' }],
+  ride: [{ bass: 'r-------f-------', comp: 'C---------------', kick: '8.........6.....', snare: '........6.......', shaker: '4.3.4.3.4.3.4.3.', arp: 'x.x.x.x.x.x.x.x.' },
+    { bass: 'r-----f-----', comp: 'C-----------', kick: '8.....5.....', snare: '......5.....', shaker: '4.3.3.4.3.3.', arp: 'x.x.x.x.x.x.' },
+    { bass: 'r-------f---', comp: 'C-----------', kick: '8...........', snare: '........4...', shaker: '4.3.3.3.3.3.', arp: 'x.x.x.x.x.x.' }],
 };
+const FILLS = [['5.55', '6.6.', '5567'], ['4456', '6..6', '7.56']];
+
+const LETTER = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }, QUALITY = { '': [0, 4, 7], m: [0, 3, 7], 7: [0, 4, 10, 7], dim: [0, 3, 6] };
+const pc = s => LETTER[s[0]] + (s[1] === '#' ? 1 : s[1] === 'b' ? -1 : 0), pitch = s => pc(s) + 12 * (+s.at(-1) + 1);
+const chord = s => { const [, r, q] = /^([A-G][#b]?)(.*)$/.exec(s), root = mod(pc(r), 12); return { name: s, root, tones: QUALITY[q].map(n => (root + n) % 12) }; };
+const shift = (c, n) => ({ ...c, root: mod(c.root + n, 12), tones: c.tones.map(t => mod(t + n, 12)) });
+const line = s => s.split('|').map(bar => { let at = 0; return bar.trim().split(/\s+/).flatMap(w => { const [n, d] = w.split(':'), s = at; at += +d; return n === '-' ? [] : [{ s, n: pitch(n), d: +d }]; }); });
+const near = (tones, n, lo, hi, skip) => { let best = null, cost = 1e9; for (let k = lo; k <= hi; k++) if (tones.includes(k % 12)) { const c = Math.abs(k - n) + (k % 12 === skip ? 5 : 0) + (k % 12 === tones[0] ? 1.5 : 0); if (c < cost) { cost = c; best = k; } } return best; };
+
+const theme = once(id => {
+  const src = SCORE[id], T = { ...src, id, key: pitch(src.key), rel: pitch(src.rel), scale: src.scale.split(' ').map(s => mod(pc(s), 12)), metre: src.steps === 16 ? 0 : src.beat === 6 ? 1 : 2, form: src.form.split(' '), boss: ['X', 'B', 'X', 'C'], call: line(src.call), sections: {} };
+  for (const k of 'ABCR') T.sections[k] = { chords: src[k][0].split(' ').map(b => b.split('/').map(chord)), tune: line(src[k][1]) };
+  const tonic = [T.sections.A.chords[0][0]], n = T.call.length, A = T.sections.A, half = A.tune.length / 2;
+  T.tonic = tonic[0];
+  // The way in: a vamp with the call in its original rhythm, answered by silence.
+  T.sections.I = { chords: [tonic, tonic, tonic, tonic], tune: n === 1 ? [[], T.call[0], [], T.call[0]] : [[], [], ...T.call] };
+  // A foreman takes the call and answers it a fourth down, then has the last word.
+  const m = Math.min(4, half) === 4 && T.metre === 2 ? 4 : 2, down = A.tune.slice(0, m).map(b => b.map(q => ({ ...q, n: q.n - 5 })));
+  T.sections.X = { chords: [...A.chords.slice(0, m), ...A.chords.slice(0, m).map(b => b.map(c => shift(c, -5))), ...A.chords.slice(half)], tune: [...A.tune.slice(0, m), ...down, ...A.tune.slice(half)] };
+  // The counter-line leans on thirds and sevenths, moves as little as it can and keeps off the tune's own note.
+  for (const S of Object.values(T.sections)) {
+    let prev = 63; const halves = T.metre === 2 ? [0] : [0, T.steps / 2];
+    S.answer = S.chords.map((cs, k) => {
+      const out = [];
+      for (const s of halves) {
+        const c = cs[cs.length > 1 && s ? 1 : 0], top = S.tune[k].filter(q => q.s <= s && q.s + q.d > s)[0], n = near(c.tones, prev, 57, 69, top && top.n % 12), last = out.at(-1);
+        if (last && last.n === n) last.d += T.steps / halves.length;
+        else out.push({ s, n, d: T.steps / halves.length });
+        prev = n;
+      }
+      return out;
+    });
+  }
+  return T;
+});
+
+/* One bar for the band. arr is the mood: play, chase, boss, ride, dark or talk. Returns an array of steps, each a list
+   of [instrument, note, length in steps, loudness], with the harmony attached for anyone who wants to check it. */
+function writeBar(id, bar, arr = 'play', phase = 1, danger = false) {
+  const T = theme(id), N = T.steps, page = Array.from({ length: N }, () => []), quiet = arr === 'talk' || arr === 'dark';
+  const put = (i, s, n, d, v) => { if (s < N) page[s].push([i, n, d, v]); };
+  const drums = (name, pat, v = 1) => { for (let s = 0; s < N; s++) if (pat[s] > '0') put(name, s, 0, 1, v * pat[s] / 9 * (.88 + .24 * toss(bar, s, name.length))); };
+  if (bar < 0) return sting(T, bar, page, put);
+  const form = arr === 'ride' ? ['R'] : arr === 'boss' ? T.boss : T.form, len = k => T.sections[k].tune.length, whole = form.reduce((n, k) => n + len(k), 0);
+  const pass = Math.floor(bar / whole); let k = bar % whole, i = 0;
+  while (k >= len(form[i])) k -= len(form[i++]);
+  const letter = form[i], S = T.sections[letter], turn = form.slice(0, i).filter(q => q === letter).length + pass * form.filter(q => q === letter).length;
+  const chords = S.chords[k], at = s => chords[chords.length > 1 && s >= N / 2 ? 1 : 0], last = k === len(letter) - 1;
+  const next = (S.chords[k + 1] || T.sections[form[(i + 1) % form.length]].chords[0])[0];
+  const G = { ...(T[({ I: 'A', X: 'A', R: 'B' }[letter] || letter) + '_']) };
+  if (arr === 'chase' || arr === 'boss') Object.assign(G, { clank: null, squeak: null, horn: null, type: null, tick: null, zing: null, shaker: null, arp: null }, URGENT[arr][T.metre], { bass: RIFF[T.bed][T.metre] });
+  if (arr === 'ride') Object.assign(G, { snare: null, clap: null, tom: null, tamb: null, tick: null }, URGENT.ride[T.metre]);
+  if (arr === 'dark') for (const q in G) if (!['tick', 'bass'].includes(q)) G[q] = null;
+  if (arr === 'talk') for (const q in G) if (!['comp', 'tick'].includes(q)) G[q] = null;
+  if (letter === 'I') { G.arp = null; if (k < 2 && pass === 0 && arr === 'play') G.snare = G.clank = G.comp = null; }
+
+  // Bass. The register keeps the tuba between a low F and the E above it.
+  const low = c => { let n = 36 + c.root; if (n > 43) n -= 12; return n; };
+  let bass = quiet ? 'r' + '-'.repeat(N - 1) : Array.isArray(G.bass) ? G.bass[k % G.bass.length] : G.bass;
+  for (let s = 0; s < N; s++) {
+    const ch = bass[s]; if (ch === '.' || ch === '-') continue;
+    const c = at(s), r = low(c), third = (c.tones[1] - c.root + 12) % 12, up = low(next) - r;
+    const n = { r, f: r + (c.tones.includes((c.root + 6) % 12) ? 6 : 7), l: r - (c.tones.includes((c.root + 6) % 12) ? 6 : 5), t: r + third, v: r + 10, o: r + 12, a: low(next) + (up > 0 ? -1 : up < 0 ? 1 : -2) }[ch];
+    let d = 1; while (s + d < N && bass[s + d] === '-') d++;
+    put('tuba', s, n < 29 ? n + 12 : n, d * .94, (arr === 'dark' ? .8 : quiet ? .5 : arr === 'play' ? .85 : .8) * (s ? .86 : 1));
+  }
+  // Chords: every tone in one narrow band of the keyboard, so the hands hardly move.
+  const voicing = c => (c.tones.length > 3 ? c.tones.slice(0, 3) : c.tones).map(t => 55 + mod(t - 55, 12)).sort((a, b) => a - b);
+  let comp = arr === 'talk' ? 'C' + '-'.repeat(N - 1) : Array.isArray(G.comp) ? G.comp[k % G.comp.length] : G.comp;
+  if (chords.length > 1 && comp && comp[0] === 'C') comp = comp.slice(0, N / 2) + 'C' + comp.slice(N / 2 + 1);
+  for (let s = 0; comp && s < N; s++) if (comp[s] === 'c' || comp[s] === 'C') {
+    let d = 1; while (s + d < N && comp[s + d] === '-') d++;
+    const held = comp[s] === 'C', by = arr === 'chase' && s % 8 === 6 || arr === 'boss' ? 'trumpet' : T.comp;
+    put(by, s, by === 'trumpet' ? voicing(at(s)).slice(0, 2) : voicing(at(s)), held ? d * .97 : 1.3, held ? quiet ? .34 : .4 : .5 + .1 * toss(bar, s));
+  }
+  if (arr === 'boss' || arr === 'ride') put('organ', 0, voicing(at(0)), N * .97, .42);
+  // A broken chord for xylophone or glass.
+  if (G.arp) for (let s = 0, j = bar % 2; s < N; s++) if (G.arp[s] === 'x') { const v = voicing(at(s)), z = [0, 1, 2, 1, 2, 0][j++ % 6]; put(arr === 'ride' || T.id === 3 || T.id === 6 ? 'glass' : 'xylo', s, v[z] + 12 + (j % 8 > 5 ? 12 : 0), 2, .2 + .1 * toss(bar, s, 3)); }
+  if (arr === 'boss' && phase > 1) for (let s = 0; s < N; s++) { const v = voicing(at(s)); put('xylo', s, v[[0, 2, 1, 2][s % 4]] + 12 + (s % 8 > 3 ? 12 : 0), 1, .2 + (s % 4 ? 0 : .12)); }
+
+  // The tune, varied each time it comes round: turns, double tonguing, a skipped breath.
+  let tune = S.tune[k];
+  const strong = s => s % (T.metre === 1 ? 6 : T.metre === 2 ? 12 : 8) === 0;
+  if (turn && !quiet && letter !== 'I') tune = tune.flatMap((q, j) => {
+    const dice = toss(bar, j, turn), up = [1, 2].map(n => q.n + n).find(n => T.scale.includes(n % 12)) ?? q.n + 2;
+    if (q.d >= 4 && q.d < 8 && dice < .22) return [{ ...q, d: q.d - 2 }, { s: q.s + q.d - 2, n: up, d: 1 }, { s: q.s + q.d - 1, n: q.n, d: 1 }];
+    if (q.d === 4 && dice > .82) return [{ ...q, d: 2 }, { ...q, s: q.s + 2, d: 2 }];
+    if (q.d >= 8 && dice < .5) return [{ ...q, d: q.d - 4 }, { s: q.s + q.d - 4, n: up, d: 2 }, { s: q.s + q.d - 2, n: q.n, d: 2 }];
+    return [q];
+  });
+  let team = T.leads[letter] ? T.leads[letter][turn % T.leads[letter].length] : letter === 'I' ? T.id === 6 ? 'glass' : ['xylo', 'xylo+trumpet'][k > 2 || pass ? 1 : 0] : 'trumpet';
+  if (arr === 'chase') team = T.metre === 1 ? 'trumpet+whistle' : 'trumpet+xylo';
+  if (arr === 'boss') team = letter === 'X' ? k % 8 < 4 ? 'trumpet+organ' : 'trumpet/trumpet' : letter === 'C' ? 'xylo+trumpet' : 'theremin/trumpet';
+  if (arr === 'ride') team = 'whistle+theremin';
+  if (arr === 'dark') { team = 'glass'; tune = tune.filter(q => strong(q.s) || q.d >= 6).map(q => ({ ...q, d: 6 })); }
+  if (arr === 'talk') { team = 'glass'; tune = Math.floor(bar / 2) % 2 ? tune.filter(q => q.d > 1) : []; }
+  const heard = [];
+  for (const [, how, name] of team.matchAll(/([+/]?)(\w+)/g)) for (const q of tune) {
+    let n = q.n; const c = at(q.s);
+    if (how === '/') { n -= 3; while (!c.tones.includes(mod(n, 12))) n--; }
+    if (how === '+' && name === 'xylo' && n < 80 || name === 'whistle' && n < 82) n += 12;
+    if (how && name === 'theremin' && arr === 'ride') { n -= 3; while (!c.tones.includes(mod(n, 12))) n--; }
+    if (name === 'organ' && n > 78) n -= 12;
+    if (!how) heard.push({ ...q, n });
+    put(name, q.s, n, q.d * (name === 'theremin' ? 1 : .92), (how ? .5 : quiet ? .5 : .82) * (strong(q.s) ? 1.06 : .94));
+  }
+  // The counter-line. In the boss's second wind it climbs above everything on the theremin.
+  if (!quiet && letter !== 'I' && (turn || letter === 'B' || arr !== 'play')) {
+    const over = arr === 'boss' && phase > 1;
+    for (const q of S.answer[k]) put(over ? 'theremin' : arr === 'boss' || arr === 'ride' ? 'squeeze' : T.answer, q.s, q.n + (over ? 24 : T.answer === 'whistle' && arr !== 'boss' && arr !== 'ride' ? 24 : 0), q.d * .95, over ? .42 : .3);
+  }
+
+  // Drums, with a fill to close the section and a crash to open the next.
+  for (const name of ['kick', 'snare', 'hat', 'zing', 'shaker', 'tamb', 'clank', 'block', 'clap', 'tom', 'squeak', 'type', 'tick', 'horn', 'timp']) if (G[name]) {
+    const fill = last && !quiet && T.id < 6 && arr !== 'ride' && ['snare', 'clap', 'type', 'block'].includes(name);
+    const pat = Array.isArray(G[name]) ? G[name][k % G[name].length] : G[name];
+    drums(name, fill ? pat.slice(0, N - 4) + FILLS[turn % 2][Math.floor(toss(bar, 5) * 3)] : pat, name === 'timp' ? .8 : 1);
+  }
+  if (last && !quiet && T.id < 6) drums('tom', '.'.repeat(N - 4) + (turn % 2 ? '4.56' : '.4.6'));
+  if (k === 0 && !quiet && T.id < 6 && (bar || arr !== 'play')) put('crash', 0, 0, 1, arr === 'play' ? .34 : .5);
+  if ((arr === 'ride' || phase > 1) && k === 4) put('crash', 0, 0, 1, .34);
+  if (k === 0 && (T.id === 1 || T.id === 6 || letter === 'I') && !quiet) put('bell', 0, 12 * 5 + T.tonic.root, 4, .3);
+  if (danger && !quiet) for (const s of [0, T.metre === 1 ? 2 : 3]) put('timp', s, 0, 1, s ? .45 : .6);
+  return Object.assign(page, { chords, letter, bar: k, turn, tune: heard, scale: T.scale, strong });
+}
+// The foreman's entrance: three blows and a roll. Themes in three take two bars over it.
+function sting(T, bar, page, put) {
+  const N = T.steps, c = T.tonic, tones = c.tones.map(t => 55 + mod(t - 55, 12)).sort((a, b) => a - b), roll = N === 16 || bar === -1, hits = N === 16 ? [0, 3, 6] : bar === -2 ? [0, 4, 8] : [0];
+  for (const [j, s] of hits.entries()) {
+    const up = N === 16 ? j : bar === -2 ? j : 3, n = 36 + c.root - (c.root > 7 ? 12 : 0);
+    put('tuba', s, n + (up === 2 ? 1 : 0), 2, 1); put('trumpet', s, tones.map(t => t + (up === 2 ? 1 : 0)), 2, .8); put('kick', s, 0, 1, 1); put('clank', s, 0, 1, .5); put('timp', s, 0, 1, .9);
+  }
+  if (roll) for (let s = N - 8; s < N; s++) { put('timp', s, 0, 1, .3 + .07 * (s - N + 8)); if (s % 2) put('snare', s, 0, 1, .3 + .05 * (s - N + 8)); }
+  return Object.assign(page, { chords: [c], letter: 'S', bar: 0, turn: 0, tune: [], scale: T.scale, strong: () => false });
+}
+
+/* ------------------------------------------------------------------ the instruments
+   g level, pan place on the quay, wet share of the room. Blown things have a waveform (loudness of each harmonic), an
+   attack, a release and a sustain; `cut` is a filter that opens and closes like a hand over a bell. Struck things are
+   painted into a short buffer once, then played at any speed. */
+const BAND = {
+  tuba: { g: .4, pan: -.06, wet: .1, wave: [1, .78, .55, .36, .24, .15, .1, .06, .04], a: .022, r: .07, sus: .62, cut: [1500, 520], scoop: -70 },
+  trumpet: { g: .66, pan: .36, wet: .26, wave: [.45, .6, .9, 1, .82, .6, .52, .4, .3, .22, .16, .11, .08, .05], a: .02, r: .07, sus: .74, cut: [2900, 1500], scoop: -55, vib: [16, 5.4] },
+  squeeze: { g: .42, pan: -.56, wet: .2, wide: .017, wave: [1, .42, .62, .3, .44, .18, .3, .1, .18, .07, .1, .05], a: .03, r: .08, sus: .85, reeds: [-7, 8], vib: [5, 4.1] },
+  organ: { g: .3, pan: -.3, wet: .34, wide: .023, wave: [1, .55, .34, .4, .04, .2, 0, .26, 0, .05, 0, .1], a: .045, r: .16, sus: .95 },
+  theremin: { g: .5, pan: .2, wet: .46, wave: [1, .2, .09, .03], a: .07, r: .16, sus: .92, glide: .075, vib: [34, 5.9] },
+  whistle: { g: .23, pan: -.3, wet: .4, wave: [1, .14, .06], a: .035, r: .07, sus: .85, scoop: -90, vib: [15, 5.1], breath: .16 },
+  xylo: { g: .46, pan: .62, wet: .22, ref: 81, len: .7 }, glass: { g: .5, pan: .5, wet: .6, ref: 81, len: 1.9 }, bell: { g: .8, pan: -.5, wet: .5, ref: 69, len: 2.2 },
+  low: { g: .45, pan: 0, wet: .06 }, mid: { g: .92, pan: -.12, wet: .16 }, top: { g: 1.6, pan: .5, wet: .1 }, junk: { g: .9, pan: -.62, wet: .26 },
+};
+// Where each drum stands. The three tuned bars are their own instruments.
+const SPOT = { kick: 'low', tom: 'low', timp: 'low', snare: 'mid', clap: 'mid', crash: 'top', hat: 'top', zing: 'top', shaker: 'top', tamb: 'top', clank: 'junk', block: 'junk', squeak: 'junk', type: 'junk', tick: 'junk', horn: 'junk', cork: 'junk' };
+const TAU = Math.PI * 2, sin = Math.sin, exp = Math.exp;
+// seconds, then amplitude at time t. w is white noise, b the same with the bottom taken out.
+const STRUCK = {
+  kick: [.34, (t, w) => sin(TAU * (47 * t + 6.5 * (1 - exp(-t * 26)))) * exp(-t * 10) + w * .3 * exp(-t * 260)],
+  tom: [.42, (t, w) => sin(TAU * (92 * t + 2.6 * (1 - exp(-t * 24)))) * exp(-t * 8.5) * .9 + w * .12 * exp(-t * 90)],
+  timp: [1.2, (t, w) => (sin(TAU * 82.4 * t) + .6 * sin(TAU * 123.8 * t) * exp(-t * 2) + .4 * sin(TAU * 164 * t) * exp(-t * 4) + .2 * sin(TAU * 201 * t) * exp(-t * 7)) * exp(-t * 3.4) * .55 + w * .2 * exp(-t * 80)],
+  snare: [.24, (t, w, b) => (sin(TAU * 188 * t) * .5 + sin(TAU * 331 * t) * .25) * exp(-t * 26) + b * .55 * exp(-t * 21)],
+  clap: [.22, (t, w, b) => (b * .7 + w * .2) * (exp(-t * 24) * .6 + (t % .011 < .004 && t < .034 ? 1 : 0))],
+  hat: [.07, (t, w, b) => (b * .6 + (sin(TAU * 6130 * t) * sin(TAU * 4270 * t)) * .35) * exp(-t * 62)],
+  zing: [.36, (t, w, b) => (b * .5 + sin(TAU * 5210 * t) * sin(TAU * 7390 * t) * .4) * exp(-t * 11)],
+  crash: [1.7, (t, w, b) => (b * .62 + sin(TAU * 3170 * t) * sin(TAU * 4710 * t) * .22 + sin(TAU * 523 * t) * .04) * exp(-t * 2.7) * (1 - exp(-t * 300))],
+  shaker: [.1, (t, w, b) => b * .8 * sin(Math.PI * Math.min(1, t / .085)) ** 2],
+  tamb: [.2, (t, w, b) => (b * .3 + sin(TAU * 5120 * t) * .22 + sin(TAU * 7240 * t) * .2 + sin(TAU * 9310 * t) * .14) * exp(-t * 20)],
+  clank: [.7, (t, w, b) => (sin(TAU * 523 * t) * .5 * exp(-t * 7) + sin(TAU * 1261 * t) * .45 * exp(-t * 9) + sin(TAU * 2027 * t) * .35 * exp(-t * 14) + sin(TAU * 3289 * t) * .2 * exp(-t * 22)) * .7 + b * .5 * exp(-t * 160)],
+  block: [.12, (t, w) => (sin(TAU * 1046 * t) + .5 * sin(TAU * 1690 * t)) * .6 * exp(-t * 46) + w * .25 * exp(-t * 400)],
+  type: [.09, (t, w, b) => b * .7 * exp(-t * 190) + sin(TAU * 2640 * t) * .3 * exp(-t * 80) + sin(TAU * 310 * t) * .5 * exp(-t * 60)],
+  tick: [.05, (t, w, b) => sin(TAU * 1830 * t) * .6 * exp(-t * 130) + b * .5 * exp(-t * 500)],
+  squeak: [.17, t => { const f = 760 * t + 5200 * t * t - 19000 * t * t * t; return (sin(TAU * f) + .45 * sin(TAU * 2 * f) + .3 * sin(TAU * 3 * f)) * .5 * sin(Math.PI * Math.min(1, t / .165)) ** .6 * (.75 + .25 * sin(TAU * 61 * t)); }],
+  horn: [.3, t => { const f = 311 * t - 60 * t * t; let s = 0; for (let k = 1; k < 9; k++) s += sin(TAU * f * k) * [1, .7, .9, .8, .45, .5, .2, .15][k - 1]; return s * .22 * Math.min(1, t * 90) * exp(-t * 6) * Math.min(1, (.3 - t) * 30); }],
+  cork: [.16, (t, w) => sin(TAU * (360 * t + 1500 * t * t)) * exp(-t * 28) + w * .3 * exp(-t * 300)],
+  xylo: [.7, (t, w) => sin(TAU * 880 * t) * exp(-t * 8.5) * .75 + sin(TAU * 2640 * t) * exp(-t * 17) * .3 + sin(TAU * 5380 * t) * exp(-t * 42) * .16 + w * .25 * exp(-t * 420)],
+  glass: [1.9, t => (sin(TAU * 880 * t) + .35 * sin(TAU * 883 * t) + .26 * sin(TAU * 2430 * t) * exp(-t * 3) + .1 * sin(TAU * 4760 * t) * exp(-t * 8)) * .6 * exp(-t * 2.2) * (1 - exp(-t * 170))],
+  bell: [2.2, (t, w) => (.5 * sin(TAU * 220 * t) * exp(-t * 1.2) + .8 * sin(TAU * 440 * t) * exp(-t * 1.7) + .55 * sin(TAU * 526 * t) * exp(-t * 2.4) + .3 * sin(TAU * 660 * t) * exp(-t * 3) + .45 * sin(TAU * 884 * t) * exp(-t * 3) + .3 * sin(TAU * 1206 * t) * exp(-t * 5) + .2 * sin(TAU * 1655 * t) * exp(-t * 8)) * .42 + w * .2 * exp(-t * 300)],
+};
+/* The rooms, as impulse responses: seconds, how fast it dies, brightness (0 to 1), delay before it answers, level, and
+   what is peculiar about it. Tin rings, open water answers late and twice, rubber wobbles, a queue of tiles flutters. */
+const ROOMS = [
+  { len: .8, die: 6.5, bright: .75, wait: .004, level: .8, ring: [412, 687, 1130, 1893, 2710] },
+  { len: 2.1, die: 2.9, bright: .32, wait: .034, level: .62, slaps: [.13, .27, .41] },
+  { len: .42, die: 13, bright: .3, wait: .006, level: .95, ring: [148, 226, 310], bend: 7 },
+  { len: 3.2, die: 1.9, bright: .24, wait: .03, level: .62, swell: .09 },
+  { len: 1.5, die: 4, bright: .68, wait: .009, level: .66, slaps: [.027, .054, .081, .109, .137, .166] },
+  { len: 2.7, die: 2.3, bright: .13, wait: .055, level: .78, slaps: [.19, .38], swell: .05 },
+  { len: 2.4, die: 2.6, bright: .28, wait: .03, level: .7, slaps: [.17, .33] },
+];
+
+/* ------------------------------------------------------------------ the voices
+   Nobody is understood, everybody is recognized. f pitch, sing how far it wanders in semitones, rate seconds to a
+   syllable, slide how far each one bends, wave, and two formants scaled by `mouth`. */
+const CAST = {
+  CLAX: { f: 370, sing: 5, rate: .072, slide: 3, wave: 'sawtooth', mouth: 1.35, g: 0.22 },
+  ADA: { f: 196, sing: .6, rate: .092, slide: 0, wave: 'square', mouth: 1.02, g: 0.2, dry: true },
+  DOT: { f: 262, sing: 2.5, rate: .086, slide: -1, wave: 'sawtooth', mouth: 1.15, g: 0.27 },
+  HICCUP: { f: 311, sing: 9, rate: .13, slide: 5, wave: 'triangle', mouth: 1.2, g: 0.21, many: true },
+  CLAMPRIGHT: { f: 87, sing: 2, rate: .1, slide: -3, wave: 'sawtooth', mouth: .82, g: 0.6, grit: 31 },
+  SLICK: { f: 156, sing: 3, rate: .08, slide: 4, wave: 'sawtooth', mouth: 1.28, g: 0.36 },
+  DRYDOCK: { f: 104, sing: 4, rate: .15, slide: -5, wave: 'sawtooth', mouth: .74, g: 0.38 },
+  ARCHIVIST: { f: 210, sing: 1, rate: .09, slide: -1, wave: null, mouth: 1.1, g: 0.5 },
+  BARKER: { f: 220, sing: 4, rate: .06, slide: 2, wave: 'square', mouth: 1.2, g: 0.21, honk: true },
+  REFUND: { f: 175, sing: 3, rate: .095, slide: 0, wave: 'square', mouth: .95, g: 0.08, choir: [0, 4, 7], tuned: true },
+  TILLY: { f: 233, sing: 3, rate: .1, slide: -2, wave: 'triangle', mouth: 1.2, g: 0.74, grit: 7 },
+};
+const VOWEL = { a: [800, 1250], e: [480, 1950], i: [310, 2350], o: [500, 880], u: [340, 760], y: [320, 2100] };
+const PENTA = [0, 3, 5, 7, 10];
+
+/* ------------------------------------------------------------------ the effects
+   Each is a few layers, each layer a little different every time. `this` is the band; t is now. Musical ones take their
+   notes from the key of the moment, so a tag, a hoop or a rescue always belongs to the tune underneath. */
+const SOUNDS = {
+  step(t) {
+    this.foot ^= 1; const up = this.foot ? 1.09 : .94, g = .75 + this.rnd() * .4;
+    [() => { this.knock('clank', t, .035 * g, 2.4 * up); this.air(t, .04, .16 * g, { lp: 900 * up }); },
+      () => { this.knock('block', t, .11 * g, .5 * up); this.air(t, .06, .07 * g, { bp: 1500 * up, q: 1 }); },
+      () => { this.knock('squeak', t, .022 * g, .62 * up); this.sing(t, 128 * up, .06, .2 * g, { to: 82 }); },
+      () => { this.air(t, .055, .24 * g, { lp: 520 * up }); this.knock('type', t, .03 * g, .5 * up); },
+      () => { this.knock('tick', t, .1 * g, .8 * up); this.air(t, .03, .06 * g, { bp: 2700 * up, q: 1.4 }); },
+      () => { this.knock('block', t, .1 * g, .4 * up); this.sing(t, 104 * up, .05, .16 * g, { to: 70 }); }][this.stage]?.();
+  },
+  jump(t) { const k = this.wob(1); this.sing(t, 185 * k, .15, .2, { to: 560 * k, wave: 'triangle' }); this.sing(t + .012, 370 * k, .11, .07, { to: 1150 * k }); this.air(t, .1, .09, { hp: 1700 }); this.knock('cork', t, .16, .8 * k); },
+  double(t) { const k = this.wob(1); for (let i = 0; i < 4; i++) this.sing(t + i * .034, (430 + i * 150) * k, .06, .17 - i * .02, { to: (760 + i * 230) * k }); this.air(t, .16, .11, { bp: 1300, to: 4200, q: .8 }); this.sing(t, 240 * k, .15, .16, { to: 620 * k, wave: 'triangle' }); },
+  walljump(t) { const k = this.wob(1); this.knock('squeak', t, .1, 1.05 * k); this.sing(t, 240 * k, .13, .2, { to: 640 * k, wave: 'triangle' }); this.air(t, .09, .12, { bp: 2400, q: .9 }); this.knock('block', t, .13, .6 * k); },
+  land(t) { const k = this.wob(1.5); this.air(t, .09, .28, { lp: 560 * k }); this.sing(t, 118 * k, .09, .26, { to: 58 }); this.knock('clank', t + .012, .026, 1.8 * k); },
+  thud(t) { const k = this.wob(1.5); this.sing(t, 96 * k, .26, .62, { to: 33 }); this.knock('tom', t, .42, .72 * k); this.air(t, .2, .34, { lp: 780, to: 180 }); this.knock('clank', t + .02, .07, .7 * k); this.duck(.8, .1); },
+  snap(t) { const k = this.wob(1.2); this.knock('clap', t, .34, 1.3 * k); this.air(t, .05, .4, { hp: 2600 }); this.sing(t, 1500 * k, .09, .22, { to: 210 }); this.sing(t + .008, 175 * k, .13, .24, { to: 44, wave: 'triangle' }); this.air(t + .075, .05, .07, { bp: 1900 * k, q: 1.2 }); },
+  hit(t) { const k = this.wob(2.5); this.knock('clank', t, .24, 1.05 * k); this.sing(t, 168 * k, .11, .42, { to: 48 }); this.air(t, .1, .24, { bp: 1200 * k, to: 400, q: .7 }); this.knock('block', t + .006, .14, .7 * k); },
+  dash(t) { const k = this.wob(1); this.air(t, .3, .36, { bp: 520 * k, to: 3900, q: .9, a: .03 }); this.sing(t, 118 * k, .22, .24, { to: 420 * k, wave: 'triangle' }); this.sing(t + .05, 520 * k, .12, .07, { to: 1400 }); this.knock('cork', t, .2, .66 * k); },
+  // Tags picked up in a run climb the scale; a pause for breath starts it again.
+  tag(t) {
+    this.run = t - (this.lastTag ?? -9) < .85 ? this.run + 1 : 0; this.lastTag = t;
+    const k = this.run < 12 ? this.run : 8 + this.run % 4, n = 67 + mod(this.tonic() - 67, 12) + PENTA[k % 5] + 12 * Math.floor(k / 5);
+    this.bar(t, 'xylo', n, .3); this.bar(t + .055, 'glass', n + 7, .16); this.sing(t, hz(n + 24), .07, .025);
+  },
+  pressure(t) { const n = this.tonic() + 12, k = this.wob(.3); this.air(t, .26, .16, { bp: 900, to: 3600, q: 1.1, a: .05 }); this.sing(t, hz(n) * k, .2, .16, { to: hz(n + 12) * k, wave: 'triangle' }); this.sing(t + .16, hz(n + 19) * k, .1, .1); this.knock('cork', t + .2, .2, 1.1); },
+  hurt(t) { const k = this.wob(1); this.sing(t, 330 * k, .3, .12, { to: 82, wave: 'sawtooth', cut: 1500 }); this.sing(t, 349 * k, .27, .1, { to: 78, wave: 'sawtooth', cut: 1500 }); this.knock('kick', t, .5, 1.15 * k); this.knock('clank', t, .2, .62 * k); this.air(t, .16, .22, { bp: 1500, to: 500, q: .7 }); this.knock('squeak', t + .09, .1, .8 * k); this.duck(.45, .3); },
+  burst(t) {
+    const k = this.wob(1), n = this.tonic(); this.duck(.3, .5);
+    this.sing(t, 110 * k, .75, .72, { to: 26 }); this.knock('kick', t, .5, .7); this.air(t, .75, .52, { lp: 7000, to: 260 }); this.knock('crash', t, .42, .8 * k);
+    for (const [i, m] of [0, 7, 12, 16].entries()) this.play('trumpet', n + 12 + m, t + .02 + i * .012, .34, .55, 'fx');
+    for (let i = 0; i < 6; i++) this.sing(t + .16 + i * .06 + this.rnd() * .03, 300 + this.rnd() * 500, .08, .1, { to: 900 + this.rnd() * 900 });
+  },
+  rescue(t) { const n = this.major() + 24, k = this.rnd() < .5 ? 0 : 12; [0, 4, 7, 12, 16].forEach((m, i) => this.bar(t + i * .07, 'xylo', n + m, .34)); this.play('trumpet', [n - 5, n], t + .14, .1, .6, 'fx'); this.play('trumpet', [n, n + 4], t + .28, .42, .72, 'fx'); this.bar(t + .28, 'bell', n + k, .24); this.duck(.7, .4); },
+  checkpoint(t) { const n = this.major() + 12; this.bar(t, 'bell', n + 12, .42); this.bar(t + .2, 'bell', n + 12, .32); this.play('squeeze', [n, n + 5, n + 9], t + .02, .17, .6, 'fx'); this.play('squeeze', [n, n + 4, n + 7], t + .22, .5, .7, 'fx'); this.air(t + .1, .6, .14, { bp: 700, to: 4200, q: .8, a: .2 }); this.duck(.7, .5); },
+  warning(t) { const k = this.wob(.4); this.knock('horn', t, .5, 1.12 * k); this.knock('horn', t + .17, .5, .79 * k); this.knock('timp', t, .3, 1.2); },
+  boss(t) {
+    this.duck(.25, .9);
+    for (const [f, g] of [[55, .24], [55.6, .22], [82.5, .13], [110.4, .1]]) this.sing(t, f, 1.5, g, { to: f * .93, wave: 'sawtooth', cut: 520, a: .05 });
+    this.knock('timp', t, .8, .68); this.knock('kick', t, .6, .7); this.knock('crash', t, .4, .62); for (let i = 0; i < 6; i++) this.knock('clank', t + .1 + i * .055 + this.rnd() * .02, .11 - i * .012, .5 + this.rnd() * .3);
+    this.air(t, 1.4, .13, { lp: 420, to: 160, a: .1 });
+  },
+  // Victory: this stage's own call, in the major at last, and the whole band on the last note. A second one is an amen.
+  win(t) {
+    const again = t - (this.lastWin ?? -99) < 40, R = this.major(), T = theme(this.stage), u = .088; this.lastWin = t; this.duck(.12, again ? 1.4 : 2.5);
+    let at = t + .03; this.knock('timp', at, .7, hz(R - 12) / 82.4 * 2 ** Math.round(Math.log2(82.4 / hz(R - 12)))); this.knock('kick', at, .5, 1);
+    if (again) { this.play('squeeze', [R + 12, R + 17, R + 21], at, .36, .7, 'fx'); at += .4; }
+    else for (const q of T.call[0].slice(0, 6)) { const d = q.d * u * (T.steps === 12 ? .6 : 1); this.play('trumpet', [q.n, q.n - 5], at, d * .9, .72, 'fx'); this.bar(at, 'xylo', q.n + 12, .28); this.knock('snare', at, .16, 1); at += d; }
+    const top = [R + 12, R + 16, R + 19, R + 24]; this.play('trumpet', top.slice(1), at, 1.05, .8, 'fx'); this.play('squeeze', top.slice(0, 3), at, 1.2, .7, 'fx'); this.play('tuba', R, at, 1.1, .95, 'fx');
+    this.knock('crash', at, .42, 1); this.knock('timp', at, .75, 1.1); this.knock('kick', at, .6, 1); this.bar(at, 'bell', R + 24, .4);
+    [0, 4, 7, 12, 16, 19, 24].forEach((m, i) => this.bar(at + .1 + i * .05, 'xylo', R + 24 + m, .24));
+  },
+  // The town's own pipework, one tune for each district.
+  whistle(t) {
+    const k = this.wob(.5); [
+      () => { this.sing(t, 138 * k, .5, .2, { to: 52, wave: 'sawtooth', cut: 1400 }); this.air(t, .45, .2, { bp: 700, to: 2200, q: 2 }); for (let i = 0; i < 4; i++) { this.knock('clank', t + .47 + i * .085, .3 - i * .05, (1 + i * .13) * k); this.air(t + .47 + i * .085, .04, .16, { lp: 3900 }); } },
+      () => { this.air(t, .55, .3, { lp: 1320, to: 500 }); this.sing(t, 526 * k, .44, .24, { to: 1290 * k, vib: 30 }); this.sing(t + .31, 1270 * k, .4, .2, { to: 372, wave: 'triangle', vib: 40 }); this.knock('cork', t + .66, .4, .7); },
+      () => { for (let i = 0; i < 3; i++) { this.knock('squeak', t + i * .17, .3, (1 - i * .16) * k); this.sing(t + i * .17, (534 - i * 82) * k, .17, .16, { to: 150, wave: 'sawtooth', cut: 1800 }); } this.knock('horn', t + .52, .35, .6 * k); },
+      () => { this.air(t, .95, .3, { bp: 6000, to: 1500, q: .9, a: .12 }); this.sing(t, 418 * k, 1, .16, { to: 995 * k, vib: 22 }); this.sing(t + .15, 521 * k, .85, .13, { to: 277, vib: 22 }); this.bar(t + .5, 'glass', 76, .24); },
+      () => { [220, 294, 370, 440, 147].forEach((f, i) => { this.sing(t + i * .115, f * k, i === 4 ? .55 : .15, .15, { to: f * .92 * k, wave: 'sawtooth', cut: 1700 }); this.air(t + i * .115, .05, .08, { hp: 2500 }); }); this.knock('horn', t + .46, .4, .47 * k); },
+      () => { [216, 390, 655, 307, 519, 245].forEach((f, i) => { this.sing(t + i * .066, f * k, .12, .24, { to: f * 2.1 * k }); this.bar(t + i * .066, 'xylo', 66 + [0, 3, 6, 9, 12, 3][i], .13); }); this.knock('cork', t + .44, .3, .8); }][this.stage]?.();
+  },
+  delivery(t) { const n = this.major() + 24; [0, 7, 12, 19].forEach((m, i) => this.bar(t + i * .065, 'xylo', n + m, .34)); this.play('trumpet', n + 7, t + .02, .07, .5, 'fx'); this.play('trumpet', n + 7, t + .13, .07, .5, 'fx'); this.play('trumpet', n + 12, t + .24, .3, .62, 'fx'); this.air(t, .22, .1, { bp: 2600, q: .8 }); },
+  deny(t) { const k = this.wob(.5); this.sing(t, 310 * k, .2, .17, { to: 75, wave: 'sawtooth', cut: 1600 }); this.air(t + .18, .1, .1, { bp: 1500, to: 5000, q: 1 }); this.knock('tom', t + .28, .62, .8); this.sing(t + .28, 128, .2, .5, { to: 42 }); this.knock('type', t + .28, .4, .6); this.air(t + .28, .11, .3, { lp: 2200 }); this.duck(.6, .4); },
+  inhale(t) { this.air(t, .95, .3, { bp: 380, to: 3000, q: 1.2, a: .6 }); this.sing(t, 85, .95, .22, { to: 540, wave: 'triangle', a: .3, vib: 25 }); this.sing(t + .16, 102, .9, .2, { to: 640, a: .3, vib: 25 }); this.knock('squeak', t + .82, .1, .7); this.duck(.55, .8); },
+  // A stamp the size of a van: air, rubber, ink, and the office shaking.
+  stamp(t) { const k = this.wob(1); this.sing(t, 104 * k, .28, .6, { to: 31 }); this.knock('tom', t, .5, .62 * k); this.knock('type', t, .5, .42 * k); this.air(t, .12, .32, { lp: 1700 }); this.air(t + .05, .16, .12, { bp: 700, to: 2300, q: 3 }); this.knock('clank', t + .03, .09, .55 * k); this.duck(.78, .1); },
+  tube(t) { const k = this.wob(1); this.knock('cork', t, .5, .55 * k); this.sing(t, 150 * k, .5, .3, { to: 860 * k, vib: 18 }); this.air(t, .75, .4, { bp: 420, to: 5200, q: 1.6, a: .08 }); for (let i = 0; i < 5; i++) this.knock('clank', t + .12 + i * .09 + this.rnd() * .03, .05, 1.5 + this.rnd()); },
+  eject(t) { const k = this.wob(1); this.knock('cork', t, .7, .9 * k); this.air(t, .26, .34, { bp: 2600, to: 700, q: .7 }); this.sing(t, 290 * k, .2, .32, { to: 1080 * k }); this.play('trumpet', this.tonic() + 19, t + .03, .13, .55, 'fx'); this.sing(t, 92, .16, .36, { to: 40 }); },
+  // The anthem's own oom and pah. The band leans its tempo toward them (see keepTime).
+  tick(t) { const n = this.tonic(); this.keepTime(t); this.play('tuba', n, t, .16, .85, 'fx'); this.bar(t, 'xylo', n + 36, .3); this.knock('block', t, .3, 1 * this.wob(.3)); this.knock('zing', t, .12, 1); },
+  tock(t) { const n = this.tonic() + 12, q = this.lastChord.map(p => n + mod(p - n, 12)); this.keepTime(t); this.play('squeeze', q, t, .13, .75, 'fx'); this.bar(t, 'xylo', n + 19, .3); this.knock('block', t, .3, .75 * this.wob(.3)); this.knock('squeak', t, .06, .8); },
+  chase(t) {
+    const n = this.tonic() + 12; this.duck(.4, .5);
+    [0, 1, 2, 3].forEach(i => { this.play('trumpet', [n + i, n + i + 6], t + i * .13, .12 + (i === 3 ? .4 : 0), .75, 'fx'); this.knock('tom', t + i * .13, .5, .7 + i * .12); });
+    this.knock('crash', t + .39, .36, .8); this.air(t, 1, .3, { lp: 240, to: 1200, a: .4 }); for (let i = 0; i < 8; i++) this.knock('kick', t + .5 + i * .065, .16 + i * .03, .8 + this.rnd() * .3);
+  },
+  escape(t) { const n = this.major() + 12; [0, 4, 7, 12, 16, 19].forEach((m, i) => { this.bar(t + i * .06, 'xylo', n + 12 + m, .3); }); this.play('squeeze', [n, n + 4, n + 7], t + .3, .45, .7, 'fx'); this.play('trumpet', n + 12, t + .3, .4, .55, 'fx'); this.knock('crash', t + .3, .22, 1.15); this.sing(t + .42, 1500, .5, .09, { to: 420, vib: 30 }); },
+  // A loose breath: a sigh with a vowel in it, and glass.
+  breath(t) { const n = this.major() + 24, k = this.wob(.4); this.air(t, .9, .5, { bp: 620 * k, to: 1100, q: 5, a: .25 }); this.air(t + .05, .8, .22, { bp: 1900 * k, to: 2600, q: 6, a: .25 }); [0, 7, 14, 16].forEach((m, i) => this.bar(t + .1 + i * .12, 'glass', n + m, .26)); this.sing(t + .1, hz(n) * k, .9, .07, { a: .3, vib: 20 }); this.duck(.6, .9); },
+  puff(t) { const k = this.wob(2); this.sing(t, 190 * k, .2, .36, { to: 960 * k }); this.air(t, .2, .18, { lp: 1500 * k }); this.knock('cork', t + .02, .24, 1.2 * k); },
+  sneeze(t) {
+    const k = this.wob(1.5); this.duck(.7, .2); this.air(t, .4, .42, { bp: 3800, to: 700, q: .7 }); this.sing(t, 690 * k, .15, .36, { to: 120, wave: 'triangle' }); this.sing(t + .03, 440 * k, .32, .14, { to: 55, wave: 'sawtooth', cut: 1500 }); this.sing(t + .12, 115 * k, .26, .42, { to: 620 * k }); this.knock('squeak', t + .1, .16, .7 * k); this.knock('kick', t, .4, 1.1);
+    for (let i = 0; i < 3; i++) this.sing(t + .24 + i * .05, 500 + this.rnd() * 300, .06, .09, { to: 1200 });
+  },
+  return(t) { const k = this.wob(1); this.knock('clank', t, .26, 2.1 * k); this.sing(t, 740 * k, .12, .1, { to: 1550 * k, wave: 'square', cut: 3500 }); this.sing(t + .04, 1170 * k, .32, .2, { to: 1720 * k, vib: 14 }); this.bar(t, 'xylo', this.tonic() + 36, .34); },
+  hoop(t) { this.ring = t - (this.lastRing ?? -9) < 2.4 ? Math.min(this.ring + 1, 7) : 0; this.lastRing = t; const n = this.major() + 24 + [0, 2, 4, 5, 7, 9, 11, 12][this.ring]; this.bar(t, 'glass', n, .4); this.bar(t + .06, 'xylo', n + 7, .3); this.bar(t + .12, 'xylo', n + 12, .26); this.air(t, .3, .1, { bp: 1400, to: 5200, q: 1, a: .06 }); },
+  chirp(t) { const k = this.wob(2); this.sing(t, 370 * k, .15, .2, { to: 776 * k, wave: 'triangle' }); this.sing(t + .07, 560 * k, .24, .22, { to: 380 * k, vib: 35 }); this.knock('cork', t + .13, .16, 1.4 * k); },
+  latch(t) { const k = this.wob(1); this.knock('clank', t, .22, 1.7 * k); this.knock('block', t, .22, 1.2 * k); this.sing(t + .03, 230 * k, .14, .2, { to: 140, wave: 'triangle', vib: 40 }); },
+  release(t) { const k = this.wob(1); this.sing(t, 300 * k, .17, .19, { to: 780 * k, wave: 'triangle' }); this.air(t, .2, .13, { bp: 1100, to: 3000, q: .9, a: .03 }); this.knock('clank', t, .06, 2.3 * k); },
+  bounce(t) { const k = this.wob(1.5); this.sing(t, 135 * k, .26, .42, { to: 440 * k, vib: 90, rate: 22 }); this.knock('squeak', t + .02, .12, .72 * k); this.knock('kick', t, .24, 1.3); },
+  spring(t) { const k = this.wob(1); this.sing(t, 200 * k, .34, .26, { to: 900 * k, wave: 'triangle', vib: 120, rate: 27 }); this.knock('clank', t, .2, 1.35 * k); this.sing(t + .02, 640 * k, .3, .06, { to: 1900 * k, vib: 120, rate: 27 }); this.air(t, .1, .12, { hp: 2000 }); },
+  inflate(t) { const k = this.wob(1); this.air(t, .34, .15, { bp: 900, to: 1700, q: 1.3, a: .08 }); this.sing(t, 160 * k, .32, .14, { to: 270 * k, a: .05 }); this.knock('squeak', t + .12, .06, .55 * k); },
+  radio(t) { const k = this.wob(.3); this.sing(t, 1200 * k, .04, .05, { wave: 'square', cut: 2600 }); this.sing(t + .06, 1600 * k, .045, .05, { wave: 'square', cut: 3000 }); this.air(t, .13, .06, { bp: 2300, q: 2 }); },
+  crumble(t) { this.air(t, .42, .26, { lp: 900, to: 260 }); for (let i = 0; i < 6; i++) this.knock('block', t + this.rnd() * .3, .16 - i * .014, .35 + this.rnd() * .5); this.sing(t, 90, .3, .16, { to: 45 }); },
+  skid(t) { const k = this.wob(1.5); this.knock('squeak', t, .075, 1.25 * k); this.air(t, .16, .13, { bp: 2100 * k, to: 1200, q: 1.5 }); },
+};
+// Shortest pause between two of the same, so a crowd falling on one tick is still one sound.
+// Bends and filter sweeps are worked out every 128 samples rather than every one. Nobody can hear it; a phone can feel it.
+const coarse = node => { for (const k of ['frequency', 'detune', 'Q']) if (node[k] && 'automationRate' in node[k]) try { node[k].automationRate = 'k-rate'; } catch (e) {} return node; };
+// Balanced by tools/listen.js against the loudness each one should have next to the music. Steps differ by floor.
+const TRIM = {
+  step: [2.35, 1.13, 0.9, 4.3, 5.12, 0.63], jump: 1.64, double: 1.54, walljump: 1.17, land: 1.82, thud: 0.65,
+  snap: 2.67, hit: 1.51, dash: 1.48, tag: 0.76, pressure: 1.01, hurt: 1.1, burst: 0.66, rescue: 0.46, checkpoint: 0.48,
+  warning: 0.66, boss: 0.55, win: 0.53, whistle: [0.86, 0.89, 0.7, 0.95, 0.97, 0.82], delivery: 0.67, deny: 0.57,
+  inhale: 0.81, stamp: 0.72, tube: 1.04, eject: 0.83, tick: 0.74, tock: 0.7, chase: 0.61, escape: 0.51, breath: 0.78,
+  puff: 1.32, sneeze: 0.77, return: 1.13, chirp: 0.84, hoop: 0.75, latch: 1.3, release: 2.04, bounce: 0.95,
+  spring: 1.3, inflate: 0.57, radio: 2.05, crumble: 0.94, skid: 1.05,
+};
+const GAP = { step: .07, hit: .045, puff: .06, thud: .09, stamp: .12, crumble: .1, hoop: .05, skid: .15 };
+const CROWD = 52;
+
+class Harbor {
+  constructor(ctx = null) {
+    Object.assign(this, { ctx: null, given: ctx, enabled: true, music: true, volume: .65, step: 0, next: 0, biome: 0, stage: 0, running: false, boss: false,
+      m: { scene: 'play', chase: false, phase: 1, ride: false, won: false, dark: 0, danger: false, tube: false }, rnd: Math.random, tempo: 0, tick: 0, bars: 0, home: 0, now: null, page: null,
+      busy: [], desks: {}, struck: {}, dips: [], lastChord: [9, 0, 4], foot: 0, k: 1, run: 0, ring: 0, dipLevel: 1, dipEnd: 0, ahead: .15, called: 0, last: {}, glide: {}, peak: 0, made: 0 });
+  }
+  // Must first be called from a tap, click or key: browsers keep sound off until then.
+  init() {
+    try {
+      if (!this.ctx) {
+        if (!this.enabled) return;
+        const AC = window.AudioContext || window.webkitAudioContext; if (!this.given && !AC) return;
+        this.ctx = this.given || new AC(); this.wire();
+        if (!this.given) this.timer = setInterval(() => this.schedule(), 35);
+      }
+      if (this.enabled && !this.given && this.ctx.state !== 'running') this.ctx.resume().catch(() => {});
+    } catch (e) {}
+  }
+  /* The desk. Instruments → bus → glue → limiter → a soft ceiling just under full scale → volume. Everything also sends a
+     share to one room, so the band, the effects and the voices all stand in the same place. */
+  wire() {
+    const c = this.ctx, gain = (v, to) => { const g = c.createGain(); g.gain.value = v; if (to) g.connect(to); return g; };
+    this.master = gain(this.enabled ? this.volume : 0, c.destination);
+    const lid = c.createWaveShaper(), curve = new Float32Array(2049); for (let i = 0; i < 2049; i++) { const x = i / 1024 - 1, a = Math.abs(x); curve[i] = Math.sign(x) * (a < .7 ? a : .7 + .26 * Math.tanh((a - .7) / .26)); }
+    lid.curve = curve; lid.connect(this.master);
+    const press = (threshold, knee, ratio, attack, release, to) => { const n = c.createDynamicsCompressor(); Object.entries({ threshold, knee, ratio, attack, release }).forEach(([k, v]) => n[k].value = v); n.connect(to); return n; };
+    this.brim = gain(.86, lid); this.limiter = press(-7, 2, 20, .001, .09, this.brim);
+    this.mix = press(-20, 14, 2.4, .012, .22, this.limiter);
+    this.hall = gain(1); this.roomOut = null;
+    this.pipe = coarse(c.createBiquadFilter()); this.pipe.type = 'lowpass'; this.pipe.frequency.value = 18000; this.pipe.Q.value = .4; this.pipe.connect(this.mix);
+    const dip = to => { const g = gain(1, to); this.dips.push(g); return g; };
+    this.bus = { music: gain(this.music ? .29 : 0, dip(this.pipe)), fx: gain(.8, this.mix), voice: gain(.5, this.mix) };
+    this.wet = { music: gain(this.music ? .29 : 0, dip(this.hall)), fx: gain(.8, this.hall), voice: gain(.5, this.hall) };
+    this.musicBus = this.bus.music; this.fxBus = this.bus.fx;
+    const n = c.sampleRate, d = (this.noise = c.createBuffer(1, n, n)).getChannelData(0); let seed = 717; for (let i = 0; i < n; i++) { seed = seed * 16807 % 2147483647; d[i] = seed / 1073741823.5 - 1; }
+    for (const I of Object.values(BAND)) if (I.wave) I.tone = c.createPeriodicWave(new Float32Array(I.wave.length + 1), Float32Array.from([0, ...I.wave]));
+    this.todo = Object.keys(STRUCK);
+  }
+  setMute(m) {
+    this.enabled = !m; if (!m) this.init(); if (!this.master) return;
+    this.master.gain.setTargetAtTime(m ? 0 : this.volume, this.ctx.currentTime, .04);
+    if (this.given) return;
+    clearTimeout(this.sleep);
+    // A muted phone should not be mixing.
+    if (m) { this.hush(); this.sleep = setTimeout(() => { if (!this.enabled) this.ctx.suspend().catch(() => {}); }, 400); }
+  }
+  setMusic(on) { this.music = on; if (this.ctx) for (const g of [this.bus.music, this.wet.music]) g.gain.setTargetAtTime(on ? .29 : 0, this.ctx.currentTime, .08); }
+  // What the band can see from the quay. Call it as often as you like; it is read on the next beat.
+  mood(m) { Object.assign(this.m, m); if ('boss' in m) this.boss = m.boss; }
+  // The band steps back for speech and for anything large.
+  duck(level, hold) {
+    const t = this.ctx.currentTime; if (t < this.dipEnd && level > this.dipLevel && t + hold <= this.dipEnd) return;
+    this.dipLevel = t < this.dipEnd ? Math.min(level, this.dipLevel) : level; this.dipEnd = Math.max(t + hold, t < this.dipEnd ? this.dipEnd : 0);
+    for (const { gain } of this.dips) { gain.cancelScheduledValues(t); gain.setTargetAtTime(this.dipLevel, t, .025); gain.setTargetAtTime(1, this.dipEnd, .22); }
+  }
+
+  /* ---- making sound ---- */
+  // Is there room for n more voices? Anything already finished no longer counts.
+  room(n, until, keen) {
+    const t = this.ctx.currentTime; if (this.busy.length > 24) this.busy = this.busy.filter(e => e > t);
+    if (this.busy.length + n > CROWD + (keen ? 20 : 0)) { this.busy = this.busy.filter(e => e > t); if (this.busy.length + n > CROWD + (keen ? 20 : 0)) return false; }
+    for (let i = 0; i < n; i++) this.busy.push(until); this.peak = Math.max(this.peak, this.busy.length); this.made += n; return true;
+  }
+  wob(semis) { return 2 ** ((this.rnd() - .5) * semis / 6); }
+  tonic() { const T = theme(this.stage), n = T.key + (this.now?.lift || 0); return n + (n < 45 ? 12 : 0); }
+  major() { const n = theme(this.stage).rel; return n + (n < 45 ? 12 : 0); }
+  place(pan, to) { const c = this.ctx; if (!c.createStereoPanner) return to; const p = c.createStereoPanner(); p.pan.value = pan; p.connect(to); return p; }
+  // One channel strip for each instrument on each bus, made the first time it is needed and kept.
+  desk(name, side) {
+    const key = side + name; if (this.desks[key]) return this.desks[key];
+    const c = this.ctx, I = BAND[name], input = c.createGain(), send = c.createGain(); input.gain.value = I.g; send.gain.value = I.wet;
+    input.connect(this.place(I.pan, this.bus[side])); input.connect(send); send.connect(this.wet[side]);
+    if (I.wide) { const d = c.createDelay(.05), g = c.createGain(); d.delayTime.value = I.wide; g.gain.value = .6; input.connect(d); d.connect(g); g.connect(this.place(-I.pan * 1.5, this.bus[side])); }
+    return this.desks[key] = input;
+  }
+  // Effects share seven places from left to right.
+  lane(pan) {
+    const k = Math.round(clamp(pan, -1, 1) * 3), key = 'lane' + k; if (this.desks[key]) return this.desks[key];
+    const c = this.ctx, input = c.createGain(), send = c.createGain(); send.gain.value = .22;
+    input.connect(this.place(k * .28, this.bus.fx)); input.connect(send); send.connect(this.wet.fx); return this.desks[key] = input;
+  }
+  // Pitch bends for one note: a scoop into it, the player's vibrato, and the whole quay rocking very slightly.
+  bend(o, t, d, I) {
+    const sea = s => 5 * sin(s * 1.19 + I.pan * 5) + 3 * sin(s * 1.97), n = Math.min(48, Math.ceil(d * 26) + 2);
+    if (d < .09 || !I.vib && !I.scoop) { o.detune.setValueAtTime(sea(t), t); return; }
+    const v = new Float32Array(n), [depth, rate] = I.vib || [0, 0];
+    for (let i = 0; i < n; i++) { const s = i / (n - 1) * d; v[i] = sea(t + s) + (I.scoop || 0) * exp(-s * 32) + depth * clamp((s - .16) * 4, 0, 1) * sin(TAU * rate * s); }
+    o.detune.setValueCurveAtTime(v, t, d);
+  }
+  // A blown or squeezed note or chord: n midi, d seconds, v loudness.
+  play(name, n, t, d, v, side = 'music') {
+    const I = BAND[name], c = this.ctx; if (I.ref) return this.bar(t, name, n, v, side);
+    const notes = Array.isArray(n) ? n : [n], reeds = notes.length > 1 ? [0] : I.reeds || [0], end = t + d + I.r * 1.3;
+    if (!this.room(notes.length * reeds.length, end, name === 'tuba' || side === 'fx')) return;
+    const g = c.createGain(), level = v * this.k / (1 + (notes.length * reeds.length - 1) * .42);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(level, t + I.a); g.gain.setTargetAtTime(level * I.sus, t + I.a, .12); g.gain.setTargetAtTime(0, Math.max(t + I.a, t + d), I.r / 5);
+    let into = g, first = null;
+    if (I.cut) { const f = coarse(c.createBiquadFilter()); f.type = 'lowpass'; f.Q.value = .9; f.frequency.setValueAtTime(I.cut[1], t); f.frequency.linearRampToValueAtTime(I.cut[0] * (.6 + .5 * v), t + I.a * 1.6); f.frequency.setTargetAtTime(I.cut[1], t + I.a * 1.6, .16); f.connect(g); into = f; }
+    for (const [i, m] of notes.entries()) for (const cents of reeds) {
+      const o = coarse(c.createOscillator()), f = hz(m + cents / 100 + (notes.length > 1 && I.reeds ? (i % 2 ? .07 : -.05) : 0)); o.setPeriodicWave(I.tone); o.frequency.setValueAtTime(f, t); this.bend(o, t, d, I);
+      if (I.glide && notes.length === 1) { const was = this.glide[side + name]; if (was && Math.abs(was.end - t) < .12) { o.frequency.setValueAtTime(was.f, t); o.frequency.exponentialRampToValueAtTime(f, t + I.glide); } this.glide[side + name] = { f, end: t + d }; }
+      o.connect(into); o.start(t); o.stop(end); first ||= o;
+    }
+    if (I.breath && d > .1) this.air(t, d, v * I.breath, { bp: 2 * hz(notes[0]), q: 2, a: .03, out: this.desk(name, side) });
+    g.connect(this.desk(name, side)); first.onended = () => g.disconnect();
+  }
+  // Struck things come out of the cupboard, painted once.
+  sample(name) {
+    if (this.struck[name]) return this.struck[name];
+    const c = this.ctx, [len, f] = STRUCK[name], bright = ['snare', 'clap', 'hat', 'zing', 'crash', 'shaker', 'tamb', 'clank'].includes(name), rate = bright ? c.sampleRate : Math.min(c.sampleRate, 32000), n = Math.ceil(len * rate), b = c.createBuffer(1, n, rate), d = b.getChannelData(0);
+    let seed = 991, prev = 0; for (let i = 0; i < n; i++) { seed = seed * 16807 % 2147483647; const w = seed / 1073741823.5 - 1; d[i] = f(i / rate, w, (w - prev) * .7) * Math.min(1, (n - i) / 60); prev = w; }
+    return this.struck[name] = b;
+  }
+  knock(name, t, v, rate = 1, out = null) {
+    const c = this.ctx, b = this.sample(name); if (!this.room(1, t + b.duration / rate, true)) return;
+    const s = c.createBufferSource(), g = c.createGain(); s.buffer = b; s.playbackRate.value = rate; g.gain.value = v * this.k; s.connect(g); g.connect(out || this.out); s.onended = () => g.disconnect(); s.start(t);
+  }
+  bar(t, name, n, v, side = 'fx') { const live = side === 'fx'; this.knock(name, t, live ? v * (.9 + this.rnd() * .2) : v, 2 ** ((n - BAND[name].ref) / 12) * (live ? this.wob(.22) : 1), this.desk(name, side)); }
+  sing(t, f, d, v, { to, wave = 'sine', a = .005, cut, vib, rate = 6 } = {}) {
+    if (!this.room(1, t + d + .03)) return; const c = this.ctx, o = c.createOscillator(), g = c.createGain(); o.type = wave;
+    o.frequency.setValueAtTime(Math.max(20, f), t); if (to) o.frequency.exponentialRampToValueAtTime(Math.max(20, to), t + d);
+    if (vib) { const n = Math.ceil(d * rate * 7) + 2, curve = new Float32Array(n); for (let i = 0; i < n; i++) curve[i] = vib * sin(TAU * rate * i / (n - 1) * d) * (vib > 60 ? 1 - i / n : 1); o.detune.setValueCurveAtTime(curve, t, d); }
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(.0002, v * this.k), t + a); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+    if (cut) { const l = c.createBiquadFilter(); l.type = 'lowpass'; l.frequency.value = cut; o.connect(l); l.connect(g); } else o.connect(g);
+    g.connect(this.out); o.onended = () => g.disconnect(); o.start(t); o.stop(t + d + .02);
+  }
+  air(t, d, v, { lp, hp, bp, to, q = .7, a = .004, out } = {}) {
+    if (!this.room(1, t + d)) return; const c = this.ctx, s = c.createBufferSource(), g = c.createGain(), f = coarse(c.createBiquadFilter()), top = c.sampleRate * .45;
+    s.buffer = this.noise; s.loop = true; f.type = lp ? 'lowpass' : hp ? 'highpass' : 'bandpass'; f.Q.value = q; f.frequency.setValueAtTime(Math.min(top, lp || hp || bp), t); if (to) f.frequency.exponentialRampToValueAtTime(Math.min(top, to), t + d);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(.0002, v * this.k), t + Math.min(a, d * .9)); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+    s.connect(f); f.connect(g); g.connect(out || this.out); s.onended = () => g.disconnect(); s.start(t, this.rnd() * .8); s.stop(t + d + .01);
+  }
+  // pan runs from -1 (left edge of the picture) to 1.
+  fx(name, pan = 0) {
+    if (!this.ctx || !this.enabled || !SOUNDS[name]) return;
+    const t = this.ctx.currentTime; if (t - (this.last[name] ?? -9) < (GAP[name] || .02)) return;
+    this.last[name] = t; this.enter(); this.out = this.lane(pan); this.k = [].concat(TRIM[name] ?? 1); this.k = this.k[this.stage % this.k.length]; SOUNDS[name].call(this, t + .003); this.k = 1;
+  }
+  /* ---- the room ---- */
+  enter(id = this.now ? this.now.id : this.stage) {
+    if (this.roomId === id) return; this.roomId = id;
+    const c = this.ctx, t = c.currentTime, R = ROOMS[id], n = Math.ceil(R.len * c.sampleRate), b = c.createBuffer(2, n, c.sampleRate);
+    let seed = 4001 + id * 77; const rnd = () => (seed = seed * 16807 % 2147483647) / 1073741823.5 - 1;
+    for (let side = 0; side < 2; side++) {
+      const d = b.getChannelData(side), wait = Math.floor(R.wait * c.sampleRate * (side ? 1.17 : 1)); let low = 0;
+      for (let i = wait; i < n; i++) {
+        const s = (i - wait) / c.sampleRate, k = R.bright * (.35 + .65 * exp(-s * 3)); low += k * (rnd() - low);
+        d[i] = low / Math.sqrt(k) * exp(-s * R.die) * (R.swell ? 1 - exp(-s / R.swell) : 1);
+      }
+      for (const [j, f] of (R.ring || []).entries()) { const p = side * 1.3 + j, w = TAU * f / c.sampleRate; for (let i = wait; i < n; i++) { const s = (i - wait) / c.sampleRate; d[i] += .16 * sin(w * i * (1 - (R.bend || 0) * s * .02) + p) * exp(-s * R.die * 1.15); } }
+      for (const [j, s] of (R.slaps || []).entries()) { const at = Math.floor(s * (side ? 1.06 : 1) * c.sampleRate); for (let i = 0; i < 500 && at + i < n; i++) d[at + i] += rnd() * exp(-i / 130) * 1.4 * .72 ** j * (j % 2 === side ? 1 : .5); }
+    }
+    const v = c.createConvolver(), g = c.createGain(); v.buffer = b; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(R.level, t + .4); this.hall.connect(v); v.connect(g); g.connect(this.mix);
+    const old = this.roomOut; this.roomOut = { v, g };
+    if (old) { old.g.gain.cancelScheduledValues(t); old.g.gain.setTargetAtTime(0, t, .15); try { this.hall.disconnect(old.v); } catch (e) {} setTimeout(() => old.g.disconnect(), 1500); }
+  }
+
+  /* ---- voices ---- */
+  // A babble about as long as the line. quiet is for radio lines, which come over a small speaker.
+  speak(who, words, radio = false) {
+    this.hush(); if (!this.ctx || !this.enabled || !words) return;
+    let V = CAST[who]; if (!V) { let h = 7; for (const ch of who) h = h * 31 + ch.charCodeAt(0) >>> 0; V = { f: 150 + h % 170, sing: 2 + h % 3, rate: .08 + h % 5 * .008, slide: h % 7 - 3, wave: ['sawtooth', 'triangle', 'square'][h % 3], mouth: .9 + h % 9 * .05, g: [.27, .27, .2][h % 3] }; }
+    const c = this.ctx, t = c.currentTime + .03, dur = clamp(.1 + words.length * .0165, .16, 1.2), said = words.toLowerCase().match(/[aeiouy]+/g) || ['a'], n = clamp(Math.round(dur / V.rate), 1, Math.min(24, Math.max(2, said.length))), each = dur / n;
+    const env = c.createGain(), f1 = coarse(c.createBiquadFilter()), f2 = coarse(c.createBiquadFilter()), g2 = c.createGain(), src = [], ask = /\?/.test(words.slice(-3)), loud = /!/.test(words) ? 1.2 : 1; env.gain.value = 0; g2.gain.value = .55;
+    if (!this.room((V.choir || [0]).length + 1, t + dur + .1, true)) return;
+    for (const f of [f1, f2]) { f.type = 'bandpass'; f.Q.value = f === f1 ? 3.2 : 5; } f1.connect(env); f2.connect(g2); g2.connect(env);
+    for (const m of V.choir || [0]) { let o; if (V.wave) { o = c.createOscillator(); o.type = V.wave; o.detune.value = m * 100; } else { o = c.createBufferSource(); o.buffer = this.noise; o.loop = true; } o.connect(f1); o.connect(f2); src.push(o); }
+    const others = V.many && /[“"]/.test(words);
+    for (let i = 0; i < n; i++) {
+      const at = t + i * each, vowel = said[Math.floor(i * said.length / n)][0], [a, b] = VOWEL[vowel] || VOWEL.a, u = i / Math.max(1, n - 1);
+      let semi = (this.rnd() - .5) * 2 * V.sing + (ask ? (u > .7 ? (u - .7) * 22 : 0) : -2.5 * u); if (others) semi = [-9, 3, -4, 7][Math.floor(this.rnd() * 4)] + this.rnd();
+      if (V.tuned) semi = [0, 4, 7, 12][i % 4];
+      for (const o of src) if (V.wave) { const f = V.f * 2 ** (semi / 12); o.frequency.setValueAtTime(f, at); o.frequency.linearRampToValueAtTime(f * 2 ** (V.slide * (.4 + this.rnd()) / 12), at + each * .8); }
+      const m = V.mouth * (others ? .8 + this.rnd() * .6 : 1); f1.frequency.setTargetAtTime(a * m, at, .012); f2.frequency.setTargetAtTime(Math.min(9000, b * m), at, .012);
+      const v = V.g * loud * (.75 + this.rnd() * .4) * (V.grit ? .8 : 1);
+      env.gain.setTargetAtTime(v, at, V.dry ? .003 : .008); if (V.grit) for (let j = 1; j < 3; j++) { env.gain.setTargetAtTime(v * .45, at + each * .2 * j, .006); env.gain.setTargetAtTime(v, at + each * (.2 * j + .1), .006); } env.gain.setTargetAtTime(0, at + each * (V.dry ? .72 : .62), V.dry ? .006 : .016);
+    }
+    const out = this.booth(radio || V.honk); env.connect(out); for (const o of src) { o.start(t); o.stop(t + dur + .1); }
+    this.talk = { env, src, end: t + dur }; src[0].onended = () => env.disconnect(); this.duck(.62, dur);
+  }
+  // Two places to talk from: the room, or a small loudspeaker.
+  booth(tinny) {
+    const key = tinny ? 'radio' : 'booth'; if (this.desks[key]) return this.desks[key];
+    const c = this.ctx, g = c.createGain(), send = c.createGain(); g.gain.value = tinny ? 1.1 : 1; send.gain.value = tinny ? .07 : .16; let out = g;
+    if (tinny) { out = c.createBiquadFilter(); out.type = 'highpass'; out.frequency.value = 640; g.connect(out); }
+    out.connect(this.bus.voice); out.connect(send); send.connect(this.wet.voice); return this.desks[key] = g;
+  }
+  hush() {
+    const q = this.talk; this.talk = null; if (!q || !this.ctx) return; const t = this.ctx.currentTime; if (t >= q.end) return;
+    q.env.gain.cancelScheduledValues(t); q.env.gain.setTargetAtTime(0, t, .012); for (const o of q.src) try { o.stop(t + .08); } catch (e) {}
+  }
+
+  /* ---- playing the score ---- */
+  // Awake while a stage runs, and quietly on the title, over a comic and on the results card. A hidden tab hears nothing.
+  awake() { const s = this.m.scene; return this.enabled && this.music && (s === 'title' || s === 'clear' || s === 'play' && this.running || s === 'dialogue') && !(this.timer && document.hidden); }
+  schedule() {
+    const c = this.ctx; if (!c || !this.given && c.state !== 'running') return;
+    const now = c.currentTime; if (this.enabled && this.todo.length) this.sample(this.todo.shift());
+    if (!this.awake()) { this.next = now + .07; if (this.m.scene === 'pause') this.hush(); return; }
+    // Notes are booked a little ahead. When a slow frame has kept the band waiting it books further ahead for a while,
+    // and if it has missed its moment it picks up from here rather than playing everything at once.
+    this.ahead = clamp(Math.max((now - this.called) * 1.7, this.ahead * .985), .15, .5); this.called = now;
+    if (this.next < now - .05) this.next = now + .02;
+    let loops = 0;
+    while (this.next < now + this.ahead && loops++ < 12) {
+      const T = this.beat(); if (!T) return;
+      for (const [name, n, d, v] of this.page[this.tick]) this.strike(name, n, Math.max(now, this.next), d * this.sixteenth, v * T.trim);
+      const sw = T.swing ? this.tick % 4 < 2 ? 1 + T.swing : 1 - T.swing : 1;
+      this.next += this.sixteenth * sw; this.step++; this.tick++;
+      if (this.tick >= this.page.length) { this.tick = 0; this.bars++; this.page = null; }
+    }
+  }
+  strike(name, n, t, d, v) {
+    if (BAND[name]) return this.play(name, n + 0 === n ? n + this.now.lift : n.map(k => k + this.now.lift), t, d, v);
+    const k = name === 'timp' ? 2 ** (mod(this.lastChord[0] + this.now.lift + 1, 12) / 12 - 5 / 12) : 1 + (this.rnd() - .5) * .05; this.knock(name, t + this.rnd() * .004, v, k, this.desk(SPOT[name], 'music'));
+  }
+  /* Reads the mood on each beat and says which theme and which arrangement come next. A chase or a foreman breaks in on
+     the beat; darkness, calm and a new key wait for the bar. */
+  beat() {
+    const m = this.m, title = m.scene === 'title', id = title ? 6 : this.stage, T = theme(id), was = this.now;
+    if (this.step === 0) this.now = null;
+    if (this.now && this.page && this.tick % T.beat) return T;
+    const want = title ? 'play' : m.scene === 'dialogue' || m.scene === 'clear' ? 'talk' : m.ride ? 'ride' : this.boss ? 'boss' : m.chase ? 'chase' : m.won ? 'ride' : m.dark > .4 ? 'dark' : 'play';
+    const phase = want === 'boss' ? m.phase : 1, edge = !this.page, urgent = ['chase', 'boss', 'ride'], state = this.now;
+    if (!state || state.id !== id) { this.now = { id, arr: want, phase, lift: 0, danger: false }; this.tick = 0; this.bars = 0; this.page = null; this.tempo = 0; this.enter(id); }
+    else if (want !== state.arr && (edge || urgent.includes(want) || state.arr === 'ride')) {
+      const own = a => a === 'boss' || a === 'ride';
+      if (own(want) || own(state.arr)) { if (!own(state.arr)) this.home = this.bars; this.bars = want === 'boss' ? T.steps === 16 ? -1 : -2 : own(want) ? 0 : state.arr === 'boss' ? 0 : this.home - this.home % 4; this.tick = 0; }
+      this.now = { ...state, arr: want, phase: 1, lift: 0 }; this.page = null;
+    }
+    if (edge && this.now.arr === 'boss' && this.now.phase !== phase) { this.now.phase = phase; this.now.lift = phase > 1 ? 2 : 0; if (phase > 1 && this.bars > 0) this.knock('crash', this.next, .4, .9, this.desk('top', 'music')); }
+    if (!this.page || this.now.danger !== m.danger) { this.now.danger = m.danger; this.page = writeBar(id, this.bars, this.now.arr, this.now.phase, m.danger && !title); this.lastChord = this.page.chords[0].tones; }
+    // The dark is thick and a post tube is narrow.
+    const muffle = m.tube ? 700 : this.now.arr === 'dark' ? 2600 : 18000; if (muffle !== this.muffle) { this.muffle = muffle; this.pipe.frequency.setTargetAtTime(muffle, this.ctx.currentTime, .09); this.pipe.Q.setTargetAtTime(m.tube ? 5 : .4, this.ctx.currentTime, .09); }
+    // Tempo leans toward where it is going, a third of the way each beat.
+    let goal = T.bpm * ({ chase: 1.13, boss: phase > 1 ? 1.15 : 1.08, talk: .84, dark: .95 }[this.now.arr] || 1);
+    if (this.locked && this.ctx.currentTime < this.locked.until) goal = this.locked.bpm;
+    this.tempo += (goal - this.tempo) * (this.tempo ? .35 : 1); this.sixteenth = 60 / this.tempo / T.beat; 
+    if (this.lean) { this.next += this.lean * .4; this.lean *= .6; if (Math.abs(this.lean) < .003) this.lean = 0; }
+    this.pulse = { at: this.next, len: 60 / this.tempo };
+    return T;
+  }
+  /* The anthem's platforms change on their own clock. When a run of them is heard, the band takes its tempo from them if
+     that is within reach, and slides its beat under theirs. */
+  keepTime(t) {
+    const gap = t - (this.lastTock ?? -9), T = theme(this.stage); this.lastTock = t; if (gap > 4 || gap < .3 || !this.pulse || !this.now) return;
+    const bpm = 60 * Math.max(1, Math.round(gap * this.tempo / 60)) / gap; if (Math.abs(bpm / T.bpm - 1) > .14) return;
+    this.locked = { bpm, until: t + 4 }; const off = (t - this.pulse.at) / this.pulse.len, late = off - Math.round(off); this.lean = clamp(late * this.pulse.len, -.12, .12);
+  }
+}
+Harbor.score = { SCORE, theme, writeBar, SOUNDS, CAST, TRIM };
+return Harbor;
+})();
 </script><script>/* CLAX — 120 Hz physics, interpolated canvas rendering. Embedded fallback art for offline play. */
 'use strict';
 (async () => {
@@ -1902,7 +2498,10 @@ try {
 } catch (e) {}
 const persist = () => { try { localStorage.setItem(saveKey, JSON.stringify(save)); } catch (e) {} };
 const audio = new ClaxAudio();
-audio.volume = save.settings.volume;
+audio.volume = save.settings.volume; audio.enabled = !save.settings.mute; audio.music = save.settings.music;
+// Browsers allow no sound before a tap, a click or a key, so the first of those wakes the band.
+for (const k of ['pointerup', 'keydown']) window.addEventListener(k, () => audio.init());
+const ear = x => clamp((x - G.camera.x - W / 2) / (W / 2), -1, 1);   // where something on the screen is heard, left to right
 const logged = (i, id) => !!(save.masks[i] & (1 << id));
 const totalRescued = () => locals.filter((n, k) => logged(Math.floor(k / 3), n.id)).length;
 
@@ -2056,7 +2655,7 @@ function screen(n) {
   ui.classList.remove('navigating');
   for (const el of document.querySelectorAll('.screen')) el.hidden = el.id !== n; $('#touch').classList.toggle('playing', G.mode === 'play'); $('#game-tools').hidden = G.mode !== 'play'; }
 function toast(s, sub = '', seconds = 2.5) { G.toast = { s, sub }; G.toastTimer = seconds; }
-function say(s, speaker = 'CLAX', force = false) { if (!force && (G.speechCool > 0 || G.radioQueue.length)) return; G.speech = { s, speaker }; G.speechTimer = Math.max(3, 1.6 + s.length * .045); G.speechCool = 6; }
+function say(s, speaker = 'CLAX', force = false) { if (!force && (G.speechCool > 0 || G.radioQueue.length)) return; G.speech = { s, speaker }; G.speechTimer = Math.max(3, 1.6 + s.length * .045); G.speechCool = 6; audio.speak(speaker, s, true); }
 function quip(k, s = 'CLAX', force = false) { const a = DB.lines[k]; say(a[Math.floor(rand() * a.length)], s, force); }
 
 function makePlayer(x, y) {
@@ -2161,6 +2760,7 @@ function refreshDialogue() {
   $('#dialogue-count').textContent = (G.dialogue.index + 1) + ' / ' + G.dialogue.lines.length;
   refreshPortrait();
   if (who === 'HICCUP') audio.fx('chirp');
+  audio.speak(who, line);
   const portrait = $('#dialogue-portrait');
   if (!reducedMotion && save.settings.shake) portrait.animate?.([{transform:'rotate(-5deg) scale(.95)'},{transform:'rotate(2deg) scale(1.03)'},{transform:'none'}], {duration:220});
 }
@@ -2168,7 +2768,7 @@ function nextDialogue() {
   if (G.mode !== 'dialogue') return;
   audio.init();
   if (++G.dialogue.index >= G.dialogue.lines.length) {
-    const f = G.afterDialogue; G.dialogue = null; G.afterDialogue = null; clearInput(); screen(null); f?.();
+    const f = G.afterDialogue; G.dialogue = null; G.afterDialogue = null; clearInput(); screen(null); audio.hush(); f?.();
   } else refreshDialogue();
 }
 function skipDialogue() { if (G.mode === 'dialogue') { G.dialogue.index = G.dialogue.lines.length - 1; nextDialogue(); } }
@@ -2644,7 +3244,7 @@ function sendWhale(q, dir) {
     return;
   }
   q.state = 'puff'; q.timer = .2; q.dir = dir;
-  audio.fx('puff');
+  audio.fx('puff', ear(q.x));
 }
 function updateWhales(dt) {
   const p = G.player, L = G.level;
@@ -2665,7 +3265,7 @@ function updateWhales(dt) {
       if (q.timer <= 0) q.state = 'wait';
     } else if (q.state === 'puff') {
       if (q.timer <= 0) {
-        q.state = 'rocket'; q.timer = 1.05; q.hit = new Set(); audio.fx('sneeze'); shake(5);
+        q.state = 'rocket'; q.timer = 1.05; q.hit = new Set(); audio.fx('sneeze', ear(q.x)); shake(5);
         floater('HIC-BOOM!', q.x, q.y - 100, '#aaffef', 32);
         particles(q.x, q.y - 50, 19, '#bcffff', 210, 'bubble', [-q.dir * 210,0]);
       }
@@ -2751,7 +3351,7 @@ function toot(h, x, y, range) {
   const first = h.last < 0;
   h.last = G.time;
   if (first) G.score += 410;
-  audio.fx('whistle');
+  audio.fx('whistle', ear(h.x));
   floater(h.noise + (first ? '  +410' : ''),h.x+36,h.y-124,'#fff99b',31);
 }
 function drawWhistle(L) {
@@ -2837,7 +3437,7 @@ function damageEnemy(e, d, x, ignore = false) {
   impact(e.x + Math.sign(x - e.x) * e.w * .27, e.y - e.h * .48, boss ? 148 : 82);
   const shield = !ignore && ((e.kind === 'shield' && e.shield && Math.sign(x - e.x) === e.dir) || (e.kind === 'director' && e.attackPhase === 'idle'));
   if (shield) { d *= .3; floater('CLANG', e.x, e.y - e.h, '#b7e9e2', 15); }
-  e.hp -= d; e.hit = .16; e.squash = 1; if (!boss) e.kb = Math.sign(e.x - x) * (shield ? 40 : 150); G.player.over = clamp(G.player.over + 2.7, 0, 100); audio.fx('hit'); G.hitstop = .03; shake(boss ? 4 : 3); particles(e.x, e.y - e.h * .5, 7, '#ffe0a3', 170);
+  e.hp -= d; e.hit = .16; e.squash = 1; if (!boss) e.kb = Math.sign(e.x - x) * (shield ? 40 : 150); G.player.over = clamp(G.player.over + 2.7, 0, 100); audio.fx('hit', ear(e.x)); G.hitstop = .03; shake(boss ? 4 : 3); particles(e.x, e.y - e.h * .5, 7, '#ffe0a3', 170);
   if (boss) startStunt(e);
   if (boss && e.kind === 'refund' && !e.unplugged && e.hp <= e.maxHp * .5) {
     e.hp = e.maxHp * .5; startVacuum(e); return;
@@ -2849,7 +3449,7 @@ function damageEnemy(e, d, x, ignore = false) {
     else if (rand() < .24) G.level.pickups.push({ x: e.x, y: e.y - 50, kind: 'pressure' });
   }
 }
-function breakCrate(c) { if (c.broken) return; c.broken = true; particles(c.x, c.y - 25, 14, '#dfa565', 180); G.score += 75; G.level.pickups.push({ x: c.x, y: c.y - 55, kind: rand() < .35 ? 'health' : 'pressure' }); audio.fx('hit'); }
+function breakCrate(c) { if (c.broken) return; c.broken = true; particles(c.x, c.y - 25, 14, '#dfa565', 180); G.score += 75; G.level.pickups.push({ x: c.x, y: c.y - 55, kind: rand() < .35 ? 'health' : 'pressure' }); audio.fx('hit', ear(c.x)); }
 
 function physEvent(name, a) {
   const p = G.player;
@@ -2968,7 +3568,7 @@ function update(dt) {
     toast(keys(z.text), keys(z.sub), 4.2);
   }
   for (const z of L.radio) if (inZone(z)) { z.seen = true; G.radioQueue.push(...z.script); }
-  if (G.radioQueue.length && G.speechTimer <= 0) { const [who, line] = G.radioQueue.shift(); G.speech = { s: line, speaker: who }; G.speechTimer = Math.max(3.2, 1.8 + line.length * .05); G.speechCool = 5; audio.fx('radio'); }
+  if (G.radioQueue.length && G.speechTimer <= 0) { const [who, line] = G.radioQueue.shift(); G.speech = { s: line, speaker: who }; G.speechTimer = Math.max(3.2, 1.8 + line.length * .05); G.speechCool = 5; audio.fx('radio'); audio.speak(who, line, true); }
 
   for (const e of L.enemies) updateEnemy(e, dt);
   if (p.x > boss.gate + 60 && Math.abs(p.y - boss.y) < 420 && !boss.active && !boss.dead) { boss.active = true; boss.intro = 1.9; G.speechTimer = 0; G.areaTimer = 0; G.toastTimer = 0; audio.boss = true; audio.fx('boss'); G.checkpoint = { x: boss.gate + 110, y: boss.floor }; G.safe = { ...G.checkpoint }; p.pressure = 100; p.over = Math.max(p.over, 50); G.radioQueue = []; }
@@ -3001,7 +3601,7 @@ function updateMachines(L, p, dt) {
   const near = q => Math.abs(q.x - p.x) < 900 && Math.abs(q.y - p.y) < 620;
   for (const q of L.presses) {
     if (q.hot && !q.wasHot && near(q)) {
-      audio.fx('stamp'); shake(Math.abs(q.x - p.x) < 420 ? 5 : 2);
+      audio.fx('stamp', ear(q.x)); shake(Math.abs(q.x - p.x) < 420 ? 5 : 2);
       particles(q.x, q.y, 14, '#e8d9b0', 190, 'spark', [0, -60]);
       q.ink = G.time;
       for (const c of L.crates) if (Math.abs(c.x - q.x) < q.w * .6 && Math.abs(c.y - q.y) < 40) breakCrate(c);
@@ -3082,7 +3682,7 @@ function catchBreath(L, it, p) {
   G.score += first ? 600 : 200; p.pressure = 100; p.over = clamp(p.over + 8, 0, 100);
   audio.fx('breath'); particles(it.x, it.y, 26, '#caffff', 190, 'bubble', [0, -60]);
   floater(first ? 'LOOSE BREATH  ' + breathCount(L.index) + '/' + L.breaths.length : 'BREATH', it.x, it.y - 70, '#caffff', 26);
-  G.speech = { s: '“' + line + '”', speaker: owner, breath: true }; G.speechTimer = Math.max(3.4, 2 + line.length * .055); G.speechCool = 6;
+  G.speech = { s: '“' + line + '”', speaker: owner, breath: true }; audio.speak(owner, line, true); G.speechTimer = Math.max(3.4, 2 + line.length * .055); G.speechCool = 6;
 }
 function punch(n) { if (!reducedMotion) G.camera.punch = Math.max(G.camera.punch, n); }
 
@@ -4984,8 +5584,16 @@ function draw(a = 1) {
     if (G.renderSamples.length > 1800) G.renderSamples.shift();
   }
 }
+// What the band can see from the quay, once a frame.
+function conduct() {
+  const p = G.player, L = G.level, b = L.boss, fight = b.active && !b.dead, m = G.mode;
+  // The last pages of the story, and the log's copy of them, belong to the harbor's own tune.
+  const home = m === 'dialogue' && (!audio.running || ['breath', 'ending', 'homecoming'].includes(G.dialogue.panel)), off = m === 'pause' || fromPause && ['guide', 'settings'].includes(m);
+  audio.mood({ scene: off ? 'pause' : !home && ['play', 'dialogue', 'clear'].includes(m) ? m : 'title', chase: L.chases.some(q => q.state === 'run'), boss: fight,
+    phase: b.hp < b.maxHp * .45 || b.vacuum || b.unplugged ? 2 : 1, ride: !!p?.ride, won: !!b.dead, dark: G.night, tube: !!p?.tube, danger: !!p && p.hp > 0 && p.hp <= p.maxHp / 3 });
+}
 function frame(now) {
-  const raw = (now - last) / 1000; last = now; const elapsed = Math.min(.08, Math.max(0, raw)); if (raw > 0 && raw < .5) G.fps = ease(G.fps, 1 / raw, 2, elapsed); pollPad();
+  const raw = (now - last) / 1000; last = now; const elapsed = Math.min(.08, Math.max(0, raw)); if (raw > 0 && raw < .5) G.fps = ease(G.fps, 1 / raw, 2, elapsed); pollPad(); conduct();
   if (!G.testMode) { accum += elapsed; let ticks = 0; while (accum >= STEP && ticks++ < 12) { update(STEP); accum -= STEP; } if (ticks >= 12) accum = 0; }
   // Input, accessible DOM menus and comics continue updating. Freeze
   // the canvas behind an overlay until the view or game mode changes.
