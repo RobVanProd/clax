@@ -1623,9 +1623,9 @@ const SCORE = [
     C: ['Dm G Dm C Dm G Bb/C Dm', 'D5:2 F5:2 A5:2 D6:2 C6:2 A5:2 | B5:2 A5:2 G5:2 D5:4 B4:2 | D5:2 F5:2 A5:2 C6:4 A5:2 | G5:2 E5:2 C5:2 E5:4 G5:2 | A5:2 F5:2 D5:2 A5:2 F5:2 D5:2 | B5:4 G5:2 D6:4 B5:2 | Bb5:2 D6:2 F6:2 E6:2 C6:2 G5:2 | D6:6 D5:4 -:2'],
     R: ['Bb C F Dm Bb C F C7', 'D5:6 F5:6 | E5:6 G5:6 | A5:4 C6:2 A5:4 F5:2 | D5:4 A5:2 C6:4 A5:2 | Bb5:6 D6:6 | C6:6 E6:6 | F6:6 C6:4 A5:2 | G5:4 Bb5:2 C6:6'],
     leads: { A: ['squeeze', 'whistle+squeeze', 'squeeze/trumpet'], B: ['trumpet/squeeze', 'whistle/squeeze'], C: ['whistle+xylo', 'squeeze+xylo'] },
-    A_: { bass: ['r---..l---..', 'r---..l-..a.'], comp: '....c.....c.', kick: '9.....6.....', snare: '......7...2.', shaker: '5.2.3.4.2.3.', tamb: '....3.....3.' },
-    B_: { bass: 'r-----l-----', comp: 'C-----C-----', kick: '9.....9.....', clap: '......8.....', tamb: '5.2.3.5.2.3.', tom: '..........4.' },
-    C_: { bass: 'r...f.o...f.', comp: '..c.c...c.c.', kick: '9.....8.....', snare: '......8...3.', tamb: '5.3.3.5.3.3.', block: '..4.....4.4.' } },
+    A_: { bass: ['r---..l---..', 'r---..l-..a.'], comp: '....c.....c.', kick: '9.....6.....', snare: '......7...2.', shaker: '4.1.2.3.1.2.', tamb: '....2.....2.' },
+    B_: { bass: 'r-----l-----', comp: 'C-----C-----', kick: '9.....9.....', clap: '......8.....', tamb: '3.1.2.3.1.2.', tom: '..........4.' },
+    C_: { bass: 'r...f.o...f.', comp: '..c.c...c.c.', kick: '9.....8.....', snare: '......8...3.', tamb: '3.2.2.3.2.2.', block: '..4.....4.4.' } },
 
   { name: 'fortress', bpm: 150, steps: 16, beat: 4, key: 'G2', rel: 'Bb2', scale: 'G A Bb C D Eb F F#', trim: 1, comp: 'squeeze', answer: 'whistle', bed: 1,
     form: 'I A A B A C C',
@@ -1639,7 +1639,7 @@ const SCORE = [
     B_: { bass: 'r...f...o...f...', comp: '..c...c...c...c.', kick: '9.......8.......', squeak: ['5.......4.......', '5...4...5.......'], block: '..3.5.33..3.5.33' },
     C_: { bass: ['r-----..f-----..', 'r-----..f-..a...'], comp: 'C-------C-------', kick: '9.......6.......', snare: '..2.4.22..2.4.32', zing: '....2.......2...', arp: 'x...x.x...x.x.x.' } },
 
-  { name: 'archive', bpm: 92, steps: 16, beat: 4, key: 'E2', rel: 'G2', scale: 'E F G A B C D D#', trim: 1, comp: 'organ', answer: 'theremin', bed: 1,
+  { name: 'archive', bpm: 92, steps: 16, beat: 4, key: 'E2', rel: 'G2', scale: 'E F G A B C D D#', trim: 1.12, comp: 'organ', answer: 'theremin', bed: 1,
     form: 'I A A B C A B',
     call: 'E5:3 F5:3 B5:2 G5:3 A5:2 F5:3',
     A: ['Em F Em C Am Em F B7', 'E5:6 F5:6 B5:4 | G5:6 A5:4 F5:6 | E5:6 G5:6 B5:4 | C6:6 G5:6 E5:4 | A5:6 C6:6 B5:4 | B5:6 G5:4 E5:6 | F5:6 A5:6 C6:4 | B5:8 D#5:6 -:2'],
@@ -1651,7 +1651,7 @@ const SCORE = [
     B_: { bass: 'r-------f-------', comp: 'C-------C-------', kick: '6...............', tick: '4...2...3...2...', arp: 'x...x...x...x...' },
     C_: { bass: ['r.r...r.r.r...f.', 'r.r...r.r.l...a.'], comp: 'c.....c...c.....', kick: '8.....7...7.....', type: ['4.32.3..4.32.32.', '4.32.3..4.3333.5'], shaker: '....4.......4...', tick: '4...4...4...4...' } },
 
-  { name: 'gates', bpm: 118, steps: 16, beat: 4, key: 'C2', rel: 'Eb2', scale: 'C D Eb F G Ab Bb B', trim: 1, swing: .2, comp: 'squeeze', answer: 'trumpet', bed: 2,
+  { name: 'gates', bpm: 118, steps: 16, beat: 4, key: 'C2', rel: 'Eb2', scale: 'C D Eb F G Ab Bb B', trim: 1.12, swing: .2, comp: 'squeeze', answer: 'trumpet', bed: 2,
     form: 'I A A B A C A',
     call: 'G5:2 G5:2 Ab5:2 C6:1 B5:1 Bb5:2 F5:2 G5:4',
     A: ['Cm Bb Ab G7 Cm Fm Ab/G7 Cm', 'G5:4 G5:4 Ab5:4 C6:2 B5:2 | Bb5:4 F5:4 G5:8 | Ab5:4 Ab5:4 Bb5:4 C6:2 Bb5:2 | B5:4 F5:4 G5:8 | G5:4 G5:4 Ab5:4 C6:2 D6:2 | C6:4 Eb6:4 Ab5:4 F5:4 | Eb5:4 Ab5:4 B5:4 D6:4 | C6:4 G5:2 Eb5:2 C5:4 -:4'],
@@ -1763,7 +1763,7 @@ function writeBar(id, bar, arr = 'play', phase = 1, danger = false) {
     const c = at(s), r = low(c), third = (c.tones[1] - c.root + 12) % 12, up = low(next) - r;
     const n = { r, f: r + (c.tones.includes((c.root + 6) % 12) ? 6 : 7), l: r - (c.tones.includes((c.root + 6) % 12) ? 6 : 5), t: r + third, v: r + 10, o: r + 12, a: low(next) + (up > 0 ? -1 : up < 0 ? 1 : -2) }[ch];
     let d = 1; while (s + d < N && bass[s + d] === '-') d++;
-    put('tuba', s, n < 29 ? n + 12 : n, d * .94, (arr === 'dark' ? .8 : quiet ? .5 : arr === 'play' ? .85 : .8) * (s ? .86 : 1));
+    put('tuba', s, n < 29 ? n + 12 : n, d * .94, ({ dark: .8, talk: .5, ride: 1.3 }[arr] || .85) * (s ? .86 : 1));
   }
   // Chords: every tone in one narrow band of the keyboard, so the hands hardly move.
   const voicing = c => (c.tones.length > 3 ? c.tones.slice(0, 3) : c.tones).map(t => 55 + mod(t - 55, 12)).sort((a, b) => a - b);
@@ -1841,13 +1841,13 @@ function sting(T, bar, page, put) {
    painted into a short buffer once, then played at any speed. */
 const BAND = {
   tuba: { g: .4, pan: -.06, wet: .1, wave: [1, .78, .55, .36, .24, .15, .1, .06, .04], a: .022, r: .07, sus: .62, cut: [1500, 520], scoop: -70 },
-  trumpet: { g: .66, pan: .36, wet: .26, wave: [.45, .6, .9, 1, .82, .6, .52, .4, .3, .22, .16, .11, .08, .05], a: .02, r: .07, sus: .74, cut: [2900, 1500], scoop: -55, vib: [16, 5.4] },
-  squeeze: { g: .42, pan: -.56, wet: .2, wide: .017, wave: [1, .42, .62, .3, .44, .18, .3, .1, .18, .07, .1, .05], a: .03, r: .08, sus: .85, reeds: [-7, 8], vib: [5, 4.1] },
+  trumpet: { g: .66, pan: .42, wet: .26, wave: [.45, .6, .9, 1, .82, .6, .52, .4, .3, .22, .16, .11, .08, .05], a: .02, r: .07, sus: .74, cut: [2900, 1500], scoop: -55, vib: [16, 5.4] },
+  squeeze: { g: .42, pan: -.66, wet: .2, wide: .017, wave: [1, .42, .62, .3, .44, .18, .3, .1, .18, .07, .1, .05], a: .03, r: .08, sus: .85, reeds: [-7, 8], vib: [5, 4.1] },
   organ: { g: .3, pan: -.3, wet: .34, wide: .023, wave: [1, .55, .34, .4, .04, .2, 0, .26, 0, .05, 0, .1], a: .045, r: .16, sus: .95 },
   theremin: { g: .5, pan: .2, wet: .46, wave: [1, .2, .09, .03], a: .07, r: .16, sus: .92, glide: .075, vib: [34, 5.9] },
-  whistle: { g: .23, pan: -.3, wet: .4, wave: [1, .14, .06], a: .035, r: .07, sus: .85, scoop: -90, vib: [15, 5.1], breath: .16 },
-  xylo: { g: .46, pan: .62, wet: .22, ref: 81, len: .7 }, glass: { g: .5, pan: .5, wet: .6, ref: 81, len: 1.9 }, bell: { g: .8, pan: -.5, wet: .5, ref: 69, len: 2.2 },
-  low: { g: .45, pan: 0, wet: .06 }, mid: { g: .92, pan: -.12, wet: .16 }, top: { g: 1.6, pan: .5, wet: .1 }, junk: { g: .9, pan: -.62, wet: .26 },
+  whistle: { g: .23, pan: -.4, wet: .4, wave: [1, .14, .06], a: .035, r: .07, sus: .85, scoop: -90, vib: [15, 5.1], breath: .16 },
+  xylo: { g: .46, pan: .72, wet: .22, ref: 81, len: .7 }, glass: { g: .5, pan: .5, wet: .6, ref: 81, len: 1.9 }, bell: { g: .8, pan: -.5, wet: .5, ref: 69, len: 2.2 },
+  low: { g: .45, pan: 0, wet: .06 }, mid: { g: .92, pan: -.12, wet: .16 }, top: { g: 1.6, pan: .6, wet: .1 }, junk: { g: .9, pan: -.62, wet: .26 },
 };
 // Where each drum stands. The three tuned bars are their own instruments.
 const SPOT = { kick: 'low', tom: 'low', timp: 'low', snare: 'mid', clap: 'mid', crash: 'top', hat: 'top', zing: 'top', shaker: 'top', tamb: 'top', clank: 'junk', block: 'junk', squeak: 'junk', type: 'junk', tick: 'junk', horn: 'junk', cork: 'junk' };
@@ -2018,7 +2018,7 @@ const TRIM = {
   spring: 1.3, inflate: 0.57, radio: 2.05, crumble: 0.94, skid: 1.05,
 };
 const GAP = { step: .07, hit: .045, puff: .06, thud: .09, stamp: .12, crumble: .1, hoop: .05, skid: .15 };
-const CROWD = 52;
+const CROWD = 52, EASE = { chase: .9, boss: .76, ride: .68, dark: .95 };   // full arrangements hold back so that all of them sit at one level
 
 class Harbor {
   constructor(ctx = null) {
@@ -2051,8 +2051,8 @@ class Harbor {
     this.hall = gain(1); this.roomOut = null;
     this.pipe = coarse(c.createBiquadFilter()); this.pipe.type = 'lowpass'; this.pipe.frequency.value = 18000; this.pipe.Q.value = .4; this.pipe.connect(this.mix);
     const dip = to => { const g = gain(1, to); this.dips.push(g); return g; };
-    this.bus = { music: gain(this.music ? .29 : 0, dip(this.pipe)), fx: gain(.8, this.mix), voice: gain(.5, this.mix) };
-    this.wet = { music: gain(this.music ? .29 : 0, dip(this.hall)), fx: gain(.8, this.hall), voice: gain(.5, this.hall) };
+    this.bus = { music: gain(this.music ? .25 : 0, dip(this.pipe)), fx: gain(.8, this.mix), voice: gain(.5, this.mix) };
+    this.wet = { music: gain(this.music ? .25 : 0, dip(this.hall)), fx: gain(.8, this.hall), voice: gain(.5, this.hall) };
     this.musicBus = this.bus.music; this.fxBus = this.bus.fx;
     const n = c.sampleRate, d = (this.noise = c.createBuffer(1, n, n)).getChannelData(0); let seed = 717; for (let i = 0; i < n; i++) { seed = seed * 16807 % 2147483647; d[i] = seed / 1073741823.5 - 1; }
     for (const I of Object.values(BAND)) if (I.wave) I.tone = c.createPeriodicWave(new Float32Array(I.wave.length + 1), Float32Array.from([0, ...I.wave]));
@@ -2066,7 +2066,7 @@ class Harbor {
     // A muted phone should not be mixing.
     if (m) { this.hush(); this.sleep = setTimeout(() => { if (!this.enabled) this.ctx.suspend().catch(() => {}); }, 400); }
   }
-  setMusic(on) { this.music = on; if (this.ctx) for (const g of [this.bus.music, this.wet.music]) g.gain.setTargetAtTime(on ? .29 : 0, this.ctx.currentTime, .08); }
+  setMusic(on) { this.music = on; if (this.ctx) for (const g of [this.bus.music, this.wet.music]) g.gain.setTargetAtTime(on ? .25 : 0, this.ctx.currentTime, .08); }
   // What the band can see from the quay. Call it as often as you like; it is read on the next beat.
   mood(m) { Object.assign(this.m, m); if ('boss' in m) this.boss = m.boss; }
   // The band steps back for speech and for anything large.
@@ -2226,7 +2226,7 @@ class Harbor {
     let loops = 0;
     while (this.next < now + this.ahead && loops++ < 12) {
       const T = this.beat(); if (!T) return;
-      for (const [name, n, d, v] of this.page[this.tick]) this.strike(name, n, Math.max(now, this.next), d * this.sixteenth, v * T.trim);
+      for (const [name, n, d, v] of this.page[this.tick]) this.strike(name, n, Math.max(now, this.next), d * this.sixteenth, v * T.trim * (EASE[this.now.arr] || 1) * (this.now.lift ? .92 : 1));
       const sw = T.swing ? this.tick % 4 < 2 ? 1 + T.swing : 1 - T.swing : 1;
       this.next += this.sixteenth * sw; this.step++; this.tick++;
       if (this.tick >= this.page.length) { this.tick = 0; this.bars++; this.page = null; }

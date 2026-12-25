@@ -2,12 +2,14 @@
 /* Nobody on this machine has ears, so the band is measured instead. Reads the score for wrong notes, then renders every
    theme in every mood, every effect and every voice through the game's own ClaxAudio with an OfflineAudioContext, and
    finally plays the real game for a few seconds to see that the moods arrive and what schedule() costs.
-   Usage: node tools/listen.js [--wav=dir] [--only=yard,boss,fx,voices,score,game] [--seconds=30]
-   --only takes any mix of theme names, moods and the words fx, voices, score, game. */
+   Usage: node tools/listen.js [--full] [--wav=dir] [--only=yard,boss,fx,voices,anthem,score,game]
+   Themes get 30 seconds each. The other moods get 10, or 30 as well with --full (a few minutes on a slow machine).
+   --only takes any mix of theme names, moods and the words fx, voices, anthem, score, game. --wav saves everything
+   it renders, to be listened to by somebody who can. */
 const fs = require('node:fs'), path = require('node:path');
 const { launch, gameUrl } = require('./browser');
 const arg = k => (process.argv.find(a => a.startsWith('--' + k + '=')) || '').slice(k.length + 3);
-const wav = arg('wav'), only = arg('only').split(',').filter(Boolean), seconds = +arg('seconds') || 30;
+const wav = arg('wav'), only = arg('only').split(',').filter(Boolean), full = process.argv.includes('--full');
 const themes = ['yard', 'canal', 'fortress', 'archive', 'gates', 'carnival', 'harbor'];
 const moods = {
   play: {}, chase: { chase: true }, boss: { boss: true }, phase2: { boss: true, phase: 2 }, ride: { ride: true }, dark: { dark: 1 },
@@ -77,7 +79,7 @@ function setup() {
     return { peak: round(db(peak * peak)), raw: round(db(raw * raw)), hot: round(hot / n * 100, 2), nan, rms: round(db(sum / n / 2)), lufs: round(l(mean(loud.filter(x => l(x) > gate)))), momentary: round(l(Math.max(...z, 0))), gap: round(longest, 1), low: Math.round(low / all * 100), mid: Math.round(Math.max(0, 1 - (low + high) / all) * 100), high: Math.round(high / all * 100), width: Math.round(side / (middle + side + 1e-12) * 100) };
   };
   // One performance. Channels 3 and 4 hold the mix as it was before the soft ceiling, so overload cannot hide.
-  window.perform = async ({ id = 0, length = 30, mood = {}, at = 0, script, keep, seed }) => {
+  window.perform = async ({ id = 0, length = 30, mood = {}, at = 0, script, also, keep, seed }) => {
     const sr = 44100, ctx = new OfflineAudioContext(4, Math.ceil(length * sr), sr), count = { nodes: 0 };
     for (const k of ['Oscillator', 'BufferSource', 'Gain', 'BiquadFilter', 'StereoPanner', 'Convolver', 'Delay']) { const f = ctx['create' + k].bind(ctx); ctx['create' + k] = (...a) => { count.nodes++; count[k] = (count[k] || 0) + 1; return f(...a); }; }
     const band = new ClaxAudio(ctx); if (seed) { let s = seed; band.rnd = () => (s = s * 16807 % 2147483647) / 2147483647; }
@@ -88,6 +90,7 @@ function setup() {
       const tick = () => { const t = performance.now(); band.schedule(); costs.push(performance.now() - t); };
       tick(); for (let t = .07; t < length; t += .07) ctx.suspend(t).then(() => { try { if (at && ctx.currentTime >= at) band.mood(mood); tick(); } catch (e) { broke ||= e.stack.slice(0, 300); } ctx.resume(); });
     }
+    if (also) also(band, ctx);
     const began = performance.now(), buf = await ctx.startRendering(), took = performance.now() - began, m = await measure(buf); costs.sort((a, b) => a - b);
     const out = { ...m, broke, nodes: count.nodes, sources: (count.Oscillator || 0) + (count.BufferSource || 0), voices: band.peak, arr: band.now?.arr, ms: Math.round(took), cost: { mean: costs.reduce((a, b) => a + b, 0) / Math.max(1, costs.length), p95: costs[Math.floor(costs.length * .95)] || 0, max: costs.at(-1) || 0 } };
     // A coarse fingerprint, enough to tell two performances apart.
@@ -121,9 +124,9 @@ if (require.main === module) (async () => {
 
     // Themes and moods, two at a time.
     const jobs = []; for (const [id, name] of themes.entries()) for (const [m, mood] of Object.entries(moods)) if ((id < 6 || m === 'play') && (!only.length || only.includes(name) && (!only.some(w => moods[w]) || only.includes(m)) || !only.some(w => themes.includes(w)) && only.includes(m))) jobs.push({ id, name, m, mood });
-    const rows = {}, run = async () => { for (let j; j = jobs.shift();) { const r = await pg.evaluate(o => perform(o), { id: j.id, length: seconds, mood: j.mood, keep: !!wav, seed: 11 + j.id }); save(j.name + '-' + j.m, r); rows[j.name + ' ' + j.m] = r; } };
-    await Promise.all([run(), run(), run()]);
-    if (Object.keys(rows).length) { console.log(`\nTHEMES, ${seconds} s each`); console.table(Object.fromEntries(Object.entries(rows).sort((a, b) => themes.indexOf(a[0].split(' ')[0]) - themes.indexOf(b[0].split(' ')[0])).map(([k, r]) => [k, show(r)]))); }
+    const rows = {}, run = async () => { for (let j; j = jobs.shift();) { const r = await pg.evaluate(o => perform(o), { id: j.id, length: j.m === 'play' || full ? 30 : 10, mood: j.mood, keep: !!wav, seed: 11 + j.id }); save(j.name + '-' + j.m, r); rows[j.name + ' ' + j.m] = r; } };
+    await Promise.all([run(), run(), run(), run()]);
+    if (Object.keys(rows).length) { console.log(`\nTHEMES, 30 s each, and their moods, ${full ? 30 : 10} s each`); console.table(Object.fromEntries(Object.entries(rows).sort((a, b) => themes.indexOf(a[0].split(' ')[0]) - themes.indexOf(b[0].split(' ')[0])).map(([k, r]) => [k, show(r)]))); }
     for (const [k, r] of Object.entries(rows)) { common(k, r); if (r.gap > 1) fail(`${k}: silent for ${r.gap} s`); if (r.lufs < -40) fail(`${k}: too quiet to hear, ${r.lufs} LUFS`); if (r.voices > 72) fail(`${k}: ${r.voices} voices at once`); }
     const stage = themes.slice(0, 6).filter(t => rows[t + ' play']), level = stage.map(t => rows[t + ' play'].lufs), spread = Math.max(...level) - Math.min(...level);
     if (stage.length > 1) { console.log(`Stage themes lie within ${spread.toFixed(1)} dB of each other.`); if (spread > 6) fail(`stage themes differ by ${spread.toFixed(1)} dB`); }
@@ -133,11 +136,14 @@ if (require.main === module) (async () => {
 
     if (wants('fx')) {
       const out = {}; const names = await pg.evaluate(() => Object.keys(ClaxAudio.score.SOUNDS)); const list = names.flatMap(n => ['step', 'whistle'].includes(n) ? themes.slice(0, 6).map((t, i) => [n + ' ' + t, n, i]) : [[n, n, 0]]), prints = {};
-      const go = async () => { for (let q; q = list.shift();) { const [label, name, id] = q, two = await pg.evaluate(async ([name, id, keep]) => { const one = keep => perform({ id, length: 3, keep, script: b => b.fx(name) }); return [await one(keep), await one(false)]; }, [name, id, !!wav]); save('fx-' + label.replace(' ', '-'), two[0]); out[label] = two[0]; prints[label] = differ(two[0].print, two[1].print); } };
-      await Promise.all([go(), go(), go()]);
+      const go = async () => { for (let q; q = list.shift();) { const [label, name, id] = q, two = await pg.evaluate(async ([name, id, keep]) => { const one = keep => perform({ id, length: 2.4, keep, script: b => b.fx(name) }); return [await one(keep), await one(false)]; }, [name, id, !!wav]); save('fx-' + label.replace(' ', '-'), two[0]); out[label] = two[0]; prints[label] = differ(two[0].print, two[1].print); } };
+      await Promise.all([go(), go(), go(), go()]);
       console.log('\nEFFECTS'); console.table(Object.fromEntries(Object.entries(out).map(([k, r]) => { const { RMS, 'gap s': _, ...s } = show(r); return [k, { ...s, 'two plays differ': prints[k].toFixed(2) }]; })));
       for (const [k, r] of Object.entries(out)) { common(k, r); if (r.momentary < (k.startsWith('step') ? -52 : -46)) fail(`${k}: inaudible at ${r.momentary} LUFS`); if (prints[k] < .02) fail(`${k}: two plays are identical`); }
-      // Tags in a row must climb, and a crowd of effects on top of a chase must stay under the ceiling.
+      // Tags in a row must climb, and start again after a pause.
+      const climb = await pg.evaluate(async () => { const notes = []; await perform({ length: 2.4, script: b => { const f = b.bar; b.bar = function (t, name, n, ...a) { if (name === 'xylo') notes.push(n); return f.call(this, t, name, n, ...a); }; for (const t of [.1, .2, .3, .4, .5, .6, .7, .8, 2.1]) b.ctx.suspend(t).then(() => { b.fx('tag'); b.ctx.resume(); }); } }); return notes; });
+      if (climb.length !== 9 || climb.slice(1, 8).some((n, i) => n <= climb[i]) || climb[8] !== climb[0]) fail('tags do not climb: ' + climb);
+      // A crowd of effects on top of a chase must stay under the ceiling.
       const pile = await pg.evaluate(keep => { const names = ['burst', 'hurt', 'stamp', 'hit', 'thud', 'chase', 'sneeze', 'snap', 'tag', 'dash']; let k = 0; const f = ClaxAudio.prototype.schedule; ClaxAudio.prototype.schedule = function () { f.call(this); if (this.ctx.currentTime > 1 && k++ % 5 === 0) for (let i = 0; i < 4; i++) this.fx(names[(k / 5 + i * 3 | 0) % 10], (i - 1.5) / 2); }; return perform({ id: 0, length: 12, mood: { chase: true }, keep }).finally(() => ClaxAudio.prototype.schedule = f); }, !!wav);
       save('fx-pile-up', pile); common('four effects every .35 s over a chase', pile); console.log('Pile-up, four big effects every .35 s over a chase:', JSON.stringify(show(pile)));
     }
@@ -146,6 +152,16 @@ if (require.main === module) (async () => {
       for (const who of cast) { const text = who === 'HICCUP' ? '“I would like to speak to your mother.”' : 'That is municipal air. Hand over the entire mammal, if you would.'; const [long, short] = await pg.evaluate(async ([who, text, keep]) => [await perform({ length: 2.2, keep, script: b => b.speak(who, text) }), await perform({ length: 2.2, script: b => b.speak(who, 'Hic.') })], [who, text, !!wav]); save('voice-' + who.toLowerCase().replace(/ /g, '-'), long); out[who] = long; long.short = short; common('voice ' + who, long); if (long.momentary < -42) fail(`voice ${who}: inaudible at ${long.momentary} LUFS`); if (long.momentary > -18) fail(`voice ${who}: not quiet, ${long.momentary} LUFS`); if (short.rms > long.rms - 1) fail(`voice ${who}: a short line talks as long as a long one`); }
       const cut = await pg.evaluate(() => perform({ length: 2, script: b => { b.speak('CLAX', 'I read half the warning, and I would like that noted in the report.'); b.ctx.suspend(.4).then(() => { b.hush(); b.ctx.resume(); }); } })); const whole = out.CLAX; if (cut.rms > whole.rms - 1.5) fail('a skipped line goes on talking');
       console.log('\nVOICES'); console.table(Object.fromEntries(Object.entries(out).map(([k, r]) => [k, { ...show(r), 'a short line, RMS': r.short.rms }])));
+    }
+    if (wants('anthem')) {
+      // The anthem's platforms change every 1.6 s on their own clock. After a few of them the band should be on their beat.
+      const off = await pg.evaluate(async () => {
+        const out = {};
+        for (const gap of [1.6, 1.75, 1.5]) { const late = out[gap + ' s'] = []; await perform({ id: 2, length: 18, also: (b, ctx) => { for (let k = 0, t = 1.1234; t < 17.5; k++, t += gap) ctx.suspend(t).then(() => { const d = (t - b.pulse.at) / b.pulse.len; late.push(Math.round((d - Math.round(d)) * b.pulse.len * 1000)); b.fx(k % 2 ? 'tock' : 'tick'); ctx.resume(); }); } }); }
+        return out;
+      });
+      console.log('\nTHE ANTHEM: milliseconds between each platform change and the band’s nearest beat'); for (const [k, late] of Object.entries(off)) console.log('  every', k + ':', late.join(', '));
+      for (const [k, late] of Object.entries(off)) if (late.slice(-4).some(d => Math.abs(d) > 25)) fail(`the band does not find the beat of platforms ${k} apart: ${late}`);
     }
     if (wants('game')) await game(browser);
     if (errors.length) fail('console: ' + errors.join(' | '));
@@ -174,7 +190,7 @@ async function game(browser) {
   const check = (ok, s) => { if (!ok) fail('game: ' + s); }, until = async (what, s, ms = 6000) => { try { await pg.waitForFunction(what, null, { timeout: ms, polling: 30 }); } catch (e) { fail(`game: ${s} (${JSON.stringify(await pg.evaluate(() => ({ now: band.now, mood: band.m, running: band.running, state: band.ctx?.state, bars: band.bars })))})`); } };
   check(await pg.evaluate(() => band.ctx === null), 'sound was started before anyone touched anything');
   await pg.keyboard.press('ArrowDown'); await until('band.now?.id === 6 && band.step > 2', 'the title has no music after a key press');
-  await pg.evaluate(room); await pg.click('#start'); await until('band.talk && band.now?.arr === "talk"', 'the opening comic has no voice or no quiet music');
+  await pg.evaluate(room); await pg.click('#start'); await until('band.now?.arr === "talk"', 'the opening comic has no quiet music'); await pg.keyboard.press('Enter'); await until('band.talk && band.dipLevel < 1', 'a line in the comic has no voice, or the music does not make room for it');
   await pg.click('#dialogue-skip'); check(await pg.evaluate(() => !band.talk), 'a voice goes on after the comic is skipped'); await until('band.now.arr === "play" && band.now.id === 0', 'the stage theme does not start');
   // From here the test moves the world and the game's own frame loop tells the band. Moods must arrive on the beat.
   const go = (c, r, seconds, keys = []) => pg.evaluate(([c, r, s, keys]) => { const D = CLAX_DEBUG; D.pauseSimulation(); D.teleport((c + .5) * 64, r * 64); D.G.player.hp = 6; D.G.player.invincible = 0; D.G.toastTimer = 0; D.advance(s, keys); return { hp: D.G.player.hp, night: D.G.night }; }, [c, r, seconds, keys]);
