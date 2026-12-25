@@ -807,7 +807,7 @@ function ending(masks, breathing = false) {
       ['CLAX', 'First round’s on me. Who needs a ride?']);
   }
   // Every loose breath is home, except the one that has been in the suit the whole time.
-  if (breathing) lines.push(['ADA', 'Forty-one loose breaths, all returned. There’s one jar left on the shelf. It has your name on it.'],
+  if (breathing) lines.push(['ADA', 'Forty-one loose breaths, all returned. There’s one jar left on the shelf. It has your name on it.',null,'freed'],
     ['HICCUP', '“What if I’m only a shrimp?”'],
     ['CLAX', 'I said that? When?', 'shock'],
     ['ADA', 'Nine years ago. Your first application. You said it while licking the stamp.'],
@@ -973,6 +973,8 @@ function builder(index, cols, rows) {
     radio(c, script, r0 = 0, r1 = rows) { L.radio.push({ x: c * TS, y0: r0 * TS, y1: r1 * TS, script, seen: false }); },
     hint(c, text, sub, r0 = 0, r1 = rows) { L.hints.push({ x: c * TS, y0: r0 * TS, y1: r1 * TS, text, sub, seen: false }); },
     /* free-standing set dressing (flags, posts, cranes, tents, lifebuoys) is planted on the ground under it; r is only where to start looking */
+    // One of the district's own oddities, standing on row r. n is 1 to 3.
+    prop(c, r, n, o = {}) { L.deco.push({ t: 'prop', n, x: B.px(c), y: r * TS, h: 160, ...o }); },
     deco(t, c, r, o = {}) { const d = { t, x: c * TS, y: r * TS, ...o }; L.deco.push(d); if (['flag', 'crane', 'tent', 'buoy'].includes(t) || t === 'lamp' && !o.hang) land(d, c - .5, r); },
     start(c, r) { L.start = land({ x: B.px(c), y: r * TS }, c, r); },
     arena(c0, c1, r, exitC) {
@@ -989,7 +991,7 @@ function builder(index, cols, rows) {
 function yard() {
   const A = 217, Z = 130;          // the second act begins at column A and is Z columns long; the arena follows it
   const B = builder(0, 246 + Z, 42), { T, R, C, BK, deck, E } = B;
-  B.cuts(10,48,106,154, A, A + Z + 3);
+  B.cuts(10,48,106,154, A, 300, A + Z + 3);
   // -- Slipway Nine: the stolen launch
   T(0, 27, 'F8 d3 F10 u1 F3 d1 F6 G3 F8');
   B.start(3, 20); B.sign(6, 20, 'RESCUE FIRST.\nASK LATER.');
@@ -1095,7 +1097,7 @@ function yardAct(B, A, Z) {
 function fortress() {
   const A = 166, Z = 130;          // the second act begins at column A and is Z columns long; the arena follows it
   const B = builder(2, 195 + Z, 62), { T, R, C, BK, deck, E } = B;
-  B.cuts(10,35,80,106, A, A + Z + 3);
+  B.cuts(10,35,80,106, A, 296, A + Z + 3);
   // -- Visitor Processing
   T(0, 54, 'F9 O3 F5 S-3 F7 O3 S-4 F9');
   B.start(3, 48); B.sign(6, 48, 'YOUR SAFETY\nIS NOT OPTIONAL.');
@@ -1186,7 +1188,7 @@ function fortressAct(B, A, Z) {
 function carnival() {
   const A = 184, Z = 150;          // the second act begins at column A and is Z columns long; the arena follows it
   const B = builder(5, 213 + Z, 60), { T, R, C, BK, deck, E } = B;
-  B.cuts(10,48,114,150, A, A + Z + 3);
+  B.cuts(10,48,114,150, A, 242, A + Z + 3);
   // -- The Midway
   T(0, 16, 'F12 G3 F6 G4 F9 G6 F8');
   B.start(3, 10); B.sign(6, 10, 'EVERY PRIZE\nIS A LIABILITY.');
@@ -1278,7 +1280,7 @@ function carnivalAct(B, A, Z) {
 function canal() {
   const A = 202, Z = 130;          // the second act begins at column A and is Z columns long; the arena follows it
   const B = builder(1, 231 + Z, 40), { T, R, C, BK, deck, E } = B;
-  B.cuts(10,46,100,138, A, A + Z + 3);
+  B.cuts(10,46,100,138, A, 216, A + Z + 3);
   // -- The Towpath
   T(0, 28, 'F14 G4 F5 G4 F7 U1 F6 D1 F6');
   B.start(3, 22); B.sign(6, 22, 'ALL GOODS MUST\nBE DECLARED.');
@@ -1376,7 +1378,7 @@ function canalAct(B, A, Z) {
 function archive() {
   const A = 138, Z = 124;          // the second act begins at column A and is Z columns long; the arena follows it
   const B = builder(3, 167 + Z, 52), { T, R, C, BK, deck, E } = B;
-  B.cuts(10,30,62,100, A, A + Z + 3);
+  B.cuts(10,30,62,100, A, 214, A + Z + 3);
   // -- Records Reception
   T(0, 12, 'F16 O3 F6');
   B.start(3, 6); B.sign(6, 6, 'NOTHING HAPPENED\nHERE. SEE FILE.');
@@ -1459,7 +1461,7 @@ function archiveAct(B, A, Z) {
 function gates() {
   const A = 153, Z = 126;          // the second act begins at column A and is Z columns long; the arena follows it
   const B = builder(4, 182 + Z, 44), { T, R, C, BK, deck, E } = B;
-  B.cuts(10,56,96,123, A, A + Z + 3);
+  B.cuts(10,56,96,123, A, 292, A + Z + 3);
   // -- The Back of the Line
   T(0, 30, 'F10 G3 F5 U2 F6 G4 F6 D2 F7 G5 F6');
   B.start(3, 24); B.sign(6, 24, 'THE LINE\nSTARTS HERE.');
@@ -1752,15 +1754,14 @@ function preloadBackdrop(art,layer) {
 }
 // Wide paintings overlap. Their left edges feather into their neighbours. The level
 // lists the boundaries (B.cuts), from its first camera position to the boss gate.
-// The album shows the first four. The fifth is the second act: one of the same
-// paintings, turned around and relit.
+// The last two belong to the second act.
 const vistas = {
-  yard:     { art:['slipway','heap','engine','gantry','yard_deep'], tint:'#063445', light:'#affeeb' },
-  canal:    { art:['towpath','flotilla','customs','sluice','canal_deep'], tint:'#162e42', light:'#ffd58a' },
-  fortress: { art:['ocean','bailey','tower','summit','fortress_deep'], tint:'#29365c', light:'#ffeaa0' },
-  archive:  { art:['reception','bottles','rookery','ink','archive_deep'], tint:'#151d3b', light:'#7affee' },
-  gates:    { art:['parade','lungs','balloons','carousel','gates_deep'], tint:'#352046', light:'#ffaca1' },
-  carnival: { art:['midway','leviathan','mirrors','palace','carnival_deep'], tint:'#161636', light:'#ff8be3' }
+  yard:     { art:['slipway','heap','engine','gantry','yard_deep','yard_far'], tint:'#063445', light:'#affeeb' },
+  canal:    { art:['towpath','flotilla','customs','sluice','canal_deep','canal_far'], tint:'#162e42', light:'#ffd58a' },
+  fortress: { art:['ocean','bailey','tower','summit','fortress_deep','fortress_far'], tint:'#29365c', light:'#ffeaa0' },
+  archive:  { art:['reception','bottles','rookery','ink','archive_deep','archive_far'], tint:'#151d3b', light:'#7affee' },
+  gates:    { art:['parade','lungs','balloons','carousel','gates_deep','gates_far'], tint:'#352046', light:'#ffaca1' },
+  carnival: { art:['midway','leviathan','mirrors','palace','carnival_deep','carnival_far'], tint:'#161636', light:'#ff8be3' }
 };
 const scenery = ['foot','ceiling','visitor','lift','sign','whistle','gag'];
 const vistaReady = {};
@@ -1795,7 +1796,7 @@ const preloadCard=id => cardSets[id] ||= loadArt('card_'+id,'assets/cards/'+id+'
 function releaseArt(keep) {
   const active=DB.stages[keep], current=active.art;
   const keepScenes=new Set([current,DB.stages[keep+1]?.art,'homecoming']);
-  if (keep===LAST) { keepScenes.add('breath'); keepScenes.add('ending'); }
+  if (keep===LAST) { keepScenes.add('breath'); keepScenes.add('ending'); keepScenes.add('freed'); }
   function drop(set,id,name) {
     pendingArt.delete(name);
     delete images[name];
@@ -1820,6 +1821,17 @@ function releaseArt(keep) {
   $('#panorama').removeAttribute('src');
   $('.stage-grid').replaceChildren();
 }
+// The paintings a level needs for its machines, its pursuers and its own oddities.
+function machinery(L) {
+  const beats = L.movers.some(q => q.kind === 'beat');
+  return [...new Set([
+    ...(L.flows.some(q => q.belt) ? ['belt'] : []), ...(L.presses.length ? ['press'] : []),
+    ...(L.tubes.length ? ['tube_mouth','tube_joint'] : []), ...(beats ? ['deck_gold','deck_teal'] : []),
+    ...(L.pickups.some(q => q.kind === 'breath') ? ['lost_breath'] : []),
+    ...L.chases.flatMap(q => q.lead && q.lead !== 'mail_full' ? [q.lead + '_bite'] : []),
+    ...L.deco.filter(d => d.t === 'prop').map(d => L.art + '_prop' + d.n)
+  ])];
+}
 function preloadStage(i, level) {
   if (stagesLoaded[i]) return stagesLoaded[i];
   const { art, boss } = DB.stages[i], b = DB.bosses[boss];
@@ -1836,6 +1848,7 @@ function preloadStage(i, level) {
         if (ok && G.level.art === art) chunkCache.clear();
         return ok;
       })),
+    ...machinery(level).map(preloadPaint),
     preloadStory(art),
     preloadBackdrop(art,'mid'),
     ...['ground','wall'].map(layer => {
@@ -1914,6 +1927,7 @@ const homecoming = () => save.complete && totalRescued() === locals.length;
 function prepareEnding() {
   preloadStory('breath');
   preloadStory('ending');
+  if (totalBreaths() === allBreaths) preloadStory('freed');
   if (totalRescued() === locals.length) preloadStory('homecoming');
 }
 
@@ -2149,7 +2163,7 @@ function refreshDialogue() {
   if (!G.dialogue.index || panel) setPanel(panel || G.dialogue.firstPanel);
   if (panel === 'breath') audio.fx('inhale');
   if (panel === 'ending') audio.fx('delivery');
-  if (panel === 'homecoming') audio.fx('win');
+  if (panel === 'homecoming' || panel === 'freed') audio.fx('win');
   $('#speaker').textContent = who;
   // Words arrive one after another. The whole line is in the page from the start, and one press still means one line.
   $('#dialogue-text').replaceChildren(...line.split(/(?<= )/).map((word, i) => {
@@ -2297,38 +2311,50 @@ const postcards = [
     ['Slipway Nine','Pip insists the fish need a lighthouse. They’ve been going in circles for years.'],
     ['The Heap','A shipwreck adopted a turtle. It now sails north every summer to lay dinghies.'],
     ['S.S. Caution','The boilers are on. Mabel’s soup has been simmering for nine years.'],
-    ['Gantry Line','The whale is a model. The little label on the bottom says to assemble it in the bath.']],
+    ['Gantry Line','The whale is a model. The little label on the bottom says to assemble it in the bath.'],
+    ['The Condemning Line','The machine has turned down nine thousand boats and never met one it disliked. It writes to some of them.'],
+    ['Chimney Row','The big chimney has one boat left. It’s saving it.']],
   ['The Canal','Stay above the first paddle boats. Look for a ledge above the lanterns.',
     ['The Towpath','The windmill dries a dozen socks a minute. The canal has never produced a matching pair.'],
     ['The Barge Line','Declare all fruit. The pineapple on barge six has declared itself king.'],
     ['Customs','The feather outweighs the whale. It has a guilty conscience.'],
-    ['The Locks','The gargoyles are taking turns trying to say “bubble”. They’ve got as far as B.']],
+    ['The Locks','The gargoyles are taking turns trying to say “bubble”. They’ve got as far as B.'],
+    ['Lock Number Nine','The gates have been arguing since they were one tree. They only stop to spit.'],
+    ['The Overflow','The armchair went over the edge in March. It sends a cushion home every month.']],
   ['Fortress','Jump from Otto’s balcony to the parade balloons drifting over the courtyard.',
     ['Visitor Processing','The tide comes in twice a day. On the second visit, it has to sign in again.'],
     ['The Bouncy Bailey','Someone threw the fountain a stick in June. It’s still waiting for permission to fetch.'],
     ['Tower of Forms','The small hand tells you when to come back. The other fourteen are all pointing at you.'],
-    ['The Ramparts','Each airship carries a smaller duck in case the airship gets lonely.']],
+    ['The Ramparts','Each airship carries a smaller duck in case the airship gets lonely.'],
+    ['The Inflatable Organ','It knows one hymn and one burp. Citizens may request either.'],
+    ['The Drill Square','The General’s hat has been promoted twice. It now outranks him.']],
   ['Archive','At the very bottom of the stacks, drop through the mail slot below the last aisle.',
     ['Records Reception','Three arms for incoming mail, three for outgoing and two for the pillow.'],
     ['The Stacks','The blue jars hold screams. One green jar contains the silence just before a sneeze.'],
     ['Dead Letter Office','The mechanical crow can recognise every address in the harbor. It buries the mail anyway.'],
-    ['The Inkwells','A pen once fell in the river. The next morning, every fish had a middle name.']],
+    ['The Inkwells','A pen once fell in the river. The next morning, every fish had a middle name.'],
+    ['The Sorting Hall','The pelican lays one parcel an hour. Nobody has asked what hatches.'],
+    ['The Forty-One','One jar has been left open. Everyone who works here pretends not to know your size.']],
   ['The Gates','Take the small carousel high over the ticket booths. Swing above the line.',
     ['The Parade','The band knows one note. It has been holding it since breakfast.'],
     ['The Switchback Queue','The pipes are full of sighs. You can hear them all check their watches at once.'],
     ['The Turnstiles','Those are actual catfish. The baskets are where they keep their lunch.'],
-    ['Last Call','Every night at closing time the seahorses finish the race. They all tie.']],
+    ['Last Call','Every night at closing time the seahorses finish the race. They all tie.'],
+    ['The Left Lung','Commuters ride the breath to work. If somebody coughs, the whole district is late.'],
+    ['Shift Change','The gatehouse has been about to sneeze since Thursday. Two weddings have been moved.']],
   ['Carnival','Climb above the start of the coaster. The little stall between the rails has mail.',
     ['The Midway','The anglerfish sells toffee. The dentist has a little office behind its left molar.'],
     ['Coaster of Liabilities','That skeleton bought a lifetime pass. Nobody thought to ask whose lifetime.'],
     ['Hall of Refunds','Look for the mirror where you win. Be kind to the one where you don’t.'],
-    ['Refund Palace','The palace eats tickets. A child once slipped it a drawing. It kept that one.']]
+    ['Refund Palace','The palace eats tickets. A child once slipped it a drawing. It kept that one.'],
+    ['Accounts Receivable','Every umbrella you ever left on a train is down here. They have questions.'],
+    ['After Hours','The ticket palace sleeps with one eye open. The eye has its own nightcap.']]
 ];
 const posted = i => !!(save.postcards & (1 << i));
 const albumCount = () => postcards.filter((_,i) => posted(i)).length;
 let district = 0, scene = 0;
 function showCard(i, j=0) {
-  district = i; scene = mod(j,4);
+  district = i; scene = mod(j,6);
   const [name, hint, ...views] = postcards[i], found = posted(i);
   const art = DB.stages[i].art, id = vistas[art].art[scene];
   const image = $('#panorama');
@@ -2336,8 +2362,8 @@ function showCard(i, j=0) {
   $('#album-stages').querySelectorAll('button').forEach((b,k) => b.setAttribute('aria-pressed',i===k));
   $('#postcard-hint').textContent = hint;
   $('.postcard-clue').hidden = found;
-  $('#view-name').textContent = found ? title + '   ·   ' + (scene+1) + ' / 4' : name;
-  $('#view-note').textContent = found ? note : 'Find the postcard here to open four panoramas.';
+  $('#view-name').textContent = found ? title + '   ·   ' + (scene+1) + ' / 6' : name;
+  $('#view-note').textContent = found ? note : 'Find the postcard here to open six panoramas.';
   $('#prev-view').hidden = $('#next-view').hidden = !found;
   $('#view-name').parentNode.style.gridColumn = '2';
   image.alt = found ? title : '';
@@ -2356,7 +2382,7 @@ function showCard(i, j=0) {
 function openAlbum() {
   G.mode='album'; screen('album-screen');
   const count = albumCount();
-  $('#album-count').textContent = count + ' / 6 postcards  ·  ' + count*4 + ' views';
+  $('#album-count').textContent = count + ' / 6 postcards  ·  ' + count*6 + ' views';
   $('#album-stages').innerHTML = postcards.map(([name],i) =>
     `<button class="button ${posted(i) ? '' : 'unfound'}" aria-label="${name}, ${posted(i) ? 'found' : 'missing'}">${name}</button>`).join('');
   $('#album-stages').querySelectorAll('button').forEach((button,i) => button.onclick=() => showCard(i));
@@ -3824,6 +3850,11 @@ function paintedDeco(d, t) {
 }
 function drawDeco(d, t) {
   if (d.x >= G.level.boss.gate + 96 && images['arena_' + G.level.art]) return;
+  if (d.t === 'prop') {
+    const im = images[painting(G.level.art + '_prop' + d.n)]; if (!im) return;
+    const sway = reducedMotion ? 0 : Math.sin(t * 2.1 + d.x) * .014, w = d.h * im.width / im.height;
+    ctx.save(); ctx.translate(d.x, d.y + 3); ctx.scale(d.flip ? -1 + sway : 1 - sway, 1 + sway); ctx.drawImage(im, -w / 2, -d.h, w, d.h); ctx.restore(); return;
+  }
   if (d.t === 'banner' && images[painting(G.level.art+'_sign')]) return hangingNotice(d,t);
   if (paintedDeco(d, t)) return;
   const b = G.level.biome, x = d.x, y = d.y; ctx.save();
@@ -4350,22 +4381,28 @@ function current(q,cy) {
 }
 // Conveyors reuse the district's own deck, with lit arrows running along it.
 function beltTop(q, cx) {
-  const art = images[painting(G.level.art + '_deck')], dir = Math.sign(q.vx), pitch = 58, t = reducedMotion ? 0 : G.time;
-  ctx.save(); ctx.beginPath(); ctx.roundRect(q.x, q.y - 3, q.w, 40, 10); ctx.clip();
-  if (art) ctx.drawImage(art, q.x, q.y - 2, q.w, Math.max(38, Math.min(54, q.w * art.height / art.width)));
-  ctx.fillStyle = '#081523d0'; ctx.fillRect(q.x, q.y - 3, q.w, 27);
-  ctx.fillStyle = '#ffd36a'; ctx.fillRect(q.x, q.y - 3, q.w, 3); ctx.fillStyle = '#0a1c26'; ctx.fillRect(q.x, q.y + 23, q.w, 3);
-  const run = mod(t * q.vx, pitch);
+  const art = images.paint_belt, dir = Math.sign(q.vx), t = reducedMotion ? 0 : G.time, h = 48, y = q.y - 4;
+  if (!art) { box(q.x, y, q.w, 28, '#12242e', '#ffd36a', 8, 3); }
+  else {
+    // A wheel at each end and as much belt as it takes in between.
+    const k = h / art.height, cap = art.height * 1.12, cw = cap * k, mid = art.width - cap * 2;
+    ctx.drawImage(art, 0, 0, cap, art.height, q.x - 4, y, cw, h); ctx.drawImage(art, art.width - cap, 0, cap, art.height, q.x + q.w + 4 - cw, y, cw, h);
+    for (let x = q.x - 4 + cw, end = q.x + q.w + 4 - cw; x < end; x += mid * k) {
+      const w = Math.min(mid * k, end - x); if (x + w > cx - 200 && x < cx + W + 200) ctx.drawImage(art, cap, 0, w / k, art.height, x, y, w + .5, h);
+    }
+    for (const [sx, x] of [[0, q.x - 4], [art.width - art.height, q.x + q.w + 4 - h]]) { // the wheels turn
+      ctx.save(); ctx.translate(x + h / 2, y + h / 2); ctx.beginPath(); ctx.arc(0, 0, h * .37, 0, Math.PI * 2); ctx.clip(); ctx.rotate(t * q.vx / 24);
+      ctx.drawImage(art, sx, 0, art.height, art.height, -h / 2, -h / 2, h, h); ctx.restore();
+    }
+  }
+  // The cleats run with the belt, so its direction and speed can be read at a glance.
+  const pitch = 64, run = mod(t * q.vx, pitch); ctx.save(); ctx.beginPath(); ctx.rect(q.x + 30, y - 4, q.w - 60, h); ctx.clip();
   for (let x = Math.floor((Math.max(q.x, cx - 200) - q.x) / pitch) * pitch - pitch; x < Math.min(q.w, cx + W + 200 - q.x) + pitch; x += pitch) {
-    ctx.save(); ctx.translate(q.x + x + run, q.y + 11); ctx.scale(dir, 1);
-    if (images.paint_arrow) ctx.drawImage(images.paint_arrow, -15, -10, 30, 20); else label('»', 0, 0, 26, '#8dffe0');
-    ctx.restore();
+    const X = q.x + x + run; ctx.fillStyle = '#0a1826'; ctx.fillRect(X - 5, y - 1, 10, 7); ctx.fillStyle = '#ffd36a'; ctx.fillRect(X - 3, y, 6, 4);
+    ctx.save(); ctx.translate(X + pitch / 2, y + 27); ctx.scale(dir, 1); ctx.beginPath(); ctx.moveTo(-9, -9); ctx.lineTo(3, 0); ctx.lineTo(-9, 9);
+    ctx.lineCap = ctx.lineJoin = 'round'; ctx.lineWidth = 9; ctx.strokeStyle = '#0a1826'; ctx.stroke(); ctx.lineWidth = 4.5; ctx.strokeStyle = '#9dffe6'; ctx.stroke(); ctx.restore();
   }
   ctx.restore();
-  for (const x of [q.x + 14, q.x + q.w - 14]) { // rollers
-    ctx.save(); ctx.translate(x, q.y + 13); ctx.rotate(t * q.vx / 14);
-    box(-13, -13, 26, 26, '#b98a45', '#0a1c26', 13, 3); ctx.fillStyle = '#0a1c26'; ctx.fillRect(-10, -1.5, 20, 3); ctx.fillRect(-1.5, -10, 3, 20); ctx.restore();
-  }
 }
 // Currents: bubbles and streaks that travel exactly as fast as they push. A breathing current changes colour as it turns.
 function flowField(q, cx, cy) {
@@ -4411,12 +4448,16 @@ function postTube(q) {
   for (let s = 0; s <= total + 1; s += Math.max(150, total / Math.round(total / 260))) {
     const a = P.tubeAt(q, Math.min(total, s));
     ctx.save(); ctx.translate(a.x, a.y); ctx.rotate(Math.atan2(a.dy, a.dx));
-    box(-13, -61, 26, 122, '#c18a41', '#0a1826', 7, 4); ctx.fillStyle = '#ffe3a0'; ctx.fillRect(-7, -56, 5, 112);
+    if (images.paint_tube_joint) ctx.drawImage(images.paint_tube_joint, -18, -66, 36, 132);
+    else { box(-13, -61, 26, 122, '#c18a41', '#0a1826', 7, 4); ctx.fillStyle = '#ffe3a0'; ctx.fillRect(-7, -56, 5, 112); }
     ctx.restore();
   }
   const a = q.pts[0], z = q.pts.at(-1), near = !G.player.tube && Math.hypot(a.x - G.player.x, a.y - G.player.y + 55) < 330;
   glow(a.x, a.y, 150, '#6bffe3', .4 + .14 * Math.sin(G.clock * 5)); glow(z.x, z.y, 120, '#ffd36a', .3);
-  if (images.paint_porthole) { image('paint_porthole', a.x - 68, a.y - 66, 136, 132, false, .96); image('paint_porthole', z.x - 58, z.y - 56, 116, 112, false, .9); }
+  // Both ends face out of the tube, towards whoever is coming or going.
+  const lip = images.paint_tube_mouth, end = (e, out, s) => { ctx.save(); ctx.translate(e.x, e.y); if (out < 0) ctx.scale(-1, 1); ctx.drawImage(lip, -s * .66, -s * .54, s, s * lip.height / lip.width); ctx.restore(); };
+  if (lip) { end(a, a.x - q.pts[4].x || -1, 204); end(z, z.x - q.pts.at(-5).x || 1, 186); }
+  else if (images.paint_porthole) { image('paint_porthole', a.x - 68, a.y - 66, 136, 132, false, .96); image('paint_porthole', z.x - 58, z.y - 56, 116, 112, false, .9); }
   ctx.save(); ctx.translate(a.x, a.y); ctx.rotate(Math.atan2(q.pts[3].y - a.y, q.pts[3].x - a.x));
   if (images.paint_arrow) ctx.drawImage(images.paint_arrow, -30 + 6 * Math.sin(G.clock * 7), -20, 60, 40); ctx.restore();
   if (near) label('IN!', a.x, a.y - 96 + Math.sin(G.clock * 5) * 4, 30, '#8dffe0', 'center', 140, 6, true);
@@ -4424,7 +4465,7 @@ function postTube(q) {
 }
 // The stamp hangs from its own chain, shivers before it drops and leaves its verdict on the floor.
 function stampPress(q) {
-  const foot = q.y - (1 - q.down) * q.rise, art = images.paint_stamp, shiver = q.warn ? Math.sin(G.time * 62) * 4.5 * q.warn : 0, h = q.w * 1.12;
+  const foot = q.y - (1 - q.down) * q.rise, press = images.paint_press, art = press || images.paint_stamp, shiver = q.warn ? Math.sin(G.time * 62) * 4.5 * q.warn : 0, h = press ? q.w * 1.04 * press.height / press.width : q.w * 1.12;
   ctx.save();
   if (q.warn || q.down > .6) {
     const g = ctx.createLinearGradient(0, q.y - q.rise, 0, q.y), a = q.warn || q.down; g.addColorStop(0, '#ff6b3a00'); g.addColorStop(1, `rgba(255,84,40,${.42 * a})`);
@@ -4432,9 +4473,9 @@ function stampPress(q) {
   }
   const age = G.time - (q.ink ?? -9);
   if (age < 2.2) { ctx.save(); ctx.globalAlpha = clamp((2.2 - age) * 1.4, 0, .95); ctx.translate(q.x, q.y - 26); ctx.rotate(-.07); label(q.word, 0, 0, 30, '#ff4b3e', 'center', q.w + 70, 5, true); ctx.restore(); }
-  chainLine(q.x - q.w * .16, foot - h - q.rise * .55 - 120, foot - h + 22); chainLine(q.x + q.w * .16, foot - h - q.rise * .55 - 120, foot - h + 22);
+  for (const d of press ? [-.205, .205] : [-.16, .16]) chainLine(q.x + q.w * d + shiver, foot - h - q.rise * .55 - 120, foot - h + 22);
   ctx.translate(q.x + shiver, foot); const sq = q.hot ? 1.1 : 1; ctx.scale(sq, 2 - sq);
-  if (art) ctx.drawImage(ink(art, 'foe').cv, -q.w * .56, -h, q.w * 1.12, h * 1.03); else box(-q.w / 2, -h, q.w, h, '#a33b34', '#10131f', 8, 4);
+  if (press) celImage(press, -q.w * .52, -h, q.w * 1.04, h, 'foe'); else if (art) ctx.drawImage(ink(art, 'foe').cv, -q.w * .56, -h, q.w * 1.12, h * 1.03); else box(-q.w / 2, -h, q.w, h, '#a33b34', '#10131f', 8, 4);
   ctx.restore();
   if (q.warn > .1) label('!', q.x, q.y - 40 - q.rise * .1, 44, '#ffcf5c', 'center', 60, 7, true);
 }
@@ -4453,10 +4494,10 @@ function pursuer(q, cx, cy) {
     if (px < left || px > cx + W + 200) continue;
     ctx.save(); ctx.translate(px, py); ctx.rotate(Math.sin(t * (6 + 5 * a) + i) * .5); fit(arts[i % arts.length], 0, 0, s, s, 'foe'); ctx.restore();
   }
-  const lead = images[painting(q.lead)];
+  const snap = Math.sin(t * 9), lead = snap > .3 && images[painting(q.lead + '_bite')] || images[painting(q.lead)];
   if (lead) {
     q.lag = lerp(q.lag ?? p.y - 90, p.y - 90, .06);
-    const bite = 1 + .1 * Math.abs(Math.sin(t * 9));
+    const bite = 1 + .1 * Math.abs(snap);
     ctx.translate(x - q.size * .36, q.lag); ctx.rotate(Math.sin(t * 5) * .07); glow(0, 0, q.size * .8, '#ff7a4a', .3);
     ctx.scale(bite, 2 - bite); fit(lead, 0, 0, q.size, q.size, 'boss');
   }
@@ -4479,8 +4520,9 @@ function breathPickup(i, y) {
   const known = caught(G.level.index, i.breath.index), t = G.clock * 2 + i.x, s = 78 + Math.sin(t) * 5;
   ctx.save(); ctx.translate(i.x + Math.sin(t * .7) * 5, y);
   glow(0, 0, 118, known ? '#7aa7b8' : '#9ffcf0', .5);
-  if (images.paint_bubble) fit(images.paint_bubble, 0, 0, s, s); else { ctx.strokeStyle = '#daffff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, s / 2, 0, Math.PI * 2); ctx.stroke(); }
-  ctx.globalAlpha = known ? .6 : 1; label('“…”', 0, 5, 36, '#eaffff', 'center', 70, 5, true);
+  ctx.globalAlpha = known ? .55 : 1;
+  if (images.paint_lost_breath) { ctx.rotate(Math.sin(t * .9) * .1); fit(images.paint_lost_breath, 0, 0, s * 1.2, s * 1.2, 'prize'); }
+  else label('“…”', 0, 5, 36, '#eaffff', 'center', 70, 5, true);
   ctx.restore();
 }
 // Darkness is drawn at a quarter of the resolution, then lamps are cut out of it.
@@ -4495,7 +4537,7 @@ function nightfall(L, p, vx, vy, z) {
   lamp(p.x, p.y - 80, 330); lamp(p.x + p.facing * 210, p.y - 70, 270, .85);
   for (const c of L.checkpoints) lamp(c.x, c.y - 120, 250);
   for (const n of L.npcs) if (!n.rescued) lamp(n.x, n.y - 60, 230);
-  for (const i of L.pickups) if (!i.taken) lamp(i.x, i.y, i.kind === 'tag' ? 74 : i.kind === 'breath' ? 190 : 130, .85);
+  for (const i of L.pickups) if (!i.taken) lamp(i.x, i.y, i.kind === 'tag' ? 74 : i.kind === 'breath' ? 270 : 130, .85);
   for (const h of L.hooks) lamp(h.x, h.y, 130, .8);
   for (const s of L.springs) lamp(s.x, s.y - 20, 120, .8);
   for (const q of L.whales) if (q.state !== 'gone') lamp(q.x, q.y - 50, 270);
@@ -4547,7 +4589,7 @@ function hookRing(h) {
 // A bar of the anthem. Both sets are always visible: the resting one lies flat and outlined, then
 // swells a moment before it is safe, so the next hop can be read before it exists.
 function beatDeck(q) {
-  const on = !q.absent, art = images.paint_fortress_lift && G.level.art === 'fortress' ? images.paint_fortress_lift : images[painting(G.level.art + '_lift')] || images.paint_moving;
+  const on = !q.absent, own = images[q.group % 2 ? 'paint_deck_teal' : 'paint_deck_gold'], art = own || images[painting(G.level.art + '_lift')] || images.paint_moving;
   const x = q.x + q.w / 2, tone = q.group % 2 ? '#7fe9ff' : '#ffd15c';
   const soon = on ? 0 : clamp(1 - q.wait / .55, 0, 1), late = on ? clamp(1 - q.left / .5, 0, 1) : 0;
   const pop = Math.max(0, 1 - (G.time - (q.pop ?? -9)) / .22), h = art ? q.w * art.height / art.width : 30;
@@ -4556,7 +4598,7 @@ function beatDeck(q) {
     const shiver = late ? Math.sin(G.time * 70) * 2.2 * late : 0;
     glow(0, 8, q.w * .62, tone, .2 + pop * .4);
     ctx.translate(shiver, 0); ctx.scale(1 + pop * .13, 1 + pop * .3 - late * .16);
-    if (art) ctx.drawImage(art, -q.w / 2, -h * .02, q.w, h); else box(-q.w / 2, 0, q.w, 26, tone, '#10232c', 9, 3);
+    if (art) ctx.drawImage(art, -q.w / 2, -h * (own ? q.group % 2 ? .07 : .005 : .02), q.w, h); else box(-q.w / 2, 0, q.w, 26, tone, '#10232c', 9, 3);
     ctx.fillStyle = tone; ctx.fillRect(-q.w / 2 + 7, 0, q.w - 14, 4);
   } else {
     ctx.globalAlpha = .28 + soon * .4;
