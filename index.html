@@ -977,7 +977,7 @@ function builder(index, cols, rows) {
     start(c, r) { L.start = land({ x: B.px(c), y: r * TS }, c, r); },
     arena(c0, c1, r, exitC) {
       const sp = bosses[st.boss], y = r * TS, bx = (c1 - 5) * TS, by = sp.fly ? y - 150 : y;
-      L.boss = { ...sp, x: bx, y: by, floor: y, originX: bx, originY: by, minX: (c0 + 2) * TS, maxX: (c1 - 1.5) * TS, gate: (c0 - 1.5) * TS, dir: -1, t: 0, cool: 1.9, attackPhase: 'idle', hp: sp.hp, maxHp: sp.hp, hit: 0, dead: false, active: false, phaseTime: 0 };
+      L.boss = { ...sp, x: bx, y: by, floor: y, originX: bx, originY: by, minX: (c0 + 2) * TS, maxX: (c1 - 1.5) * TS, gate: (c0 - 1.5) * TS, dir: -1, t: 0, cool: 1.9, attackPhase: 'idle', hp: sp.hp, maxHp: sp.hp, hit: 0, dead: false, active: false, phaseTime: 0, rig: { belts: [], currents: [], stamps: [], decks: [], dark: [] } };
       L.exit = { x: B.px(exitC), y };
     },
     done() { for (const f of later) f(); L.grid = g.map(r => r.join('')); L.back = bk.map(r => r.join('')); P.stepMovers(L, 0, 0); setCrossings(L, pits); return L; },
