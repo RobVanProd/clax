@@ -43,7 +43,7 @@ Every expedition is available from **Stage select**. **Continue** returns to the
 * Touch stranded locals for help in the boss arena. The **Rescue log** has clues for all 18. Bring everyone home across as many runs as you like to see the full ending.
 * Each stage has a hidden postcard. Find one to unlock six panoramas and a little local history in **Stage select → Postcards**.
 * Get a living rejection letter every 41 gold tags. It will deny your next hit or fall. A suspicious brass whistle is also worth a snap.
-* Forty-one lost breaths are loose in the second acts, seven to a stage and six at the Carnival. Each one belonged to somebody. Return them all and the ending has one more picture.
+* Forty-one lost breaths are loose, seven to a stage and six at the Carnival. Most are in the second acts, and two in each first act. Each one belonged to somebody. Return them all and the ending has one more picture.
 * Best scores, settings, rescues, postcards and campaign progress stay in this browser. The game reads the older three-stage and six-stage saves. You can play with storage disabled, but progress resets when the page closes.
 
 ## Controls
