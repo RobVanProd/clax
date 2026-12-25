@@ -108,6 +108,10 @@ async function authored(i) {
     // The save must remember a breath, and a save from before breaths existed must still load.
     const total = rows.reduce((n, r) => n + r.breaths, 0), saved = await pg.evaluate(() => JSON.parse(localStorage.clax_unsinkable_v1).breaths);
     assert.equal(saved.reduce((n, m) => n + m.toString(2).replace(/0/g, '').length, 0), total);
+    // The story promises forty-one, and pays for them with the last painting.
+    assert.equal(total, 41);
+    const ends = await pg.evaluate(() => [true, false].map(b => CLAX_DEBUG.DB.ending(Array(6).fill(7), b).some(l => l[3] === 'freed')));
+    assert.deepEqual(ends, [true, false]);
     await pg.evaluate(() => { const s = JSON.parse(localStorage.clax_unsinkable_v1); delete s.breaths; localStorage.clax_unsinkable_v1 = JSON.stringify(s); }); await pg.reload(); await pg.waitForFunction('window.CLAX_READY');
     await pg.evaluate(room); console.log(await pg.evaluate(machines));
     if (shots) for (const [name, c, r, ticks, keys] of [['belt', 16, 30, 20, []], ['flow', 55, 28, 40, []], ['breathe', 64, 30, 60, []], ['beat', 98, 30, 40, []], ['stamp', 110, 30, 100, []], ['tube', 118, 30, 5, []], ['tubein', 119, 30, 62, ['right']], ['chase', 151, 30, 190, ['right']], ['flood', 199, 29, 420, []], ['dark', 216, 30, 200, []], ['boss', 273, 30, 60, []]]) {

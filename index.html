@@ -572,7 +572,7 @@ function stepPlayer(p, inp, L, dt, ev = () => {}) {
     p.jumps = 1; p.airDash = false; p.floatSpent = false;
     p.pressure = Math.min(100,p.pressure+dt*62);
   }
-  p.rising = !!flue;
+  p.rising = !!flue; p.lifted = false;
 
   // Currents push the suit bodily. Belts only have a grip on boots.
   let push = 0, lift = 0;
@@ -585,6 +585,7 @@ function stepPlayer(p, inp, L, dt, ev = () => {}) {
   p.push = approach(p.push, push, (push ? 2600 : 1400) * dt);
   if (lift < 0 && p.dashTime <= 0) {
     if (p.vy > lift) p.vy = Math.max(lift, p.vy - (K.gravity + 2600) * dt);
+    p.lifted = p.vy < -260;   // the camera leads the way up
     p.jumps = Math.min(p.jumps, 1); p.airDash = false; p.floatSpent = false; p.cut = true;
   } else if (lift > 0 && p.vy < lift) p.vy = Math.min(lift, p.vy + 2600 * dt);
 
@@ -875,7 +876,7 @@ function builder(index, cols, rows) {
     R(c, r, w, h, ch = '#') { for (let y = r; y < r + h; y++) for (let x = c; x < c + w; x++) set(x, y, ch); },
     C(c, r, w, h) { B.R(c, r, w, h, ' '); },
     BK(c, r, w, h, ch = 'w') { for (let y = r; y < r + h; y++) for (let x = c; x < c + w; x++) if (inb(x, y)) bk[y][x] = ch; },
-    deck(c, r, w) { B.R(c, r, w, 1, '='); },
+    deck(c, r, w) { if (![c, r, w].every(Number.isInteger)) throw Error(`deck(${c}, ${r}, ${w}) needs whole numbers`); B.R(c, r, w, 1, '='); },
     spikes(c, r, w) { B.R(c, r, w, 1, '^'); },
     /* terrain profile: walks right from column c with the walking surface on top of row r.
        F flat, U/D 45° up/down, u/d gentle up/down, G gap (pit), O bouncy flat, H flat with spikes on top, S±n step. */
@@ -1000,9 +1001,9 @@ function rig(B, build) {
 
 /* ------------------------------------------------------------------ 01 SUNKEN RESCUE YARD */
 function yard() {
-  const A = 217, Z = 130;          // the second act begins at column A and is Z columns long; the arena follows it
+  const A = 217, Z = 136;          // the second act begins at column A and is Z columns long; the arena follows it
   const B = builder(0, 246 + Z, 42), { T, R, C, BK, deck, E } = B;
-  B.cuts(10,48,106,154, A, 300, A + Z + 3);
+  B.cuts(10,48,106,154, A, 304, A + Z + 3);
   // -- Slipway Nine: the stolen launch
   T(0, 27, 'F8 d3 F10 u1 F3 d1 F6 G3 F8');
   B.start(3, 20); B.sign(6, 20, 'RESCUE FIRST.\nASK LATER.');
@@ -1102,14 +1103,92 @@ function yard() {
 /* Second act of the yard. Everything between column A and the arena at A + Z, joining row 29 at both ends. */
 function yardAct(B, A, Z) {
   const { T, R, C, BK, deck, E } = B;
-  T(A, 29, 'F' + Z);
+  // -- Goods Inward: a belt that helps, a belt that does not
+  T(217, 29, 'F14 S-2 F6 G4 S2 F46');
+  B.area(218, 'GOODS INWARD', 'Perfect boats arrive daily. This is being looked into.');
+  B.sign(218.5, 28, 'ALL BOATS WILL\nBE CORRECTED.');
+  B.belt(221, 29, 9, 3); B.belt(241, 29, 6, -3); B.pit(237, 241, 32);
+  B.hint(219, 'This belt helps. The next one has concerns.', 'DASH to win an argument with a conveyor.');
+  B.radio(222, [['DOT', 'The boat factory. It runs backwards now. Boats go in. Reasons come out.']]);
+  B.trail(221, 229, 27); E('crab', 234, 25, { range: 60 }); B.crate(236, 25); B.arc(236.5, 25.6, 5, 4, 1.7);
+  B.trail(241, 246, 27, 1.25); E('turret', 247.6, 27);
+  // The upper queue: a lifeboat rides the hoist straight in through the loading door.
+  B.rail(224.5, 25.4, 243, 20, 3.8, 0); deck(245, 20, 4); for (let f = .12; f < .95; f += .13) B.tag(224 + 18.5 * f, 24.3 - 5.4 * f - 1.1 * Math.sin(f * Math.PI * 2)); B.tags(245.4, 19.1, 2, 1.6); E('buoy', 238.5, 17.2);
+  B.crumble(244.4, 16.2, 2.6); B.tags(245.2, 17.6, 2, 0, -2.8); B.tags(251, 11.1, 2, 1.4); B.crate(257.6, 10); B.breath(256, 10.2, 'A ROOFER', 'Take the ladder. I’ll only be a minute.');
+  B.deco('crane', 226, 29, { h: 12 }); B.deco('crane', 244, 29, { h: 10, flip: true }); B.deco('lamp', 220, 29); B.deco('chain', 232, 13, { len: 9 }); B.deco('buoy', 231.8, 27); B.deco('flag', 252, 12); B.deco('lamp', 242, 29);
+
+  // -- The Condemning Line: the factory, its rejects and its rafters
+  R(249, 12, 63, 3); R(249, 15, 2, 14); C(249, 26, 2, 3); C(249, 17, 2, 3); BK(249, 15, 63, 26); R(259, 7, 2, 5);
+  B.area(250, 'THE CONDEMNING LINE', 'Fit for service. Unfit for approval.');
+  B.cp(252, 27);
+  B.hint(253, 'Wait for the stamp to hit. Then walk under it.', 'It glows first. It is only strict on the way down.', 24, 30);
+  B.press(258, 29, { w: 3, period: 3.2, word: 'CONDEMNED' }); B.mover(256.8, 27.8, 3.4, {}); E('crab', 260, 27, { range: 160 }); E('crab', 279.6, 27, { range: 60 });
+  B.belt(263, 29, 4, 3); B.press(264.5, 29, { w: 2.8, rise: 4.2, period: 3.2, phase: .72, word: 'TOO BUOYANT' });
+  B.belt(269, 29, 4, -3); B.press(270.5, 29, { w: 2.8, rise: 4.2, period: 3.2, phase: .37, word: 'UNSAFE' });
+  B.belt(275, 29, 4, 3); B.press(276.5, 29, { w: 2.8, rise: 4.2, period: 3.2, phase: .94, word: 'FLOATS' });
+  for (const c of [257, 263, 269, 275]) { B.arc(c, 28, 3, 3, .8); }
+  B.radio(254, [['DRYDOCK', 'Each vessel gets a tenth of a second. I am usually disappointed sooner.']], 22, 30);
+  // The rafters: planks nobody has inspected.
+  deck(251, 20, 3); B.crumble(255, 20.2, 2.5); B.crumble(259, 20.7, 2.5); B.hook(264.8, 15.5, { anchor: 15 }); R(268, 21, 4, 1);
+  B.crumble(273, 20.8, 2.5); B.crumble(276.5, 20.3, 2.5); deck(280, 20, 3); R(283, 20, 3, 1); for (const [c, r] of [[268.4, 21], [271.2, 21], [283.4, 20], [285.2, 20]]) B.deco('chain', c, 15, { len: r - 15 });
+  B.tags(251.5, 19.1, 2, 1.2); B.arc(254.6, 19, 5, 6.4, .7); B.arc(262.4, 19, 4, 4.8, -1.2); B.tags(268, 20.1, 2, 1.2); B.arc(271.8, 19.6, 5, 6.6, .9); B.tags(280, 19.1, 2);
+  E('buoy', 277.8, 17); B.item('pressure', 270.6, 19);
+  // The reject pile, under a loose plate in the floor.
+  C(262, 33, 21, 4); C(273, 29, 2, 4); B.chute(273, 29, 2); C(281, 29, 2, 4); deck(281, 29, 2); B.flue(281, 19, 2, 18);
+  B.belt(266, 37, 6, -2.5); E('eel', 277, 35, { range: 90 }); B.tag(266, 35.8); B.tags(269.3, 33.9, 3); B.tags(275.5, 35.6, 4, 1.3); B.item('health', 265, 35);
+  B.breath(263.4, 35.2, 'A LIFEBOAT CAPTAIN', 'Save my seat. I’m just going back for one more.');
+  B.radio(264, [['ADA', 'The reject pile. These lifeboats failed because somebody was rescued during the test.'], ['CLAX', 'Did the somebody pass?']], 32, 38);
+  for (const [c, r] of [[276.5, 34], [276.5, 24], [264.5, 24], [288.5, 22]]) B.deco('porthole', c, r); B.deco('buoy', 262.8, 37); B.deco('buoy', 279.5, 37); B.crate(273, 35); B.crate(279.2, 35);
+  B.mover(267.4, 35.75, 3.4, {}); B.mover(268.8, 34.85, 3, {});
+  // The roof, for anyone who kicked their way past the stack. Skips the paperwork, and the checkpoints.
+  R(270, 9, 2, 3); B.vent(270.5, 7); R(285, 8, 2, 4); B.vent(285.5, 6, 1.4);
+  B.arc(262.6, 11, 4, 4, 1); B.arc(274, 8.2, 5, 7.2, 1.1); B.arc(288.4, 9, 4, 5, 1); E('buoy', 266.6, 8.6); E('buoy', 293, 8);
+  B.mover(276.2, 9.4, 3.2, { ay: .3, speed: 1.2 }); for (const c of [276.7, 278.9]) B.deco('chain', c, 0, { len: 8.7 });
+  B.deco('lamp', 261.4, 12); B.deco('flag', 283, 12); B.deco('lamp', 291, 12); B.deco('lamp', 305.6, 12); B.crate(281, 10);
+  B.deco('pipe', 251, 15.4, { w: 58 }); for (const c of [254, 267, 279]) B.deco('lamp', c, 15, { hang: true });
+
+  // -- Second Opinions: hanging belts over the ink
+  T(305, 22, 'F8 S3 F2 S4 F13 G5 F20'); B.pit(287, 305, 32.6);
+  B.area(284, 'SECOND OPINIONS', 'The same opinion, from higher up.'); B.cp(284.4, 27);
+  R(289, 28, 6, 1); B.belt(290, 28, 4, 2); B.press(291.5, 28, { w: 2.4, rise: 3.8, period: 3.2, word: 'STILL FLOATS' });
+  B.mover(294.8, 26.2, 2.5, { ay: 1.8, speed: 1.1 });
+  R(298, 24, 6, 1); B.belt(299, 24, 4, -2); B.press(300.5, 24, { w: 2.4, rise: 3.8, period: 3.2, phase: .5, word: 'TOO CHEERFUL' });
+  B.arc(286, 27.2, 4, 3, 1); B.arc(290, 27, 3, 3, .8); B.tags(296.4, 25, 3, 0, -1.3); B.arc(299.2, 23, 3, 3, .8); B.arc(302.6, 21.6, 3, 2.6, .8);
+  B.hook(288.6, 15.5, { anchor: 15 }); B.hook(294, 15.5, { anchor: 15 }); B.arc(286.8, 18.8, 6, 8.4, -1.4);
+  for (const [c, r] of [[289.2, 28], [294.8, 28], [298.2, 24], [303.8, 24]]) B.deco('chain', c, 15, { len: r - 15 });
+  E('torpedo', 299, 31); deck(302, 30, 3); B.breath(303.4, 28.6, 'THE INK MIXER', 'It doesn’t stain. Here, I’ll show you.');
+
+  // -- The Chimney Line: up the flue with Hiccup, or out by the side door
+  B.area(306, 'THE CHIMNEY LINE', 'Smoke may leave without a form.'); B.cp(306.6, 20);
+  B.deco('banner', 307.8, 18.1, { text: 'CHIMNEY CLOSED FOR SAFETY' }); for (const c of [307.9, 310.9]) B.deco('chain', c, 15, { len: 2.2 });
+  B.whale(309, 21.8, [[311.5, 21.2, 0], [319.5, 8, 0], [324, 11, 1.5], [328.5, 10.4, -1.6], [333, 14, 1.4], [337, 16.6, -1.3], [343.4, 26]]);
+  B.hint(305.4, 'Hop on Hiccup. He is leaving by the chimney.', 'Or take the side door and walk under him.');
+  B.radio(303, [['HICCUP', '“Stand back, I’ve swept a hundred of these.”']], 19, 30);
+  B.radio(318, [['ADA', 'We have left by the chimney. The factory has recorded us as smoke.']], 0, 18);
+  R(310, 6, 2, 6); R(297, 7, 2, 5); B.tags(300.8, 11.1, 3, 1.5); B.crate(308, 10); R(318, 11, 2, 15); BK(312, 10, 6, 19); B.flue(315, 5, 3, 24);
+  B.breath(310.5, 4.6, 'THE SWEEP’S WIFE', 'He says the fire’s out. He says that about every fire.'); B.tags(314.7, 27.6, 7, 0, -3.1);
+  // Roofs, stacks and boats that got away. Below them, two more opinions.
+  R(320, 21, 12, 2); R(322, 15, 2, 6); R(328, 17, 2, 4); BK(320, 23, 12, 8); B.vent(322.5, 13); B.vent(328.5, 15, 1.4);
+  B.tags(324.3, 20.2, 3, 1.2); B.tags(330, 20.2, 2); E('buoy', 326, 13); E('buoy', 334.5, 11.4); B.mover(331.6, 19, 3.2, { ay: .5, speed: 1.3 });
+  for (const [c, r] of [[329.4, 4.6], [336.6, 9.6]]) { B.mover(c, r, 3.2, { ay: .08, speed: 1.6 }); for (const x of [.5, 2.7]) B.deco('chain', c + x, 0, { len: r - .5 }); }
+  B.belt(320, 29, 6, 2.5); B.press(322.5, 29, { w: 2.6, rise: 3, period: 3, word: 'UNSAFE' }); B.arc(321.5, 28, 3, 3, .8); B.tags(326, 28.2, 2, 1.2);
+  B.pit(328, 333, 34.4); B.mover(329.2, 31, 2.6, { ay: 2.6, speed: 1 }); B.arc(328.2, 26.8, 4, 4.4, 1.1);
+  C(322, 31, 6, 3); B.breath(323, 32.6, 'A MAN HOLDING A ROPE', 'I’ve got it. I’ve got it. I have definitely got it.'); B.tags(325, 33, 2, 1.4);
+  E('eel', 326.6, 27, { range: 60 }); B.belt(335, 29, 6, -2.5); B.press(337.5, 29, { w: 2.8, period: 3, phase: .5, word: 'NOT SINKING' }); B.arc(336.5, 28, 3, 3, .8); E('crab', 341.4, 27, { range: 40 });
+  // -- One flat minute before the foreman
+  B.cp(348.4, 27); B.item('health', 346, 27); B.crate(344.6, 27); B.deco('lamp', 344, 29); B.deco('lamp', 351, 29); B.deco('crane', 341.4, 29, { h: 12, flip: true }); B.deco('crane', 334, 29, { h: 9 }); B.deco('buoy', 352, 29);
+  // Two left behind in the first act: one by the empty parking bay, one at the stern of a ship that never sailed.
+  B.breath(.6, 25, 'A PARKING ATTENDANT', 'Nobody steals a diving suit. Leave the chain off.');
+  B.breath(109.4, 11.6, 'THE SHIP’S LOOKOUT', 'Land ho. Yes. Same land.');
+  // The locals’ own furniture.
+  B.prop(255, 29, 1); B.prop(275, 12, 2); B.prop(316, 29, 2); B.prop(325, 21, 3);
 }
 
 /* ------------------------------------------------------------------ 02 THE INFLATABLE FORTRESS */
 function fortress() {
   const A = 166, Z = 130;          // the second act begins at column A and is Z columns long; the arena follows it
   const B = builder(2, 195 + Z, 62), { T, R, C, BK, deck, E } = B;
-  B.cuts(10,35,80,106, A, 242, A + Z + 3);
+  B.cuts(10,35,80,106, A, 245, A + Z + 3);
   // -- Visitor Processing
   T(0, 54, 'F9 O3 F5 S-3 F7 O3 S-4 F9');
   B.start(3, 48); B.sign(6, 48, 'YOUR SAFETY\nIS NOT OPTIONAL.');
@@ -1191,17 +1270,91 @@ function fortress() {
   return B.done();
 }
 
-/* Second act of the fortress. Everything between column A and the arena at A + Z, joining row 14 at both ends. */
+/* Second act of the fortress. Everything between column A and the arena at A + Z, joining row 14 at both ends.
+   The anthem keeps a bar of 3.2 seconds. Gold cushions (group 0) take the first half and blue ones answer. The leaking
+   valves pulse in the same two halves, so one audible beat covers the whole act. */
 function fortressAct(B, A, Z) {
-  const { T, R, C, BK, deck, E } = B;
-  T(A, 14, 'F' + Z);
+  const { T, R, C, BK, deck, E } = B, bar = 3.2;
+  // -- The Morning Rehearsal: two pairs of cushions over safe ground, one above the other, then a pair over a gap
+  T(A, 14, 'F17 G9 F3 O3 F5'); B.pit(183, 192, 18);
+  B.area(166, 'THE MORNING REHEARSAL', 'All citizens will stand still. The floor will not.', 0, 22);
+  B.sign(167.4, 14, 'STAND STILL.\nIT CAN TELL.');
+  B.hint(172, 'The cushions inflate in turn. Hop when the outline swells.', 'Gold plays first. Blue answers.', 0, 22);
+  B.radio(170, [['DRYDOCK', 'All rise for the anthem. Those already risen will sit down and rise again.'], ['ADA', 'The floor is taking part. I suggest you move when it does.']], 0, 22);
+  // a conductor's podium bobs once a bar wherever a new tune starts
+  B.mover(170.2, 12.2, 3, { ay: .8, speed: Math.PI * 2 / bar }); B.beat(174.6, 9.8, 3, 0); B.beat(178.6, 7.8, 3, 1); B.arc(171.2, 10.6, 6, 9, 1.4);
+  deck(169, 7, 2); B.breath(167, 5.2, 'SECOND TUBA', 'It isn’t stuck. I live like this now.');
+  B.beat(172.4, 4.8, 2.8, 0); B.beat(176.8, 3.8, 2.8, 1); B.tags(172.9, 3.6, 2); B.tags(177.3, 2.6, 2);
+  B.trail(172, 180, 13, 2); E('guard', 179, 14, { range: 80 });
+  B.beat(183.8, 14, 3, 0); B.beat(188.2, 14, 3, 1); B.arc(183, 12.6, 6, 8, 1.6);
+  // the royal box: the same tune an octave higher, and a drone who has noticed
+  deck(182, 6, 3); B.beat(186.2, 5.6, 2.7, 0); B.beat(190, 5, 2.7, 1); deck(194, 6, 4); B.arc(182.5, 4.8, 7, 11, 1.3); B.item('pressure', 196, 5); E('buoy', 199.6, 3);
+  E('guard', 199.5, 14, { range: 60 }); B.arc(194, 12, 5, 4, 2.6); B.cp(201.5, 14);
+  B.deco('lamp', 175.6, 14); B.deco('flag', 178, 14); B.deco('lamp', 181.8, 14); B.deco('flag', 193.4, 14); B.deco('lamp', 200.4, 14);
+  // -- The Inflatable Organ: down the low pipe, along the pedals, up on the beat, back through the leaks, up the high pipes
+  R(203, 0, 45, 62); BK(203, 0, 45, 62);
+  C(203, 10, 3, 4); C(206, 8, 7, 30); C(203, 35, 3, 3);                       // door, low pipe, and a nook behind the landing
+  R(210, 20, 3, 1, 'o'); R(206, 26, 3, 1, 'o'); R(210, 32, 3, 1, 'o');        // soft landings
+  C(213, 29, 22, 9); C(219, 38, 4, 24); C(225, 38, 4, 24); C(231, 38, 3, 24); // pedal hall and its pits
+  R(223, 37, 2, 1, 'o'); R(229, 36, 2, 2); R(229, 36, 2, 1, 'o');
+  C(235, 20, 11, 18);                                                         // call and response
+  C(215, 19, 20, 7); C(225, 26, 7, 3);                                        // the leaking gallery, over the pits
+  C(215, 5, 33, 9); C(215, 14, 9, 5);                                         // the high pipes and the way out
+  B.pit(219, 223, 43); B.pit(225, 229, 43); B.pit(231, 234, 43);
+  B.area(204, 'THE INFLATABLE ORGAN', 'Four hundred pipes. One of them is Trevor.', 21, 40);
+  B.arrow(211, 16.4, 1); B.tags(207.5, 17, 4, 0, 1.5); B.tags(211, 30.6, 1); B.tags(207.5, 30, 3, 0, 1.6);
+  B.breath(203.8, 36.4, 'TREVOR, A PIPE', 'It’s steady work, honestly. You just go “oooo”.');
+  B.arrow(214, 34, 0); B.cp(215.5, 38);
+  B.radio(214, [['DOT', 'The organ runs on whatever people had left in them. Sighs, mostly.'], ['CLAX', 'I think I just walked through somebody’s Monday.']], 29, 38.5);
+  // pedals: cushions between the pipes, or bounce off a pipe to the line above
+  B.mover(216.5, 36.9, 2.3, { ay: .7, speed: Math.PI * 2 / bar }); B.beat(219.6, 38, 2.8, 0); B.beat(225.6, 37.2, 2.8, 1); B.arc(219.5, 36.4, 3, 3, 1); B.arc(225.5, 35.4, 3, 3, 1); B.arc(231, 34.6, 3, 3, .8);
+  deck(226, 32, 3); B.tags(226, 31, 3); B.beat(231.4, 31.6, 2.6, 1); B.tags(231.7, 30.6, 2);
+  E('guard', 242.6, 38, { range: 70 });
+  B.arrow(240, 36, -1); B.beat(236, 35.6, 3, 0); B.beat(241, 33.2, 3, 1); deck(243, 31, 3); B.beat(236, 30.8, 3, 0); B.beat(241, 28.4, 3, 1); B.beat(235.6, 26, 3, 0);
+  for (const [c, r] of [[236.5, 34.4], [241.5, 32], [236.5, 29.6], [241.5, 27.2]]) B.tags(c, r, 2);
+  B.arrow(233, 22.6, 2); B.flow(225, 20, 7, 8, { vx: 2.2, period: bar });
+  B.beat(229, 26, 2.6, 1); B.beat(225.5, 26, 2.6, 0); B.arc(225, 24.6, 5, 6, 1.2); E('guard', 218.6, 26, { range: 70 });
+  B.hint(234, 'The valves leak in time with the band.', 'Let one push you. Wait out the other.', 18, 27);
+  B.flow(220.7, 18, 3.3, 8, { vy: -9.5, period: bar, pulse: true }); B.flow(215, 11, 3.3, 15, { vy: -9.5, period: bar, phase: .5, pulse: true });
+  deck(218, 19, 3); B.beat(218.2, 14, 2.7, 0); B.arrow(219.6, 23, -1); B.tags(222, 24, 4, 0, -1.6); B.tags(216, 18, 4, 0, -1.6);
+  B.breath(216, 6.6, 'A PIANO TUNER', 'Play it again. Now play it again, but sorry.');
+  for (const [c, r] of [[216, 31.4], [228, 23], [240, 23.6], [240, 28.8], [228, 7.8], [240, 10.6]]) B.deco('window', c, r);
+  B.deco('lamp', 214, 38); B.deco('flag', 234.6, 38); B.deco('lamp', 244.6, 38); B.deco('flag', 241, 14); B.deco('lamp', 246.4, 14);
+  // the treble pipes climb to a gallery, or walk out past the choir
+  B.cp(225.5, 14); R(228, 13, 2, 1); R(231, 12, 2, 2); R(234, 11, 2, 3); for (const [c, r] of [[228, 13], [231, 12], [234, 11]]) R(c, r, 2, 1, 'o');
+  deck(238, 8, 4); B.tags(238, 7, 4); B.arc(228.5, 10, 4, 6, -.1); E('warden', 239, 14, { range: 100 }); E('guard', 244.4, 14, { range: 90 }); B.crate(237, 14); B.item('pressure', 242, 14); B.trail(238, 241, 12, 1.5);
+  // -- The Drill Square: the parade of balloons, by whale, by float or on foot
+  T(248, 14, 'F7 D6 F2'); T(273, 20, 'F3'); T(279, 20, 'F3'); T(282, 14, 'F14'); B.pit(263, 273, 24); B.pit(276, 279, 24);
+  B.area(242, 'THE DRILL SQUARE', 'Today’s parade marks the absence of last year’s parade.', 0, 24);
+  B.cp(249.5, 14); B.whale(252.5, 13.8, [[258.5, 9.4, -.5], [265, 15.8, .7], [270.5, 15.4, -.9], [276.8, 8, -.6], [281, 8.6, 1], [285, 11.8]]);
+  B.hint(251, 'Land on Hiccup to join the parade.', 'Or take the drill square on foot.', 0, 22);
+  B.radio(232, [['DRYDOCK', 'I shall conduct. Ducks left, cannon right. And… gently.']], 0, 14.5);
+  B.radio(256, [['DRYDOCK', 'Too fast. That is TOO FAST. From the top! No. From before the top!'], ['HICCUP', '“Slower, Gerald. The cat’s still on it.”']], 0, 26);
+  B.mover(257, 12.4, 3.4, { ax: .8, ay: 1.1, speed: .98 }); B.mover(263.4, 11, 3.4, { ay: 1.4, speed: .98, phase: 2 }); B.mover(269.4, 10.4, 3.4, { ay: 1.4, speed: .98, phase: 4 }); B.mover(275.4, 11.6, 3.4, { ax: .8, ay: 1, speed: .98, phase: 1 });
+  B.mover(260, 5.8, 2.6, { ay: .8, speed: .98, phase: 5 }); B.mover(266.6, 5.4, 2.8, { ay: .8, speed: .98, phase: 3 }); B.mover(273, 5.2, 2.6, { ay: .8, speed: .98 });
+  B.breath(274, 2.2, 'A MAN HOLDING ONE BALLOON', 'I’m not floating off. I’m just tall today.');
+  B.arc(259, 9.4, 8, 19, 1.8); E('buoy', 261, 8.2); E('torpedo', 270, 14.6); E('buoy', 279, 6.8);
+  B.trail(255, 262, 12, 1.4); E('guard', 261.6, 20, { range: 60 }); B.deco('banner', 258.8, 16.2, { text: 'EYES RIGHT. FLOOR LEFT.' });
+  B.beat(263.8, 20, 2.7, 0); B.beat(267.1, 19.2, 2.7, 1); B.beat(270.2, 19.6, 2.4, 0); B.arc(263.5, 18.4, 6, 9, 1.4);
+  B.spring(273.6, 20, -1250); B.crate(275.2, 20); E('turret', 280.4, 20); B.beat(277, 17.8, 2.4, 0); B.beat(279, 15.7, 2.2, 1); B.tags(277.6, 16.6, 1); B.tags(279.7, 14.4, 1);
+  C(282, 17, 3, 3); B.breath(283.6, 18.6, 'THIRD ROW, AISLE SEAT', 'He always looks for me at this bit. Wait for it.');
+  B.deco('flag', 262.6, 20); B.deco('lamp', 254.6, 14); B.deco('flag', 282.6, 14);
+  // -- The Bandstand
+  B.area(285, 'THE BANDSTAND', 'Please applaud with your hands at your sides.', 0, 20);
+  B.crate(284, 14); B.item('health', 288, 14); B.cp(290.5, 14); B.trail(283, 286, 12, 1.5);
+  B.deco('tent', 287, 14, { s: 1.05 }); B.deco('lamp', 292.6, 14); B.deco('flag', 294, 14);
+  // two loose breaths from the first act
+  B.breath(78.4, 34.6, 'WINDOW SIX', 'Take a seat, sir. No, that’s a painting of a seat.');
+  B.breath(100, 10.7, 'A ROOFER', 'I’ll be down in a minute. You should see this sunset.');
+  // The locals’ own furniture.
+  B.prop(173, 14, 2); B.prop(179, 14, 3); B.prop(196, 14, 2); B.prop(209, 38, 1); B.prop(240, 38, 1); B.prop(220, 26, 3);
 }
 
 /* ------------------------------------------------------------------ 03 PRESSURE TRENCH CARNIVAL */
 function carnival() {
-  const A = 184, Z = 150;          // the second act begins at column A and is Z columns long; the arena follows it
+  const A = 184, Z = 160;          // the second act begins at column A and is Z columns long; the arena follows it
   const B = builder(5, 213 + Z, 60), { T, R, C, BK, deck, E } = B;
-  B.cuts(10,48,114,150, A, 292, A + Z + 3);
+  B.cuts(10,48,114,150, A, 302, A + Z + 3);
   // -- The Midway
   T(0, 16, 'F12 G3 F6 G4 F9 G6 F8');
   B.start(3, 10); B.sign(6, 10, 'EVERY PRIZE\nIS A LIABILITY.');
@@ -1290,14 +1443,90 @@ function carnival() {
 /* Second act of the carnival. Everything between column A and the arena at A + Z, joining row 26 at both ends. */
 function carnivalAct(B, A, Z) {
   const { T, R, C, BK, deck, E } = B;
-  T(A, 26, 'F' + Z);
+  // -- Accounts Receivable: down into the trench, under the stamps
+  T(A, 26, 'F6 D3 F5 D3 F8 G3 S3 F11 D3 F5');
+  B.area(185, 'ACCOUNTS RECEIVABLE', 'Everything anybody owes, kept in the damp.', 22, 60);
+  B.sign(185, 24, 'DEBTS THIS WAY.\nBRING A COAT.');
+  B.radio(187, [['REFUND', 'You have reached Accounts Receivable. Please hold. Hold anything.'], ['CLAX', 'What do I owe?'], ['ADA', 'One suit. And a bath.']], 22, 60);
+  B.dark(195, 231, .7, 24, 60);
+  B.press(195, 29, { phase: .1, word: 'OWED' }); B.crate(195, 28); E('carnival', 196.4, 27, { range: 70 });
+  B.hint(191.5, 'A stamp shivers before it drops.', 'Go as it lifts. It is nothing personal.', 24, 40);
+  B.belt(201, 32, 8, 3); B.press(204, 32, { phase: .55, word: 'OVERDUE' }); E('eel', 207, 31, { range: 100 });
+  B.belt(215, 35, 7, -2.5); B.press(218, 35, { phase: .2, word: 'STILL OWED' }); E('carnival', 221, 34, { range: 90 });
+  B.trail(187, 193, 24, 1.5); B.trail(197, 207, 27, 2); B.arc(208.5, 31.6, 4, 3.6, 1.2); B.trail(214, 227, 32, 2);
+  B.crate(222, 34); B.item('pressure', 212.5, 34); B.cp(229, 37);
+  // A ledge under the first belt, for anyone who looks before jumping.
+  B.pit(209, 212, 38); C(203, 34, 6, 2); B.breath(204, 35, 'A DEBT COLLECTOR', 'No, no, you keep it. Nobody’s ever offered me a biscuit before.');
+  // The staff gallery swings over the stamps and has its own express pipe.
+  deck(187, 23, 3); B.spring(188, 22, -1400); B.tags(188, 21, 4, 0, -1.2); deck(190, 18, 3);
+  B.radio(190, [['REFUND', 'You are in the staff gallery. Staff are not permitted to enjoy it either.']], 8, 18.5);
+  B.hook(196, 12.5); B.arc(193.5, 16.6, 5, 5, -1.2); B.crumble(199.6, 18, 2.4); B.crumble(203.6, 17, 2.4); B.tags(200, 16.9, 2); B.tags(204, 15.9, 2);
+  B.mover(207.4, 17.5, 3, { ax: 1.4, speed: 1.1 }); B.hook(213, 12, { ax: 1.3, speed: 1 }); B.arc(210.5, 16.2, 5, 5.5, -1.2); E('buoy', 203, 13.4); E('puffer', 212, 21.6);
+  deck(218, 18, 4); B.item('pressure', 218.5, 17);
+  B.tube([[221, 16.7], [225, 16.6], [227.4, 20.5], [225, 25.5], [226.4, 30], [228, 33]], { vx: 2.5, vy: -2, cargo: 'receipt' });
+  B.deco('bulbs', 184, 20.5, { w: 9, sag: 3 }); B.deco('flag', 193.4, 29); B.deco('lamp', 197.8, 28); B.deco('banner', 207.5, 27.6, { text: 'PLEASE OWE IN AN ORDERLY WAY' });
+  B.deco('tent', 213, 35, { s: .8, stall: true }); B.deco('bulbs', 209, 30, { w: 13, sag: 3 }); B.deco('lamp', 226.6, 37); B.deco('bulbs', 189, 15, { w: 14, sag: 3 }); B.deco('bulbs', 206, 14, { w: 15, sag: 3 });
+
+  // -- Compound Interest: the floor is only paid for on the beat
+  T(231, 42, 'F22'); R(231, 0, 33, 44); C(233, 25, 16, 17); C(231, 35, 2, 3); C(249, 30, 2, 3); BK(231, 21, 20, 21);
+  B.area(223, 'COMPOUND INTEREST', 'It goes up every bar. So must you.', 24, 60);
+  B.hint(232, 'Yellow and blue take turns.', 'The next one swells just before it holds.', 24, 60);
+  B.dark(231, 251, .74, 20, 60);
+  B.beat(233.7, 38, 2.6, 0); B.beat(237.2, 37, 2.4, 1); deck(240, 36, 2); B.beat(242.9, 34.8, 2.4, 0); B.beat(245.9, 33.6, 2.4, 1);
+  B.tags(234.5, 37.1, 2); B.tags(237.9, 36.1, 2); B.tag(240.5, 35.1); B.tags(243.6, 33.8, 2); B.tags(246.5, 32.6, 2);
+  // The upper gallery pays better and lets out through the raffle prize.
+  B.beat(236.6, 33.4, 2.4, 0); B.beat(233.7, 31, 2.4, 1); deck(236, 28, 3); B.beat(240.2, 28, 2.4, 0); deck(244, 28, 4);
+  B.tags(237, 32.4, 2); B.tags(234, 29.8, 2); B.tags(236, 27.1, 3); B.tags(240.5, 27.1, 2); B.tags(244, 27.1, 2); B.item('health', 247, 27); E('eel', 245.4, 27, { range: 60 });
+  C(249, 24, 4, 3); B.breath(249.7, 25.8, 'A RAFFLE WINNER', 'It’s no good, Norman. Either the ham goes or we do.');
+  // Missed the beat? The cellar has a spring, and a barber.
+  B.spring(234, 41, -1180); B.tags(237, 41.1, 4, 2); E('carnival', 243, 41); B.crate(247, 41); B.item('pressure', 246, 41);
+  C(228, 40, 5, 2); B.breath(229, 41, 'THE BEARDED LADY’S BARBER', 'Just a little off the… No, madam, I have not seen your budgerigar.');
+  E('buoy', 246.6, 38); B.arrow(249.9, 31.4);
+  B.deco('bulbs', 233, 25.3, { w: 16, sag: 1 }); B.deco('window', 240, 39.4);
+
+  // -- The Grace Period: a lung, shared by everybody still in the queue
+  C(253, 23, 8, 21); T(253, 43, 'D1 F6 U1 F3'); C(251, 30, 2, 3); C(261, 27, 3, 3); BK(251, 21, 13, 23);
+  B.area(250, 'THE GRACE PERIOD', 'It breathes out. That is your turn.', 24, 60);
+  B.dark(251, 264, .7, 20, 60);
+  B.flow(253, 25, 8, 19, { vy: -8.5, period: 5 }); E('puffer', 256.5, 41.4);
+  B.item('health', 257, 42); B.tags(254.4, 42.6, 2); B.arc(253.4, 31, 6, 6, 3); B.tags(251.4, 25.8, 2); B.tags(256.5, 33, 4, 0, 1.6);
+  B.radio(253, [['REFUND', 'One balance is long overdue. It left a lamp on for you.'], ['CLAX', 'Well, that’s thoughtful.'], ['ADA', 'Clax. That is not a lamp.']], 20, 60);
+  B.tube([[263, 28.6], [266.6, 28.6], [269, 31.4], [267.2, 34.6], [270, 38]], { vx: 2, vy: 2, cargo: 'mail' });
+
+  // -- The Overdue Balance: out of the trench with something behind
+  T(264, 44, 'F16 G8 S-2 F6 S-4 F6 G9 S-3 F11');
+  B.dark(264, 319, .8, 20, 60);
+  B.deco('tent', 266.6, 44, { house: true, s: .95 }); B.cp(273, 43); B.item('pressure', 275, 43); B.tags(265.4, 43.1, 3);
+  B.chase(277, 323, { art: ['iou', 'receipt', 'iou'], lead: 'collector', size: 380, name: 'THE OVERDUE BALANCE', sub: 'It has your forwarding address.', end: 'WRITTEN OFF' });
+  B.trail(277, 280, 42, 1.2); B.crumble(280.1, 44, 2.6); deck(284, 43, 3); B.pit(280, 288, 47); B.arc(281, 42.4, 6, 6, 1.4);
+  B.spring(292.4, 41, -1200, 470, .3); B.tags(288, 41.1, 3); B.arc(292, 38.4, 3, 1.4, 1.6);
+  B.tags(296, 37.1, 3); B.pit(300, 309, 45); B.crumble(301.2, 37.4, 2.6); deck(305, 36, 3); B.arc(300.6, 35.4, 6, 7, 1);
+  B.hook(304.6, 30.2); deck(310, 32, 5); B.arc(302.4, 32.4, 4, 5, -.9); B.tags(310, 31.1, 5); B.tags(311, 30, 3);
+  B.belt(310, 35, 8, 3); B.trail(310, 317, 33, 2);
+  B.tube([[318.6, 33.7], [321, 33.4], [322.4, 30], [321, 26.6], [323, 23.2]], { vx: 6, vy: -8, cargo: 'bubble' });
+  B.deco('bulbs', 271, 38, { w: 11, sag: 3 }); B.deco('lamp', 289, 41); B.deco('bulbs', 287, 35.4, { w: 13, sag: 3 }); B.deco('lamp', 298.6, 37); B.deco('banner', 294, 33.6, { text: 'FINAL NOTICE' });
+  B.deco('bulbs', 300, 28.4, { w: 11, sag: 3 }); B.deco('lamp', 309.6, 34); B.deco('bulbs', 310, 26, { w: 9, sag: 2 });
+
+  // -- After Hours: one slow car, so there is time to say it
+  T(320, 26, 'F9 G11 F' + (A + Z - 340)); B.pit(329, 340, 30); B.mover(332.7, 26, 3.6, { ax: 3.2, speed: .5 });
+  B.area(324, 'AFTER HOURS', 'The fair is quiet up here. It is counting.', 0, 30);
+  B.radio(323.6, [['CLAX', 'ADA? If I don’t come back, tell Hiccup he was never luggage.'], ['ADA', 'He is right behind you.'], ['HICCUP', '“Take my coat, love. I’m not cold.”']], 0, 30);
+  B.whale(324, 25.8); B.arc(324.4, 22.6, 4, 4, 1); B.arc(330, 23.8, 6, 9, 1); B.cp(340, 25);
+  deck(315, 23, 3); B.breath(315.6, 21.6, 'A GIRL ON A PAINTED HORSE', 'Once more round. Then you can tell me why you packed my bear.');
+  B.deco('tent', 326.6, 26, { s: .95 }); B.deco('lamp', 328.5, 25); B.deco('lamp', 342.4, 25); B.deco('bulbs', 323, 19.6, { w: 20, sag: 4 });
+
+  // Two breaths got away before the wheel.
+  B.breath(43, 6.2, 'THE SWORD SWALLOWER', 'Ask me again in a minute, dear. I’ve got my mouth full.');
+  B.breath(147, 24.7, 'THE CANNONBALL’S WIFE', 'If you must leave me, Gerald, use the door like everybody else.');
+  // The locals’ own furniture.
+  B.prop(240, 42, 1); B.prop(256, 44, 2); B.prop(266, 44, 2); B.prop(327, 26, 3);
 }
 
 /* ------------------------------------------------------------------ 02 THE DUTY CANAL (yard → fortress) */
 function canal() {
-  const A = 202, Z = 130;          // the second act begins at column A and is Z columns long; the arena follows it
+  const A = 202, Z = 160;          // the second act begins at column A and is Z columns long; the arena follows it
   const B = builder(1, 231 + Z, 40), { T, R, C, BK, deck, E } = B;
-  B.cuts(10,46,100,138, A, 296, A + Z + 3);
+  B.cuts(10,46,100,138, A, 312, A + Z + 3);
   // -- The Towpath
   T(0, 28, 'F14 G4 F5 G4 F7 U1 F6 D1 F6');
   B.start(3, 22); B.sign(6, 22, 'ALL GOODS MUST\nBE DECLARED.');
@@ -1389,14 +1618,103 @@ function canal() {
 /* Second act of the canal. Everything between column A and the arena at A + Z, joining row 25 at both ends. */
 function canalAct(B, A, Z) {
   const { T, R, C, BK, deck, E } = B;
-  T(A, 25, 'F' + Z);
+  // Two loose breaths from the first act: over the water by Barnaby's deck, and on the roof of the customs shed
+  B.breath(58.4, 20.6, 'A FERRY PASSENGER', 'I’ll get the next one. You go on. I can see you from here.');
+  B.breath(105, 11.8, 'A LOCK-KEEPER', 'And that, officer, is why I keep the goose in the safe.');
+  // -- The Sluices: a tail current with nothing in it to hit
+  T(A, 25, 'F5 d2 F4 u2 F4 G7 F11 G3 F10');
+  B.pit(223, 230, 28); B.pit(241, 244, 28);
+  B.area(204, 'THE SLUICES', 'The current is metered. Please flow responsibly.');
+  B.sign(205, 22, 'EXPRESS LANE.\nNO FLOATING.');
+  B.radio(204, [['DOT', 'Feel that? Slick has started renting out the current. This is the fast lane.'], ['CLAX', 'I’m only borrowing it. He can have it back at the bottom.']]);
+  // Over each bank before a gap the current only catches fliers, so a fall never puts Clax back in its way.
+  BK(206, 16, 39, 12); BK(207, 24, 37, 4, ' '); B.deco('pipe', 206, 17, { w: 25 }); B.deco('pipe', 232, 19.4, { w: 13 });
+  B.flow(207, 17, 12, 10, { vx: 4.5 }); B.flow(219, 17, 4, 6.6, { vx: 4.5 }); B.flow(223, 17, 8, 10.7, { vx: 4.5 });
+  B.trail(207, 218, 23, 1.6); B.arc(221, 23.6, 6, 10, 2.4);
+  // The overtaking lane: every deck is a longer jump than it looks
+  deck(209, 22, 3); deck(217, 20, 3); deck(226, 19, 3); deck(235, 18, 4);
+  B.tags(209.5, 21.1, 2); B.arc(212.5, 20.4, 4, 4, 1.8); B.arc(220.5, 18.6, 5, 5, 1.6); B.arc(229.5, 17.4, 5, 5, 1.5); B.item('pressure', 237.4, 17);
+  B.breath(229, 13.6, 'A HARBOR PILOT', 'No, left. Your OTHER left. Well, now it’s a restaurant.');
+  // The head current: a dash goes straight through it
+  B.flow(233, 19.4, 11, 6.5, { vx: -4.6 });
+  B.hint(230, 'The current is against you. DASH.', 'Or JUMP twice, keep holding and drift across.', 20, 26);
+  B.tags(234, 24.2, 4, 1.8); B.arc(241.5, 23.5, 4, 3, 1); B.crate(236, 23); B.crate(239, 23);
+  E('crab', 236, 16, { range: 50 }); E('buoy', 235.4, 21.4); E('crab', 247, 23, { range: 45 });
+  B.cp(249.5, 23); B.item('health', 248.2, 23);
+  B.deco('lamp', 203.6, 25); B.deco('lamp', 222.4, 25); B.deco('crane', 231, 25, { h: 11 }); B.deco('buoy', 245, 25); B.deco('chain', 227.5, 9, { len: 9 }); B.deco('chain', 237, 9, { len: 8 });
+  // -- The Toll Gantries: jets, chained like lifts
+  T(254, 17, 'F5'); T(267, 24, 'F4'); T(278, 25, 'F2'); C(255, 22, 4, 3); BK(255, 22, 4, 3, 'v');
+  B.pit(259, 267, 27.5); B.pit(271, 278, 27.5);
+  B.flow(251, 16, 3, 9, { vy: -9 }); B.tags(252, 23.4, 4, 0, -2);
+  B.hint(247.6, 'Step into the jet. Steer out at the top.', 'Falling back in is allowed.', 18, 26);
+  B.area(253, 'THE TOLL GANTRIES', 'Up is extra.', 0, 20);
+  B.radio(255, [['SLICK', 'Vertical water is a luxury item! That is eleven pence an inch!'], ['CLAX', 'I’m four inches. Here’s a button.']], 0, 20);
+  deck(248, 14, 2); B.tag(249.4, 15.4); B.breath(248.4, 12.6, 'A PIANO MOVER', 'It floats. I told him it floats. Give it a minute.');
+  E('crab', 256.5, 15, { range: 50 });
+  deck(259, 21, 5); B.flow(261, 11, 3, 10, { vy: -9 }); B.tags(262, 19, 4, 0, -2);
+  deck(265, 12, 4); B.tags(265.5, 11.1, 3); E('buoy', 266.6, 7.8);
+  deck(269, 15, 4); B.flow(270, 6, 3, 9, { vy: -9, period: 3.6, pulse: true }); B.tags(271, 13, 4, 0, -2);
+  deck(274, 7, 4); B.tags(274, 6.1, 2); B.item('pressure', 276.8, 5); B.crumble(279.4, 10, 2.6); B.crumble(283.6, 13.6, 2.6); B.arc(278, 7.4, 5, 7, -2.6);
+  // Below, the unpaid route: an islet with an opinion and two barges
+  B.mover(261.4, 25, 3, { ax: 1.2, speed: .9 }); B.mover(272.6, 25.2, 3.6, { ax: .9, speed: .9, phase: 2 });
+  E('turret', 269.6, 22); B.arc(264, 21.4, 4, 3, .8); B.arc(271.4, 22.6, 5, 5.8, 1.2);
+  B.breath(256, 23.6, 'A TEAPOT’S TENANT', 'We don’t let anyone pour. Not since my husband.'); B.tag(259.5, 23.6);
+  B.deco('banner', 254.2, 11.4, { text: 'TOLL: ONE BUBBLE' }); B.deco('chain', 265.4, 3, { len: 9 }); B.deco('chain', 268.6, 3, { len: 9 }); B.deco('chain', 274.4, 0, { len: 7 }); B.deco('chain', 277.6, 0, { len: 7 });
+  B.deco('flag', 258.4, 17); B.deco('lamp', 257.8, 25); B.deco('crane', 268, 24, { h: 12 }); B.deco('lamp', 278.6, 25);
+  // -- The Culvert: the tide in here turns
+  R(280, 18, 21, 22); BK(280, 18, 21, 14);
+  C(280, 22, 2, 3); C(282, 20, 10, 5); C(284, 25, 6, 15); C(292, 20, 3, 11); C(292, 18, 3, 2); C(295, 28, 6, 3);
+  B.pit(284, 290, 28);
+  B.area(279, 'THE CULVERT', 'The tide in here has two employers.', 19, 32);
+  B.hint(278.4, 'The arrows turn. Jump when they point your way.', 'Or take the barge. It goes where the water goes.', 22, 26);
+  B.flow(284, 20, 6, 4, { vx: 4.6, period: 5.6 }); B.mover(285.7, 25.6, 2.6, { ax: .8, speed: Math.PI / 2.8, phase: -Math.PI / 2 });
+  B.arc(283.5, 23, 5, 6, 1.2);
+  deck(292, 28, 2); B.tags(293, 21.6, 4, 0, 2); B.arrow(293.5, 26.5, 1);
+  B.item('pressure', 296, 29); B.cp(298, 29);
+  // The roof, for those who came by jet
+  E('eel', 286, 16, { range: 110 }); B.tags(281.4, 17.2, 5, 1.6); B.crate(290, 16); E('buoy', 289, 13); E('torpedo', 297, 16); B.arrow(293.5, 16.4, 1); B.tags(295.6, 17.2, 3);
+  B.deco('flag', 281, 18); B.deco('lamp', 283, 20, { hang: true }); B.deco('lamp', 298, 28, { hang: true }); B.deco('porthole', 291, 22.4);
+  // -- Lock Number Nine
+  R(299, 4, 2, 24); R(299, 31, 19, 9); R(316, 11, 2, 21); BK(301, 5, 15, 26);
+  C(299, 28, 2, 3); C(296, 22, 5, 3); BK(296, 22, 5, 3, 'v');
+  B.flood(301, 316, 32.6, 12.2, { wake: 303, speed: 1.45, name: 'LOCK FILLING!', sub: 'Climb. The paperwork says you are already wet.', end: 'HIGH AND MOSTLY DRY!' });
+  B.area(300, 'LOCK NUMBER NINE', 'Filling time: immediately.', 26, 32);
+  B.radio(303, [['SLICK', 'Stop the water! My officers are still filling in the form for it!'], ['ADA', 'Form nine. Question one, “Are you dry?” Question two has floated off.'], ['DOT', 'They’re standing on the filing cabinet. They’ve asked for a taller one.']], 8, 32);
+  B.flow(312, 24, 3, 7, { vy: -9 }); B.tags(313, 29.6, 3, 0, -2);
+  deck(304, 28, 3); deck(307, 25, 4);
+  B.flow(301, 20.5, 15, 3.6, { vx: -4 }); deck(301, 22, 5); B.arc(302, 21.2, 4, 7, -.5);
+  B.flow(301, 15.6, 2, 4.9, { vy: -9 });
+  deck(305, 20, 3);
+  B.flow(301, 12.6, 15, 4.6, { vx: 4 }); deck(311, 17, 5); B.arc(303.5, 15.4, 5, 7, .6);
+  B.flow(313, 10, 3, 2.6, { vy: -9 }); B.flow(313, 12.6, 3, 4.4, { vy: -9 });
+  B.hook(309.5, 18.6); B.hook(308.5, 12.6); B.tags(306, 18.6, 2, 0, -1.4); B.tags(309.6, 10.6, 3, 1.5, -.3);
+  E('buoy', 309, 8);
+  // -- The Overflow: downhill all the way to the arena
+  T(316, 11, 'F4 D4 d2 F2 u1 F3 G7 S1 F3 D6 d2 F' + (A + Z - 355));
+  B.pit(335, 342, 29);
+  // The officers, on their cabinet
+  C(318, 20, 6, 5); BK(318, 20, 6, 5, 'v'); deck(319, 23, 4); E('eel', 320, 21, { range: 40 }); E('eel', 321.6, 21, { range: 40 }); B.crate(319, 23); B.crate(320.2, 23); B.crate(321.6, 23); B.deco('lamp', 322.6, 20, { hang: true });
+  B.breath(297.2, 23.8, 'A CUSTOMS CADET', 'I’ve stamped my own hand, sir. Am I allowed to leave?');
+  B.deco('banner', 304.6, 26, { text: 'FORM 9: SUDDEN WATER' }); B.deco('lamp', 298.4, 22, { hang: true });
+  B.cp(316.8, 9);
+  B.area(319, 'THE OVERFLOW', 'All complaints are carried downstream.', 0, 24);
+  B.radio(318, [['ADA', 'We are now above the canal. The canal is about to notice.'], ['CLAX', 'Which way is down?'], ['ADA', 'All of them.']], 0, 14);
+  B.flow(320, 0, 12, 9, { vx: 4 }); B.flow(320, 9, 12, 9, { vx: 4 }); B.flow(332, 0, 3, 14.6, { vx: 4 }); B.flow(335, 0, 7, 14, { vx: 4 }); B.flow(335, 14, 7, 14.7, { vx: 4 }); B.flow(342, 4, 12, 10, { vx: 4 }); B.flow(342, 14, 12, 12, { vx: 4 });
+  B.trail(320, 333, 11.1, 1.4); B.arc(334.5, 14.4, 7, 8, 1.6); B.trail(343, 354, 15, 1.4);
+  deck(325, 11, 3); deck(331, 11, 3); B.tags(325, 10.1, 3); B.arc(328.2, 9.4, 3, 2.4, 1); B.tags(331.4, 10.1, 3);
+  B.hook(338.5, 9.6); B.breath(342.5, 8.6, 'A BATHTUB SAILOR', 'Day nine. I can still see the bathroom.');
+  E('crab', 332, 9, { range: 50 }); E('buoy', 349, 13.5);
+  B.whale(319, 10.8); for (const c of [323, 328.4, 333.6, 344, 349.6, 355]) B.deco('flag', c, 9); B.deco('crane', 332.4, 16, { h: 9 }); B.deco('lamp', 359.6, 25); B.deco('banner', 352, 18.4, { text: 'THANK YOU FOR FLOWING' });
+  B.cp(357, 23);
+  // The locals’ own furniture.
+  B.prop(212, 27, 2); B.prop(231, 25, 3); B.prop(256, 17, 1); B.prop(296, 18, 2);
 }
 
 /* ------------------------------------------------------------------ 04 THE UNRECORDED ARCHIVE (below the keep) */
 function archive() {
-  const A = 138, Z = 124;          // the second act begins at column A and is Z columns long; the arena follows it
+  const A = 138, Z = 156;          // the second act begins at column A and is Z columns long; the arena follows it
   const B = builder(3, 167 + Z, 52), { T, R, C, BK, deck, E } = B;
-  B.cuts(10,30,62,100, A, 216, A + Z + 3);
+  B.cuts(10,30,62,100, A, 232, A + Z + 3);
   // -- Records Reception
   T(0, 12, 'F16 O3 F6');
   B.start(3, 6); B.sign(6, 6, 'NOTHING HAPPENED\nHERE. SEE FILE.');
@@ -1473,14 +1791,86 @@ function archive() {
 /* Second act of the archive. Everything between column A and the arena at A + Z, joining row 40 at both ends. */
 function archiveAct(B, A, Z) {
   const { T, R, C, BK, deck, E } = B;
-  T(A, 40, 'F' + Z);
+  const post = (path, vx, vy, lock) => B.tube(path, { cargo: 'mail', vx, vy, lock });
+  // Two loose breaths in the first act: over the drop at the end of shelf A, and high above the book press.
+  B.breath(57.6, 8.4, 'A PIANO TUNER', 'That’s not the piano.');
+  B.breath(92, 28.4, 'A MAN HOLDING A LADDER', 'Take your time up there. I’m not going anywhere.');
+  T(138, 40, 'F10 S-6 F32');
+  // Every mouth stands against its wall or at the end of its shelf, so nobody can jump over the post and get stuck.
+  // -- The Post Room. One short tube over the counter, and a cellar for whatever fell behind it.
+  B.area(148, 'THE POST ROOM', 'Letters go in. Letters come out. Nobody asks what they saw.', 24, 34.5);
+  B.radio(140, [['ADA', 'Pneumatic post. You are within the weight limit, if you do not think about lunch.'], ['CLAX', 'I have never once not thought about lunch.']], 30, 46);
+  B.sign(143, 38, 'PLEASE POST\nYOURSELF.'); B.trail(139, 144.5, 37, 1.1); B.deco('lamp', 140, 38); B.deco('flag', 144.6, 38);
+  post([[147, 39], [146.4, 36.4], [147, 32.8], [149.2, 31], [151, 32]], 4, -4);
+  R(150, 24, 11, 1); BK(149, 25, 12, 9);
+  E('guard', 157, 32, { range: 80 }); B.crate(160.6, 32); deck(150, 30, 3); B.tags(150, 29.2, 3); deck(155, 28, 4); B.tags(155, 27.2, 4); E('buoy', 152.5, 27.6);
+  B.chute(153, 34, 4); C(150, 36, 10, 4); C(153, 35, 4, 1); BK(150, 36, 10, 4, 'v'); BK(153, 34, 4, 2, 'v');
+  B.breath(151, 38, 'A POSTMISTRESS', 'No, Gerald. The stamp goes on the letter. We have discussed your forehead.');
+  B.tags(153, 39.1, 3); B.item('health', 156.2, 38);
+  post([[159, 39], [160.4, 37.4], [159.8, 34.6], [158.4, 31.8]], 3, -7);
+  B.deco('window', 156, 31.6); B.deco('window', 156, 26.2); B.deco('banner', 152.7, 37.3, { text: 'ALL STAMPS PRE-LICKED' });
+  // -- Two Slots. The upper mouth is wrong, and worth it.
+  B.area(159, 'TWO SLOTS', 'One of them is correct. Both of them are polite.', 28, 34.5);
+  B.cp(166.1, 32); B.sign(168.8, 32, 'TWO SLOTS.\nBOTH REGRET IT.'); deck(170, 31, 4); B.tags(170, 30.2, 3); E('warden', 173, 32, { range: 100 });
+  post([[173, 30], [175.6, 28.6], [176.2, 25.6], [175, 23.2], [172.4, 23.4]], -5, -3);
+  R(163, 19, 12, 1); R(163, 27, 12, 1); BK(163, 20, 12, 7, 'v'); B.deco('banner', 165, 21.2, { text: 'RETURNS. NO RETURNS.' });
+  B.radio(164, [['ARCHIVIST', 'Shhh. Returned to sender. You appear to be the sender. We are as disappointed as you are.']], 19, 27.5);
+  B.breath(168, 25, 'A WRONG NUMBER', 'He’s not here, love. But go on, tell me anyway. How’s the knee?'); B.tags(165.5, 26.2, 5);
+  post([[164, 26], [161.8, 27.3], [161.4, 30.2], [163.2, 32.2]], 4, -4);
+  post([[179, 33], [178.3, 30.4], [178.7, 27.2], [179.6, 23.8], [182.4, 22.8], [184, 25], [184.6, 27.6]], 3, -3);
+  B.tags(174.6, 33.1, 3); B.deco('flag', 176.6, 32);
+  // -- The Sorting Hall. The public belt runs below. The gallery above is faster and is missing some of its floor.
+  R(180, 7, 36, 45); C(182, 9, 32, 11); C(182, 21, 32, 9); C(214, 27, 2, 3); BK(180, 7, 36, 23); C(200, 20, 3, 1); C(208, 20, 2, 1);
+  B.area(181, 'THE SORTING HALL', 'Everything is sorted into one pile. Then the pile is sorted.', 9, 31);
+  B.radio(184, [['ARCHIVIST', 'Left belt, never opened. Right belt, opened and regretted.']], 21, 31);
+  B.cp(186, 28); B.hint(188, 'Stamps rest between verdicts.', 'Let one lift, then run. The belts have opinions too.', 22, 31);
+  deck(187, 27, 3); B.tags(187, 26.2, 2);
+  post([[189, 26], [191.2, 25], [191.4, 21.6], [190.2, 17.9]], 4, -8);
+  B.belt(192, 30, 8, 3); B.press(196, 30, { w: 2.6, rise: 3.3, period: 3.4 }); B.crate(196.4, 28); B.belt(203, 30, 8, -2.5); B.press(206, 30, { w: 2.6, rise: 3.3, period: 3.4, phase: .5, word: 'LATE' });
+  B.tags(191, 29.1, 4, 1.1); B.tags(198.5, 29.1, 4); B.tags(204, 29.1, 3); B.tags(209, 29.1, 3); B.item('pressure', 202.4, 28);
+  E('guard', 200.6, 28, { range: 70 }); E('buoy', 201.5, 24.8); E('warden', 212, 28, { range: 60 });
+  E('guard', 185.6, 18, { range: 100 }); deck(182, 16, 3); B.breath(183, 14.7, 'A TAXIDERMIST', 'Not that one. That one’s my brother.');
+  B.belt(196, 20, 4, 5); B.press(197.6, 20, { w: 2.4, rise: 4.2, period: 3.4, phase: .3, word: 'NO' }); B.belt(203, 20, 5, 5);
+  B.hook(201, 14.6, { anchor: 9 }); B.tags(192.4, 19.1, 6, 1.2); B.arc(199.8, 17.6, 4, 3.4, 1.4); B.tags(203.5, 19.1, 4, 1.15); B.arc(207.8, 18.4, 3, 2.4, 1);
+  deck(204, 14, 4); B.tags(204, 13.2, 3); B.item('health', 207, 12); E('buoy', 206, 17.4); E('torpedo', 211.4, 15.6);
+  post([[213, 19], [213.4, 15.6], [215.6, 11], [219, 8], [223.5, 7.4]], 10, -4, .75);
+  for (const [c, r] of [[192, 12.4], [204, 11.2], [204, 17.6], [192, 24.2], [204, 23.2], [204, 27.4]]) B.deco('window', c, r);
+  B.deco('banner', 208.8, 24.6, { text: 'SORTED. RESENTED. RESORTED.' }); B.deco('banner', 186, 13.6, { text: 'NO BENDING. NO WEEPING.' }); B.sign(188, 7, 'ROOF. UNSORTED.'); B.tags(190, 6.1, 3); B.deco('banner', 208.8, 13.4, { text: 'FRAGILE. PLEASE THROW.' });
+  B.deco('lamp', 184.4, 18); B.deco('lamp', 191, 28);
+  // -- Express Post. Three tubes and nothing to hold on to. Surface mail walks.
+  T(216, 40, 'F30 U2 F4 G3 F5 S-6 F14 G3 F2 D5 S3 F' + (A + Z - 284));
+  B.area(209, 'EXPRESS POST', 'Delivered before it is written.', 26, 31);
+  B.chute(216, 30, 4); B.cp(216.7, 28); B.hint(216, 'Hands off. You are in the post.', 'Or hold ↓ and tap JUMP to go by surface mail.', 26, 31);
+  post([[219, 29], [221, 27.2], [221, 23], [221, 18.8], [222, 16], [224.4, 14.9], [226.8, 16], [227.6, 18.4], [226.4, 20.6], [224, 21.2], [221, 20.2], [218.9, 17.8], [218.8, 14.8], [220.9, 12.6], [225.5, 12.5]], 9, -7, .75);
+  for (const [c, r] of [[226.9, 11.8], [228.2, 12], [229.6, 12.9], [225.3, 7.25], [226.9, 8.1], [228.4, 9.7], [229.7, 11.5], [228, 22.5], [227, 22.6], [226, 23.2], [233.7, 34.4], [234.9, 34.9], [236.1, 36.1], [237.2, 37.9]]) B.tag(c, r);
+  post([[231, 14.4], [234.5, 15.6], [237, 18.6], [236, 22.4], [232.5, 23.8], [229, 23]], -8, -6, .75);
+  post([[225, 24.4], [224.2, 27.6], [225.4, 31.6], [228.6, 34.4], [232.4, 34.8]], 8, -5, .6);
+  deck(233, 11, 4); B.tags(233, 10.2, 3); B.item('pressure', 236, 9); B.deco('banner', 233, 7.8, { text: 'THINGS THAT FELL UP' });
+  C(210, 37, 6, 3); BK(210, 37, 6, 3, 'v'); B.breath(211, 38.4, 'A BRIDE’S MOTHER', 'If anyone objects, I have brought sandwiches and I can wait all day.'); B.tags(212.4, 39.1, 3, 1.3); B.crate(214.4, 38);
+  B.whale(220.4, 39.8); E('guard', 224, 38); B.vent(226.6, 38, .4); E('torpedo', 228, 37.6); E('warden', 232, 38, { range: 80 }); B.crate(235, 38); B.tags(221.6, 39.1, 7, 1.6); B.deco('lamp', 219, 38); B.deco('flag', 230, 38);
+  // -- The Forty-One, and everyone they have been writing to.
+  B.area(225, 'THE FORTY-ONE', 'Kept for sentimental reasons. Theirs.', 29, 41);
+  B.radio(211, [['ADA', 'The next shelf is yours. Forty-one rejection letters, first editions.'], ['CLAX', 'There are a lot more than forty-one.'], ['ADA', 'They have been writing to each other.']], 5, 41);
+  B.cp(239.4, 38); B.item('health', 237.6, 38); B.deco('lamp', 241, 38);
+  B.chase(243, 282, { speed: 6, art: ['mail', 'mail_flap', 'mail_bite'], lead: 'dear', name: 'DEAR CLAX,', sub: 'We regret to inform you. All of us. At once.', end: 'REJECTION DECLINED!' });
+  R(243, 27, 17, 1); BK(243, 28, 17, 12); B.deco('banner', 243.4, 32.8, { text: 'DO NOT RUN FROM THE MAIL' });
+  B.trail(243, 250, 36, 1.5); B.pit(252, 255, 41); B.arc(251, 36.8, 5, 4, 1.7); deck(247, 35, 3); B.tags(247, 34.2, 3); deck(252, 33, 3); B.tags(252, 32.2, 3); B.arc(255.4, 31.6, 4, 4, 1.4);
+  post([[259, 37], [257.6, 34], [258.6, 30.4], [261.4, 28.6], [264, 29.4]], 8, -3);
+  B.tags(256.6, 37.1, 2); R(262, 22, 12, 1); BK(262, 23, 12, 9); B.deco('banner', 268, 26.4, { text: 'KINDEST REGRETS' });
+  B.belt(266, 32, 5, 3); B.tags(266.5, 31.1, 5, 1.3); B.pit(274, 277, 35); B.arc(273, 30.8, 5, 4, 1.7); B.trail(278, 283, 29, 1.2);
+  // Under the stairs. The last letter is not a rejection.
+  C(278, 38, 6, 2); BK(278, 38, 6, 2, 'v'); B.breath(279, 38.8, 'A GIRL, WRITING HOME', '…and I’ll tell you the rest when I see you. Love, and then my name.');
+  B.radio(284, [['ADA', 'One of them was not for you. It begins: “Dear Bureau, we regret to inform you.”'], ['CLAX', 'Keep that one.']], 34, 41);
+  B.cp(288, 38); B.tags(284.6, 39.1, 3); B.deco('lamp', 286, 38); B.deco('flag', 290.4, 38);
+  // The locals’ own furniture.
+  B.prop(153, 24, 1); B.prop(165, 19, 2); B.prop(184, 20, 2); B.prop(220, 40, 3); B.prop(243, 40, 1); B.prop(265, 22, 1);
 }
 
 /* ------------------------------------------------------------------ 05 THE ADMISSION GATES (carnival approach) */
 function gates() {
-  const A = 153, Z = 126;          // the second act begins at column A and is Z columns long; the arena follows it
+  const A = 153, Z = 139;          // the second act begins at column A and is Z columns long; the arena follows it
   const B = builder(4, 182 + Z, 44), { T, R, C, BK, deck, E } = B;
-  B.cuts(10,56,96,123, A, 214, A + Z + 3);
+  B.cuts(10,56,96,123, A, 217, A + Z + 3);
   // -- The Back of the Line
   T(0, 30, 'F10 G3 F5 U2 F6 G4 F6 D2 F7 G5 F6');
   B.start(3, 24); B.sign(6, 24, 'THE LINE\nSTARTS HERE.');
@@ -1552,7 +1942,86 @@ function gates() {
 /* Second act of the gates. Everything between column A and the arena at A + Z, joining row 29 at both ends. */
 function gatesAct(B, A, Z) {
   const { T, R, C, BK, deck, E } = B;
-  T(A, 29, 'F' + Z);
+  // The whole queue breathes on one clock: out for half of every five seconds, in for the other half. Next door runs the
+  // opposite shift. Nobody has to stand in a current to wait for it, except where it can only lift.
+  const breath = 5, shift = { period: breath }, relief = { period: breath, phase: .5 };
+  // -- The Windpipe: one harmless corridor, then a gap with a cellar under it
+  T(153, 29, 'F18 G9 F42'); R(159, 21, 27, 4); BK(159, 25, 27, 4);
+  B.area(155, 'THE WINDPIPE', 'Four thousand people. They take turns.', 0, 36);
+  B.sign(156, 28, 'BREATHE IN\nTURN, PLEASE.');
+  B.radio(156, [['HICCUP', '“After you.” “No, after you.” “I really must insist.”'], ['DOT', 'That’s the queue! They’ve been in there so long they elected a mayor.'], ['CLAX', 'Of what?'], ['ADA', 'The middle.']]);
+  B.flow(159, 25, 12, 4, { vx: 3.5, ...shift }); B.flow(171, 25, 9, 4, { vx: 5, ...shift });
+  B.hint(162, 'Wait for the exhale, then JUMP.', 'Blue breath carries you. Orange breath takes you back.', 22, 31);
+  E('carnival', 166, 28, { range: 110 }); B.trail(160, 169, 25, 1.8); B.arc(171, 27.4, 6, 8.4, .8);
+  C(164, 32, 22, 4); R(171, 36, 9, 8); BK(164, 29, 22, 7);
+  B.flow(176, 28, 4, 8, { vy: -8, ...shift }); B.arrow(178.5, 33.5, -1);
+  B.tags(168.5, 35.2, 5, 1.6); B.tags(178, 32.4, 2, 0, -2); B.crate(166.5, 35); B.crate(174, 35); B.item('pressure', 184.6, 35); B.crate(183, 35);
+  B.breath(164.6, 34.8, 'THE MAYOR OF THE MIDDLE', 'I won by two votes. One in front, one behind.');
+  B.cp(183, 28);
+  // A blowhole in the roof
+  deck(153, 26, 3); deck(156, 23, 2); C(175, 21, 2, 4); B.flow(175, 11, 2, 14, { vy: -8, ...shift });
+  deck(178, 13, 4); deck(182, 13, 4); B.tags(156, 22.2, 2); B.trail(161, 173, 18, 2.4); B.tags(175.5, 19, 3, 0, -2.6); B.tags(179.6, 12.2, 4, 1.6);
+  E('puffer', 169.4, 17.2); E('eel', 166.4, 20, { range: 110 }); B.crate(163, 20); B.item('pressure', 180, 20);
+  B.deco('bulbs', 152, 20, { w: 8, sag: 3 }); B.deco('lamp', 158.3, 28); B.deco('tent', 162, 21, { s: .9, stall: true }); B.deco('bulbs', 160, 15.6, { w: 14, sag: 3 });
+  B.deco('flag', 173.6, 21); B.deco('tent', 181.6, 21, { s: .9 }); B.deco('bulbs', 160, 25.3, { w: 10, sag: .8 }); B.deco('window', 168.5, 26.6); B.deco('window', 180.5, 26.6);
+  B.deco('lamp', 169, 32, { hang: true }); B.deco('porthole', 168.5, 33.6); B.deco('bulbs', 180, 32.4, { w: 6, sag: .6 }); B.deco('window', 180.6, 34); B.deco('bulbs', 180, 25.3, { w: 10, sag: .8 });
+  // -- The Left Lung: ride the breath up one shaft, and let the next shift lower you down the other
+  BK(186, 4, 31, 25); R(186, 4, 31, 2);
+  R(186, 6, 2, 4); R(186, 13, 2, 12); R(215, 6, 2, 3); R(215, 13, 2, 12);
+  R(188, 9, 4, 1); R(188, 13, 4, 1); R(188, 20, 4, 1);
+  R(196, 13, 11, 1); R(196, 20, 11, 1); R(196, 21, 2, 8);
+  R(211, 13, 4, 1); R(211, 20, 4, 1); R(214, 14, 1, 6);
+  B.flow(192, 6, 4, 23, { vy: -7.5, ...shift }); B.flow(207, 6, 4, 23, { vy: -7.5, ...relief });
+  B.area(187, 'THE LEFT LUNG', 'Standing room only. Breathing room by appointment.', 0, 36);
+  B.hint(184, 'Stand in the shaft. The next breath lifts you.', 'Steer to step off. You can still JUMP on the way up.', 22, 36);
+  B.radio(189, [['BARKER', 'Section nine, breathe IN! Section ten, breathe OUT! Section eleven, you are at lunch!'], ['HICCUP', '“He says he’s rescuing us.” “In what ORDER, though?”']]);
+  E('eel', 189.5, 28, { range: 90 }); E('carnival', 202, 19); E('puffer', 201.5, 9.8); E('carnival', 212.6, 28, { range: 80 });
+  B.tags(194, 26, 4, 0, -2.2); B.tags(198, 19.2, 5, 1.7); B.tags(198, 12.2, 5, 1.7); B.tags(209, 24.6, 3, 0, 1.7); B.tags(189, 19.2, 2, 1.4); B.tags(212, 12.2, 2, 1.6);
+  B.item('health', 189, 8); B.item('health', 212.4, 19); B.crate(205, 19); B.crate(190.6, 12); B.arrow(196.6, 23.4, -1); B.arrow(209, 21.6, 1); B.arrow(213.4, 25.6, 0);
+  // The bunks of the night shift
+  deck(201, 26, 3); deck(198, 24, 3); B.tags(201.5, 25.2, 2, 1.2); B.crate(199, 28); B.item('pressure', 205, 28);
+  B.breath(198.8, 22.8, 'A BRIDE IN SECTION TWELVE', 'We’ll do the vows when we reach the window.');
+  for (const [c, r] of [[204.5, 10], [204.5, 17.6], [204.5, 25.4]]) B.deco('window', c, r);
+  for (const [c, r] of [[190, 21], [199.5, 14], [201.5, 21], [213, 21], [212.5, 14]]) B.deco('lamp', c, r, { hang: true });
+  B.deco('bulbs', 196, 6.4, { w: 11, sag: 1.4 }); B.deco('bulbs', 188, 25.4, { w: 8, sag: .8 }); B.deco('tent', 198.6, 20, { s: .8 }); B.deco('flag', 196.6, 13); B.deco('buoy', 206, 13);
+  // -- Shift Change: two long jumps on one breath, the second over a wheel that turns both ways
+  T(222, 29, 'G9 S-1 F3 G9 F2 U6 F4 S4 F29 D3 F5'); B.pit(222, 231, 32); B.pit(234, 243, 32); B.cp(219, 28);
+  B.area(211, 'SHIFT CHANGE', 'Everyone who breathed in this morning may now breathe out.', 0, 36);
+  B.radio(218, [['ADA', 'Mind the queue. They punish cutting in by looking at you. One man got nine minutes.'], ['CLAX', 'And?'], ['ADA', 'He moved to the back. By choice.']]);
+  B.flow(222, 0, 9, 27.6, { vx: 5, ...shift }); B.mover(225.1, 30.1, 2.8, { ay: 1, speed: Math.PI * 2 / breath, phase: Math.PI });
+  B.flow(232, 17, 4, 14, { vy: -9, ...shift }); B.flow(235, 0, 8, 18, { vx: 6, ...shift }); B.wheel(238.5, 24, 4, 6, Math.PI / breath, 2.4);
+  B.arc(222, 27.4, 5, 8.4, 2.6); B.tags(234, 25, 3, 0, -2.6); B.arc(235.6, 17.6, 5, 7.4, .4); E('puffer', 227, 20.2); E('eel', 248, 24, { range: 110 });
+  // The balconies above run on the same breath
+  deck(231, 13, 3); deck(243, 14, 4); B.arc(218.6, 10.2, 8, 12, 2); B.arc(234.6, 10.4, 7, 8, 1.8); B.item('health', 243.6, 13); B.tags(244.6, 13.2, 2); E('turret', 245.8, 13);
+  C(215, 17, 2, 3); B.breath(215.6, 18.8, 'SOMEONE HOLDING TWO PLACES', 'She only went to find a sandwich. She’ll be right back.');
+  B.deco('lamp', 218, 28); B.deco('bulbs', 217, 11, { w: 14, sag: 4 }); B.deco('flag', 232, 27); B.deco('bulbs', 233, 10, { w: 11, sag: 4 }); B.deco('lamp', 244.2, 27); B.deco('flag', 244, 13);
+  // -- The Main Bronchus: a held breath, and then the sneeze that did not come
+  R(251, 0, 34, 12); BK(251, 12, 34, 14); B.cp(252, 21); B.dark(249, 258, .6, 10, 24);
+  B.area(249, 'THE MAIN BRONCHUS', 'It has been about to sneeze since Thursday.', 0, 36);
+  B.radio(246, [['BARKER', 'Nobody breathe! We have a tickle in section four! Nobody LOOK at it!'], ['HICCUP', '“Ah…” “Ahh…”'], ['ADA', 'Four thousand people are holding one sneeze. It has decided not to come.']]);
+  B.hint(247, 'They are all holding it. When it goes, hold RIGHT.', 'If you drop out, the springs throw you back in.', 0, 28);
+  const sneeze = i => ({ period: 6, pulse: true, phase: -.05 * i });
+  B.flow(253, 12, 5, 10, { vx: 4, vy: -5, ...sneeze(0) }); B.flow(258, 12, 6, 10, { vx: 9, vy: -1, ...sneeze(1) }); B.flow(264, 12, 4, 10, { vx: 9, vy: 0, ...sneeze(2) });
+  B.flow(268, 12, 8, 10, { vx: 9, vy: -10, ...sneeze(3) }); B.flow(276, 12, 6, 10, { vx: 8, vy: -3, ...sneeze(4) });
+  B.tags(255.6, 19.2, 2, 1.4, -.7); B.tags(258.8, 17.5, 4, 1.7, -.04); B.arc(265.6, 17.5, 6, 10, -1.7); B.tags(277.4, 16.2, 4, 1.8, -.36);
+  B.hook(261, 15, { anchor: 12 }); B.hook(267, 15, { anchor: 12 }); B.hook(277, 14.4, { anchor: 12 });
+  C(270, 6, 2, 6); C(272, 6, 4, 3); B.flow(270, 6, 2, 6, { vy: -9, ...sneeze(3) }); B.breath(274.6, 7.8, 'A TENOR, MID-NOTE', 'Don’t clap yet.');
+  // Ticket alley, for anyone who breathes at the wrong moment
+  C(251, 23, 4, 3); B.breath(251.6, 24.7, 'A MAN WHO REACHED THE FRONT', 'Oh. I thought this was for the bus.');
+  B.spring(260, 25, -1260); B.spring(268.6, 25, -1260); B.spring(278, 25, -1260); E('carnival', 264, 25, { range: 120 }); E('turret', 270.4, 25); E('eel', 274, 25, { range: 100 });
+  B.trail(262, 276, 23, 2.4); B.crate(266.6, 25); B.crate(276, 25); B.item('pressure', 280.4, 25);
+  for (const [c, s] of [[258.4, 1], [271.2, 1.05]]) B.deco('tent', c, 26, { s, stall: true }); B.deco('tent', 264.8, 26, { s: .95 }); B.deco('tent', 277.6, 26, { s: .95 });
+  for (const c of [255, 266, 275]) B.deco('bulbs', c, 20.4, { w: 9, sag: 2 }); B.deco('banner', 255.2, 13.4, { text: 'DO NOT THINK OF PEPPER' });
+  B.deco('window', 264.5, 14.3);
+  // -- Above the gates
+  R(281, 18, 4, 1); B.cp(287, 28); B.tags(284, 25.4, 3, 1.2, .8);
+  B.radio(283, [['HICCUP', '“Did it move?” “It moved.” “Nobody write it down.”']]);
+  B.deco('lamp', 285.6, 27); B.deco('flag', 290, 28); B.deco('bulbs', 285, 20, { w: 7, sag: 2 }); B.deco('flag', 283, 17);
+  // Two more, back in the first act
+  B.breath(137, 21.4, 'A KNIFE THROWER’S ASSISTANT', 'You’ve never asked me to stand still before.');
+  B.breath(93.4, 9.6, 'A PICKPOCKET', 'Here, hold this a second. It’s yours.');
+  // The locals’ own furniture.
+  B.prop(163, 29, 2); B.prop(169, 21, 1); B.prop(191, 29, 2); B.prop(198, 13, 1); B.prop(207, 29, 3);
 }
 
 /* Campaign order. biome/boss index into the tables above; name/subtitle/tag override the biome's for interludes. */
@@ -2025,6 +2494,8 @@ const SOUNDS = {
   inflate(t) { const k = this.wob(1); this.air(t, .34, .15, { bp: 900, to: 1700, q: 1.3, a: .08 }); this.sing(t, 160 * k, .32, .14, { to: 270 * k, a: .05 }); this.knock('squeak', t + .12, .06, .55 * k); },
   radio(t) { const k = this.wob(.3); this.sing(t, 1200 * k, .04, .05, { wave: 'square', cut: 2600 }); this.sing(t + .06, 1600 * k, .045, .05, { wave: 'square', cut: 3000 }); this.air(t, .13, .06, { bp: 2300, q: 2 }); },
   crumble(t) { this.air(t, .42, .26, { lp: 900, to: 260 }); for (let i = 0; i < 6; i++) this.knock('block', t + this.rnd() * .3, .16 - i * .014, .35 + this.rnd() * .5); this.sing(t, 90, .3, .16, { to: 45 }); },
+  exhale(t) { const k = this.wob(.6); this.air(t, 1.5, .2, { bp: 900 * k, to: 340, q: 1.3, a: .22 }); this.air(t, 1.1, .08, { bp: 2300 * k, to: 1200, q: 2, a: .2 }); },
+  draw(t) { const k = this.wob(.6); this.air(t, 1.4, .17, { bp: 320 * k, to: 980, q: 1.6, a: .8 }); },
   skid(t) { const k = this.wob(1.5); this.knock('squeak', t, .075, 1.25 * k); this.air(t, .16, .13, { bp: 2100 * k, to: 1200, q: 1.5 }); },
 };
 // Shortest pause between two of the same, so a crowd falling on one tick is still one sound.
@@ -2037,7 +2508,7 @@ const TRIM = {
   warning: .66, boss: 0.55, win: 0.53, whistle: [0.86, 0.89, 0.7, 0.95, 0.97, 0.82], delivery: 0.67, deny: 0.57,
   inhale: 0.81, stamp: 0.72, tube: 1.04, eject: 0.83, tick: 0.74, tock: 0.7, chase: 0.61, escape: 0.51, breath: 0.78,
   puff: 1.32, sneeze: 0.77, return: 1.13, chirp: 0.84, hoop: 0.75, latch: 1.3, release: 2.04, bounce: 0.95,
-  spring: 1.3, inflate: 0.57, radio: 2.6, crumble: 0.94, skid: 1.05,
+  spring: 1.3, inflate: 0.57, radio: 2.6, crumble: 0.94, skid: 1.05, exhale: 1, draw: 1,
 };
 const GAP = { step: .07, hit: .045, puff: .06, thud: .09, stamp: .12, crumble: .1, hoop: .05, skid: .15 };
 const CROWD = 52, EASE = { chase: .9, boss: .76, ride: .68, dark: .95 };   // full arrangements hold back so that all of them sit at one level
@@ -2428,10 +2899,8 @@ function releaseArt(keep) {
     }
     const chief=DB.bosses[boss].art;
     if (boss!==1) drop(bossSets,chief,'boss_'+chief);
-    for (const pose of ['windup','attack','recover','defeat']) {
-      const id=chief+'_'+pose;
+    for (const id of [...['windup','attack','recover','defeat','fury_idle','fury_windup','fury_attack','fury_recover'].map(pose=>chief+'_'+pose), ...[1,2,3].map(n=>art+'_prop'+n)])
       drop(paintSets,id,painting(id));
-    }
     drop(stagesLoaded,i,'arena_'+art);
   }
   $('#panorama').removeAttribute('src');
@@ -2444,7 +2913,7 @@ function machinery(L) {
     ...(L.flows.some(q => q.belt) ? ['belt'] : []), ...(L.presses.length ? ['press'] : []),
     ...(L.tubes.length ? ['tube_mouth','tube_joint'] : []), ...(beats ? ['deck_gold','deck_teal'] : []),
     ...(L.pickups.some(q => q.kind === 'breath') ? ['lost_breath'] : []),
-    ...L.chases.flatMap(q => q.lead && q.lead !== 'mail_full' ? [q.lead + '_bite'] : []),
+    ...L.chases.flatMap(q => ['dear','collector'].includes(q.lead) ? [q.lead + '_bite'] : []),
     ...L.deco.filter(d => d.t === 'prop').map(d => L.art + '_prop' + d.n)
   ])];
 }
@@ -2483,7 +2952,7 @@ function preloadStage(i, level) {
     ...[...new Set(level.chases.flatMap(q => q.lead ? [...q.art,q.lead] : q.art))].map(preloadPaint),
     preloadBoss(b), preloadBoss(DB.bosses[1]),
     loadArt('arena_' + art, 'assets/arenas/' + art + '.webp'),
-    ...['windup','attack','recover','defeat'].map(phase => preloadPaint(b.art + '_' + phase))
+    ...['windup','attack','recover','defeat','fury_idle','fury_windup','fury_attack','fury_recover'].map(phase => preloadPaint(b.art + '_' + phase))
   ]);
 }
 window.CLAX_PAINT = Promise.all([logoReady, coverReady, yardReady, ...paint.map(preloadPaint)]);
@@ -2495,6 +2964,9 @@ Object.defineProperties(window, {
 });
 function bossCel(e) {
   const phase = e.dead ? e.fall?.pose || 'defeat' : e.vacuum ? 'attack' : e.attackPhase === 'shift' ? (e.phaseTime < .5 ? 'windup' : 'attack') : e.attackPhase;
+  // Past half a hull he is a different painting. He changes halfway through his roar.
+  e.fury = e.act === 2 && !e.dead && !(e.attackPhase === 'shift' && e.phaseTime < .5) && !!images[painting(e.art + '_fury_idle')];
+  if (e.fury) return images[painting(e.art + '_fury_' + phase)] || images[painting(e.art + '_fury_idle')];
   return images[painting(e.art + '_' + phase)];
 }
 let seed = 7391; const rand = () => { seed = seed * 16807 % 2147483647; return (seed - 1) / 2147483646; };
@@ -2535,6 +3007,7 @@ audio.volume = save.settings.volume; audio.enabled = !save.settings.mute; audio.
 // Browsers allow no sound before a tap, a click or a key, so the first of those wakes the band.
 for (const k of ['pointerup', 'keydown']) window.addEventListener(k, () => audio.init());
 const ear = x => clamp((x - G.camera.x - W / 2) / (W / 2), -1, 1);   // where something on the screen is heard, left to right
+const bossFx = name => audio.fx(name, ear(G.level.boss.x));
 const logged = (i, id) => !!(save.masks[i] & (1 << id));
 const totalRescued = () => locals.filter((n, k) => logged(Math.floor(k / 3), n.id)).length;
 
@@ -3227,6 +3700,7 @@ function fellOut() {
   Object.assign(p, { support:null, oneWay:false, wallLock:0, wallCoyote:0, airDash:false, floatSpent:false,
     drop:0, crouch:false, h:P.K.standH, jumpBuffer:0, dashBuffer:0, bounce:0, hurt:0, push:0, tube:null });
   for (const q of G.level.chases) if (q.state === 'run') { q.front = Math.min(q.front, p.x - 900); q.level = Math.min(q.y0, Math.max(q.level, p.y + 420)); q.rest = 1; }
+  for (const q of G.level.movers) if (q.kind === 'crumble' && Math.abs(q.x - p.x) < 1500) q.timer = q.absent = 0;
   G.letterX = p.x; G.letterY = p.y - 80;
   if (rejectDamage(p, p.x)) p.invincible = 1.6;
   resetRig(); snapCamera(); particles(p.x, p.y - 60, 18, '#a4f1e8', 160, 'bubble'); if (rand() < .6) quip('fall', 'ADA', true);
@@ -3533,7 +4007,7 @@ function physEvent(name, a) {
 function update(dt) {
   G.clock += dt;
   if (G.mode !== 'play') return;
-  for (const k of ['toastTimer','speechCool','areaTimer']) G[k] = Math.max(0, G[k] - dt);
+  for (const k of ['toastTimer','speechCool','areaTimer']) if (k !== 'areaTimer' || G.toastTimer <= 0) G[k] = Math.max(0, G[k] - dt);
   if (G.speechTimer > 0 && radioVisible()) G.speechTimer = Math.max(0, G.speechTimer - dt);
   G.shake = Math.max(0, G.shake - dt * 22);
   if (G.hitstop > 0) { G.hitstop -= dt; return; } if (G.slow > 0) { G.slow -= dt; dt *= .45; }
@@ -3577,11 +4051,13 @@ function update(dt) {
   if (P.belowCourse(L, p)) { fellOut(); return; }
   if (P.hazard(L, p)) { const was = p.invincible <= 0; damagePlayer(1, p.x - p.facing * 10); if (was && G.deathTimer <= 0) { p.vy = -620; p.vx = -p.facing * 200; } }
   G.safeTimer -= dt;
-  if (p.grounded && !p.support && !p.oneWay && G.safeTimer <= 0 && p.invincible <= 0) {
+  if (p.grounded && !p.support && !p.oneWay && !p.push && G.safeTimer <= 0 && p.invincible <= 0 &&
+      !L.presses.some(q => Math.abs(p.x - q.x) < q.w / 2 + 50 && Math.abs(p.y - q.y) < 90)) {
     G.safeTimer = .2; const a = P.probe(L, p.x - 44, p.y - 20, p.y + 30, false), b = P.probe(L, p.x + 44, p.y - 20, p.y + 30, false);
     if (a && b && !P.hazard(L, { x: p.x - 50, y: p.y }) && !P.hazard(L, { x: p.x + 50, y: p.y })) G.safe = { x: p.x, y: p.y };
   }
-  for (const cp of L.checkpoints) if (Math.abs(p.x - cp.x) < 46 && Math.abs(p.y - cp.y) < 70 && !cp.active) { L.checkpoints.forEach(c => c.active = false); cp.active = true; G.checkpoint = { x: cp.x, y: cp.y }; G.safe = { ...G.checkpoint }; p.hp = p.maxHp; p.pressure = 100; p.over = Math.max(p.over, 50); audio.fx('checkpoint'); particles(cp.x, cp.y - 60, 20, '#7ff2d7', 140, 'bubble'); toast('CHECKPOINT / AIR REFILLED', 'Respawn here until you leave the stage.', 2.7); }
+  for (const cp of L.checkpoints) if (Math.abs(p.x - cp.x) < 46 && !cp.active && p.y - cp.y < 70 && p.y - cp.y > -210 &&
+    (cp.y - p.y < 70 || Math.abs(P.groundBelow(L, p.x, p.y - 1, 230) - cp.y) < 70)) { L.checkpoints.forEach(c => c.active = false); cp.active = true; G.checkpoint = { x: cp.x, y: cp.y }; G.safe = { ...G.checkpoint }; p.hp = p.maxHp; p.pressure = 100; p.over = Math.max(p.over, 50); audio.fx('checkpoint'); particles(cp.x, cp.y - 60, 20, '#7ff2d7', 140, 'bubble'); toast('CHECKPOINT / AIR REFILLED', 'Respawn here until you leave the stage.', 2.7); }
   for (const it of L.pickups) {
     if (it.taken) continue;
     if (Math.hypot(it.x - p.x, it.y - (p.y - 60)) < 72) {
@@ -3627,7 +4103,11 @@ function update(dt) {
     });
     toast(keys(z.text), keys(z.sub), 4.2);
   }
-  for (const z of L.radio) if (inZone(z)) { z.seen = true; G.radioQueue.push(...z.script); }
+  for (const z of L.radio) if (inZone(z)) { z.seen = true; G.radioQueue.push(...z.script.map((l, i) => [l[0], l[1], i ? null : z.x])); }
+  // Nobody wants last room's gossip. An exchange that has started is always finished.
+  while (G.speechTimer <= 0 && G.radioQueue[0]?.[2] && Math.abs(p.x - G.radioQueue[0][2]) > W * 2.2) {
+    let n = 1; while (n < G.radioQueue.length && G.radioQueue[n][2] === null) n++; G.radioQueue.splice(0, n);
+  }
   if (G.radioQueue.length && G.speechTimer <= 0) { const [who, line] = G.radioQueue.shift(); G.speech = { s: line, speaker: who }; G.speechTimer = Math.max(3.2, 1.8 + line.length * .05); G.speechCool = 5; audio.fx('radio'); audio.speak(who, line, true); }
 
   for (const e of L.enemies) updateEnemy(e, dt);
@@ -3656,7 +4136,7 @@ function update(dt) {
   if (boss.dead && Math.abs(p.x - L.exit.x) < 60 && Math.abs(p.y - L.exit.y) < 80 && p.grounded) finishLevel();
 }
 
-// Belts carry the staff as well. Stamps are not particular about who they stamp.
+// Stamps are not particular about who they stamp.
 function updateMachines(L, p, dt) {
   const near = q => Math.abs(q.x - p.x) < 900 && Math.abs(q.y - p.y) < 620;
   for (const q of L.presses) {
@@ -3668,7 +4148,8 @@ function updateMachines(L, p, dt) {
     }
     q.wasHot = q.hot;
     const foot = q.y - (1 - q.down) * q.rise;
-    if (q.hot) for (const e of L.enemies) if (!e.dead && Math.abs(e.x - q.x) < q.w * .5 && e.y > foot - 60 && e.y < q.y + 12) damageEnemy(e, 9, q.x, true);
+    // Only where Clax can see it: a hit stops the clock for a moment and is worth points.
+    if (q.hot && Math.abs(q.x - p.x) < 660 && Math.abs(q.y - p.y) < 480) for (const e of L.enemies) if (!e.dead && Math.abs(e.x - q.x) < q.w * .5 && e.y > foot - 60 && e.y < q.y + 12) damageEnemy(e, 9, q.x, true);
     if (q.down > .3 && Math.abs(p.x - q.x) < q.w * .5 + p.w * .28 && p.y - p.h < foot - 8 && p.y > foot - 150) damagePlayer(1, q.x);
   }
   // Two alternating sets share one clock, so one audible beat covers a whole room.
@@ -3682,6 +4163,12 @@ function updateMachines(L, p, dt) {
     q.wasOn = on;
   }
   if (bar) audio.fx(bar % 2 ? 'tick' : 'tock');
+  let turn = 0;
+  for (const q of L.flows) if (q.period && !q.belt && q.period < 100) {
+    const out = q.k > 0, here = p.x > q.x - 420 && p.x < q.x + q.w + 420 && p.y > q.y - 320 && p.y < q.y + q.h + 320;
+    if (here && q.wasOut !== undefined && out !== q.wasOut) turn = out ? 1 : -1; q.wasOut = out;
+  }
+  if (turn) audio.fx(turn > 0 ? 'exhale' : 'draw');
 }
 function resetChase(q) { q.state = 'idle'; q.front = 0; q.level = q.y0; q.rest = 0; q.lag = undefined; }
 function updateChase(q, p, dt) {
@@ -3749,6 +4236,7 @@ function punch(n) { if (!reducedMotion) G.camera.punch = Math.max(G.camera.punch
 function cameraTarget() {
   const p = G.player, L = G.level, c = G.camera;
   if (p.ride) c.anchor = p.y + 110;
+  else if (p.rising || p.lifted) c.anchor = p.y + 60;
   else if (p.grounded || p.swing || p.wall) c.anchor = p.y; else if (p.y > c.anchor + 40) c.anchor = p.y - 40; else if (p.y < c.anchor - 230) c.anchor = p.y + 230;
   const pit = L.pitAt[Math.floor(p.x / TS)];
   // Keep the rim in view during a miss so a wall kick is easy to aim.
@@ -4061,7 +4549,7 @@ const moves = {
   lunge: { tip: 'DASH PAST!', go: (e, r) => { e.moveAttack = 580; e.bounces = r > 1 ? 1 : 0; } },
   dive: { tip: 'DIVE!', len: 1.15, go: e => { e.dive = true; e.moveAttack = 430; } },
   leap: { tip: 'MOVE!', go: (e, r) => { e.leap = { x0: e.x, x1: e.targetX }; e.attackLen = .85 / r; } },
-  waves: { tip: 'FLOOR WAVE', go: (e, r) => { shock(e, 370 * r); e.squash = 1; audio.fx('thud'); } },
+  waves: { tip: 'FLOOR WAVE', go: (e, r) => { shock(e, 370 * r); e.squash = 1; bossFx('thud'); } },
   bolts: { tip: 'RETURN FIRE!', go: (e, r) => { volley(e, 4, 'bolt', 330 * r, .17); shake(4); } },
   salute: { tip: 'JUMP + SNAP!', go: (e, r) => { volley(e, 3, 'bolt', 300 * r); shock(e, 370 * r); } },
   receipts: { tip: 'RECEIPTS!', go: (e, r) => { volley(e, 5, 'receipt', 300 * r); shock(e, 370 * r); } },
@@ -4074,10 +4562,10 @@ const moves = {
     const d = e.chargeDir;
     for (const [t, v] of [[0, 235], [.42, 320]]) soon(e, t, () => {
       shoot(e, e.x + d * 50, e.y - e.h * .5, d * v * r, -260, 'buoy');
-      Object.assign(G.bullets.at(-1), { r: 23, prop: true, hop: 640, life: 4.6 }); e.fire = .32; audio.fx('eject');
+      Object.assign(G.bullets.at(-1), { r: 23, prop: true, hop: 640, life: 4.6 }); e.fire = .32; bossFx('eject');
     });
   } },
-  overdue: { tip: 'RETURN TO SENDER!', go: (e, r) => { for (const b of volley(e, 3, 'mail_fast', 290 * r, .3)) Object.assign(b, { r: 16, prop: true }); audio.fx('tube'); shake(4); } },
+  overdue: { tip: 'RETURN TO SENDER!', go: (e, r) => { for (const b of volley(e, 3, 'mail_fast', 290 * r, .3)) Object.assign(b, { r: 16, prop: true }); bossFx('tube'); shake(4); } },
   notice: { tip: 'LOOK UP!', len: 1.1, ready: e => cue(e, overhead(e, 150, 'receipt', 420, 19, .72), 'THE FINE PRINT!', 'It reads itself to you. Snap it back.') },
   // Act two: the exam.
   stamps: { tip: 'STAMPS!', len: 2.2, go: e => {
@@ -4091,7 +4579,7 @@ const moves = {
   } },
   tide: { tip: 'HIGH TIDE!', wind: .95, len: 1.9, ready: e => {
     const p = G.player, dir = p.x < (e.minX + e.maxX) * .5 ? -1 : 1, from = clamp(p.x - dir * 575, e.gate + 40, G.level.width - 65);
-    e.surge = dir; audio.fx('inhale');
+    e.surge = dir; bossFx('inhale');
     cue(e, [['crate', 32, .95], ['canal_visitor', 158, 1.5], ['crate', 32, 2.05]].map(([art, h, delay]) =>
       ({ x: from, y: e.floor - h, vx: dir * 455, vy: 0, delay, r: 24, art, depth: h })), 'HIGH TIDE!', 'Jump the crates. Stay low for the boat.');
   } },
@@ -4101,7 +4589,7 @@ const moves = {
     if (!e.up) { if (left > .5) e.up = 1; return; }
     if (left < .46) { e.y = e.floor - Math.sin(left / .46 * Math.PI) * 96; e.up = 2; return; }
     if (e.up !== 2) return;
-    e.up = 1; e.y = e.floor; e.squash = 1; shock(e, 370 * r); shake(9); audio.fx('thud');
+    e.up = 1; e.y = e.floor; e.squash = 1; shock(e, 370 * r); shake(9); bossFx('thud');
     if (++e.stomps >= last) e.attackLen = 0;
   } },
   post: { tip: 'HUNGRY LETTERS!', wind: .8, len: 1.9, go: e => {
@@ -4109,15 +4597,15 @@ const moves = {
       shoot(e, e.x, e.y - e.h, 0, 0, 'mail_flap');
       Object.assign(G.bullets.at(-1), { r: 19, prop: true, swoop: 1 + i * .55, ox });
     }
-    e.fire = .32; audio.fx('tube');
+    e.fire = .32; bossFx('tube');
   } },
-  breath: { tip: 'DASH AWAY!', wind: 1.05, len: 1.5, ready: e => { e.surge = Math.sign(e.x - G.player.x) || 1; audio.fx('inhale'); }, go: (e, r) => {
-    e.surge *= -1; audio.fx('burst'); shake(7); volley(e, 5, 'star', 215 * r, .3);
-    soon(e, .55, () => { volley(e, 4, 'star', 215 * r, .3); audio.fx('puff'); });
+  breath: { tip: 'DASH AWAY!', wind: 1.05, len: 1.5, ready: e => { e.surge = Math.sign(e.x - G.player.x) || 1; bossFx('inhale'); }, go: (e, r) => {
+    e.surge *= -1; bossFx('burst'); shake(7); volley(e, 5, 'star', 215 * r, .3);
+    soon(e, .55, () => { volley(e, 4, 'star', 215 * r, .3); bossFx('puff'); });
   } },
-  returns: { tip: 'DASH AWAY!', wind: .95, len: 1.7, ready: e => { audio.fx('warning'); }, go: e => {
-    e.surge = Math.sign(e.x - G.player.x) || 1; audio.fx('inhale'); shake(6);
-    soon(e, 1.3, () => { e.surge = 0; volley(e, 5, 'receipt', 300, .26); e.squash = 1; audio.fx('eject'); });
+  returns: { tip: 'DASH AWAY!', wind: .95, len: 1.7, ready: e => { bossFx('warning'); }, go: e => {
+    e.surge = Math.sign(e.x - G.player.x) || 1; bossFx('inhale'); shake(6);
+    soon(e, 1.3, () => { e.surge = 0; volley(e, 5, 'receipt', 300, .26); e.squash = 1; bossFx('eject'); });
   } }
 };
 // Falling things, centred on Clax: one on him, then outward.
@@ -4169,7 +4657,7 @@ function runRoom(e, dt, r) {
   e.queue = e.queue.filter(q => q.t > 0);
   if (!e.lit) return;
   // Belts. Clampright changes gear each time he has to stop for breath; the Refund Department's lead away, until it inhales.
-  if (e.attackPhase === 'recover' ? !e.geared : e.geared) { e.geared = !e.geared; if (e.geared) { e.gear++; if (rig.belts.length) audio.fx('tock'); } }
+  if (e.attackPhase === 'recover' ? !e.geared : e.geared) { e.geared = !e.geared; if (e.geared) { e.gear++; if (rig.belts.length) bossFx('tock'); } }
   for (const [i, q] of rig.belts.entries()) {
     const mid = q.x + q.w / 2, out = e.x > q.x && e.x < q.x + q.w ? Math.sign(p.x - e.x) || 1 : Math.sign(mid - e.x);
     const to = e.kind === 'clamp' ? [[1, -1], [1, 1], [-1, 1], [-1, -1]][e.gear % 4][i] * 2.8 : move === 'returns' ? out * -2.2 : out * 1.5;
@@ -4216,7 +4704,7 @@ function updateBoss(e, dt) {
     e.cool -= dt * rage; e.x = ease(e.x, clamp(p.x - e.dir * 240, e.minX + 70, e.maxX - 50), .35, dt);
     if (e.cool <= 0) {
       const list = fights[e.kind][e.act === 2 ? 'two' : 'one']; e.step ||= 0; e.move = list[e.step++ % list.length];
-      e.attackPhase = 'windup'; e.phaseTime = 0; e.chargeDir = e.dir; e.tell = moves[e.move].tip; e.targetX = clamp(p.x, e.minX, e.maxX); audio.fx('warning');
+      e.attackPhase = 'windup'; e.phaseTime = 0; e.chargeDir = e.dir; e.tell = moves[e.move].tip; e.targetX = clamp(p.x, e.minX, e.maxX); bossFx('warning');
       moves[e.move].ready?.(e);
       if (e.act === 2 && !e.taunted && e.step === 2) { e.taunted = true; say(fights[e.kind].taunt, e.art.toUpperCase(), true); }
     }
@@ -4231,7 +4719,7 @@ function updateBoss(e, dt) {
     moves[e.move].run?.(e, dt, rage);
     if (e.leap) {
       const k = Math.min(1, e.phaseTime / e.attackLen); e.x = lerp(e.leap.x0, e.leap.x1, k); e.y = e.floor - Math.sin(k * Math.PI) * 300;
-      if (k >= 1) { e.y = e.floor; e.leap = null; e.squash = 1; shock(e, 370 * rage); shake(10); audio.fx('thud'); e.attackPhase = 'recover'; e.phaseTime = 0; }
+      if (k >= 1) { e.y = e.floor; e.leap = null; e.squash = 1; shock(e, 370 * rage); shake(10); bossFx('thud'); e.attackPhase = 'recover'; e.phaseTime = 0; }
     } else {
       if (e.moveAttack) {
         const nx = e.x + e.chargeDir * e.moveAttack * rage * dt;
@@ -4279,9 +4767,9 @@ function updateDefeat(e, dt) {
   }
   f.jolt = Math.max(0, (f.jolt || 0) - dt * 6);
   if (once(e, LAUNCH, dt)) {
-    punch(.07); shake(14); audio.fx('burst'); debris(e, 9, 860);
+    punch(.07); shake(14); bossFx('burst'); debris(e, 9, 860);
     G.effects.push({ kind: 'burst', x: e.x, y: e.y - e.h * .5, life: .6, max: .6 }); impact(e.x, e.y - e.h * .5, 420);
-    if (e.kind === 'clamp') { G.effects.push({ kind: 'verdict', x: e.x, y: e.floor, life: 1.5, max: 1.5 }); audio.fx('stamp'); }
+    if (e.kind === 'clamp') { G.effects.push({ kind: 'verdict', x: e.x, y: e.floor, life: 1.5, max: 1.5 }); bossFx('stamp'); }
     if (e.kind === 'refund' || e.kind === 'archivist') f.pose = 'defeat';
   }
   if (t < LAUNCH) return;
@@ -4292,14 +4780,14 @@ function updateDefeat(e, dt) {
   else if (e.kind === 'looter') { f.y -= arc * 250; f.rot = dir * s * Math.PI * 4; }
   else if (e.kind === 'director') { // Drydock leaves the way a balloon does.
     f.x += Math.sin(u * Math.PI * 5) * 260 * (1 - u); f.y -= arc * 300 + Math.abs(Math.sin(u * 11)) * 60 * (1 - u); f.rot = dir * (Math.sin(u * 9) * 1.1 * (1 - u) + s * Math.PI * 2);
-    f.sy = 1 + .1 * Math.sin(t * 60) * (1 - u); particles(f.x - dir * 60, f.y - 120, 2, '#fff0c6', 260, 'bubble', [-dir * 300, 120]); if (once(e, 1.2, dt) || once(e, 1.5, dt)) audio.fx('puff');
+    f.sy = 1 + .1 * Math.sin(t * 60) * (1 - u); particles(f.x - dir * 60, f.y - 120, 2, '#fff0c6', 260, 'bubble', [-dir * 300, 120]); if (once(e, 1.2, dt) || once(e, 1.5, dt)) bossFx('puff');
   } else if (e.kind === 'archivist') { f.x = lerp(f.x0, e.rest, .25 * s); f.sy = 1 + .1 * Math.sin(u * 20) * (1 - u); }
   else if (e.kind === 'barker') { // He holds it, and holds it, and then does not.
     const k = clamp(u / .34, 0, 1); if (u < .34) { f.sx = f.sy = 1 + .42 * k; f.x = f.x0 + Math.sin(t * 70) * 5 * k; f.y = f.y0; }
-    else { const h = (u - .34) / .66; if (f.pose !== 'defeat') { f.pose = 'defeat'; audio.fx('sneeze'); impact(f.x0, f.y0 - 120, 460); shake(12); particles(f.x0, f.y0 - 120, 40, '#ffd1e8', 420, 'bubble'); } f.x = lerp(f.x0, e.rest, h) + Math.sin(h * Math.PI * 2) * 210 * dir; f.y = lerp(f.y0, e.floor, h * h) - Math.sin(h * Math.PI) * 150; f.rot = dir * h * Math.PI * 4; }
+    else { const h = (u - .34) / .66; if (f.pose !== 'defeat') { f.pose = 'defeat'; bossFx('sneeze'); impact(f.x0, f.y0 - 120, 460); shake(12); particles(f.x0, f.y0 - 120, 40, '#ffd1e8', 420, 'bubble'); } f.x = lerp(f.x0, e.rest, h) + Math.sin(h * Math.PI * 2) * 210 * dir; f.y = lerp(f.y0, e.floor, h * h) - Math.sin(h * Math.PI) * 150; f.rot = dir * h * Math.PI * 4; }
   } else { f.x = lerp(f.x0, e.rest, .4 * s); f.y -= Math.abs(Math.sin(u * Math.PI * 3)) * 90 * (1 - u); f.rot = Math.sin(u * 14) * .16 * (1 - u); if (rand() < .5) debris(e, 1, 900, e.floor - 190); }
   if (e.kind === 'archivist' && t < 2 && rand() < .28) { debris(e, 1, 260, e.floor - 560); }
-  if (once(e, LAND, dt)) { f.pose = 'defeat'; e.squash = 1; shake(11); audio.fx('thud'); particles(f.x, e.floor, 26, '#e1c99c', 260, 'spark', [0, -60]); debris(e, 4, 420, e.floor - 60);
+  if (once(e, LAND, dt)) { f.pose = 'defeat'; e.squash = 1; shake(11); bossFx('thud'); particles(f.x, e.floor, 26, '#e1c99c', 260, 'spark', [0, -60]); debris(e, 4, 420, e.floor - 60);
     if (!reducedMotion) G.effects.push({ kind: 'bonk', x: f.x, y: e.floor - 30, life: .4, max: .4 }); }
   // One last settle, as if he has decided to stay.
   const v = clamp((t - LAND) / .7, 0, 1); if (t > LAND && !reducedMotion) { const w = Math.sin(v * Math.PI * 3) * (1 - v); f.sy = 1 - .16 * w; f.sx = 1 + .1 * w; f.y = e.floor; f.rot = 0; }
@@ -5030,7 +5518,7 @@ function warmCast(level) {
   warmCels({
     foe: enemies.concat(enemies.flatMap(id => (enemyPoses[id]||[]).map(pose=>painting(id+'_'+pose)))),
     friend: level.npcs.map(n=>painting(n.name.toLowerCase())),
-    boss: ['boss_'+boss, ...['windup','attack','recover','defeat'].map(phase=>painting(boss+'_'+phase))]
+    boss: ['boss_'+boss, ...['windup','attack','recover','defeat','fury_idle','fury_windup','fury_attack','fury_recover'].map(phase=>painting(boss+'_'+phase))]
   },level);
 }
 function fit(im, x, y, w, h, style) {
@@ -5352,9 +5840,11 @@ function flowField(q, cx, cy) {
   const out = k >= 0, tone = out ? '#9ffcf0' : '#ffb38c', t = reducedMotion ? 0 : G.time;
   // Integrate the push so that streaks never jump when the current turns.
   if (q.period) { q.run = (q.run || 0) + k * clamp(G.time - (q.seen ?? G.time), 0, .05); q.seen = G.time; } else q.run = t;
-  const { x, y, w, h } = q, n = Math.min(46, Math.round(w * h / 17000) + 6);
+  const { x, y, w, h } = q, n = Math.min(80, Math.round(w * h / 17000) + 6);
   ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
-  ctx.globalAlpha = .05 + .13 * force; ctx.fillStyle = tone; ctx.fillRect(x, y, w, h);
+  const soft = ctx.createLinearGradient(x, 0, x + w, 0), edge = Math.min(.3, 90 / w);
+  soft.addColorStop(0, tone + '00'); soft.addColorStop(edge, tone); soft.addColorStop(1 - edge, tone); soft.addColorStop(1, tone + '00');
+  ctx.globalAlpha = .05 + .13 * force; ctx.fillStyle = soft; ctx.fillRect(x, y, w, h);
   for (let i = 0; i < n; i++) {
     const a = hash(i, q.x | 0), b = hash(i, (q.y | 0) + 9), v = speed * (.75 + .5 * a), run = reducedMotion ? 0 : q.run * v;
     const px = x + mod(a * w * 7 + ux * run, w), py = y + mod(b * h * 7 + uy * run, h);
@@ -5414,7 +5904,8 @@ function stampPress(q) {
   }
   const age = G.time - (q.ink ?? -9);
   if (age < 2.2) { ctx.save(); ctx.globalAlpha = clamp((2.2 - age) * 1.4, 0, .95); ctx.translate(q.x, q.y - 26); ctx.rotate(-.07); label(q.word, 0, 0, 30, '#ff4b3e', 'center', q.w + 70, 5, true); ctx.restore(); }
-  for (const d of press ? [-.205, .205] : [-.16, .16]) chainLine(q.x + q.w * d + shiver, foot - h - q.rise * .55 - 120, foot - h + 22);
+  if (q.top === undefined) { q.top = q.y - q.rise - h; for (let n = 0; n < 9 && !P.boxSolid(G.level, q.x - 8, q.top - 20, q.x + 8, q.top); n++) q.top -= TS; }
+  for (const d of press ? [-.205, .205] : [-.16, .16]) chainLine(q.x + q.w * d + shiver, q.top, foot - h + 22);
   ctx.translate(q.x + shiver, foot); const sq = q.hot ? 1.1 : 1; ctx.scale(sq, 2 - sq);
   if (press) celImage(press, -q.w * .52, -h, q.w * 1.04, h, 'foe'); else if (art) ctx.drawImage(ink(art, 'foe').cv, -q.w * .56, -h, q.w * 1.12, h * 1.03); else box(-q.w / 2, -h, q.w, h, '#a33b34', '#10131f', 8, 4);
   ctx.restore();
@@ -5650,7 +6141,7 @@ function enemy(e, a = 1) {
   const painted = cel || boss && images['boss_' + e.art];
   const im = painted || images[type]; if (!im) return;
   const scale = cel ? Math.min((e.attackPhase === 'windup' ? 1.15 : 1) * e.h / im.height,
-    (boss ? Math.max(e.w * 1.45, e.h * 1.3) : e.w * 1.3) / im.width) : e.h / im.height;
+    (boss ? Math.max(e.w * 1.45, e.h * 1.3) : e.w * 1.3) / im.width) * (boss && e.fury ? 1.16 : 1) : e.h / im.height;
   const dw = painted ? im.width * scale : e.w, dh = im.height * scale;
   if (e.dead) {
     const d = e.death || 0;
@@ -5986,9 +6477,9 @@ function draw(a = 1) {
 function conduct() {
   const p = G.player, L = G.level, b = L.boss, fight = b.active && !b.dead, m = G.mode;
   // The last pages of the story, and the log's copy of them, belong to the harbor's own tune.
-  const home = m === 'dialogue' && (!audio.running || ['breath', 'ending', 'homecoming'].includes(G.dialogue.panel)), off = m === 'pause' || fromPause && ['guide', 'settings'].includes(m);
+  const home = m === 'dialogue' && (!audio.running || ['breath', 'ending', 'homecoming', 'freed'].includes(G.dialogue.panel)), off = m === 'pause' || fromPause && ['guide', 'settings'].includes(m);
   audio.mood({ scene: off ? 'pause' : !home && ['play', 'dialogue', 'clear'].includes(m) ? m : 'title', chase: L.chases.some(q => q.state === 'run'), boss: fight,
-    phase: b.hp < b.maxHp * .45 || b.vacuum || b.unplugged ? 2 : 1, ride: !!p?.ride, won: !!b.dead, dark: G.night, tube: !!p?.tube, danger: !!p && p.hp > 0 && p.hp <= p.maxHp / 3 });
+    phase: b.act === 2 || b.vacuum || b.unplugged ? 2 : 1, ride: !!p?.ride, won: !!b.dead, dark: G.night, tube: !!p?.tube, danger: !!p && p.hp > 0 && p.hp <= p.maxHp / 3 });
 }
 function frame(now) {
   const raw = (now - last) / 1000; last = now; const elapsed = Math.min(.08, Math.max(0, raw)); if (raw > 0 && raw < .5) G.fps = ease(G.fps, 1 / raw, 2, elapsed); pollPad(); conduct();

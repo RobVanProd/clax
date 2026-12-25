@@ -61,6 +61,7 @@ for (let i = 0; i < n; i++) {
     for (const o of [...L.checkpoints, ...L.npcs, L.start]) if (Math.abs(o.x - q.x) < q.w * .5 + 60 && Math.abs(o.y - q.y) < 140) out.push(`stamp lands on a safe spot at ${cr(q.x, q.y)}`);
   }
   for (const q of L.tubes) for (const a of [q.pts[0], q.pts.at(-1)]) if (P.boxSolid(L, a.x - 24, a.y - 50, a.x + 24, a.y + 46)) out.push(`tube end in terrain at ${cr(a.x, a.y)}`);
+  for (const d of L.deco) if (d.t === 'prop') { grounded(`prop ${d.n}`, d, 60); if (![1, 2, 3].includes(d.n)) out.push(`no painting for prop ${d.n}`); }
   for (const q of L.chases) if (q.x1 >= L.boss.gate || q.x0 >= q.x1 || q.y0 === q.y1) out.push(`chase runs into the arena at ${cr(q.x0, q.y0)}`);
   if (L.cuts.some((c, i) => i && c <= L.cuts[i - 1]) || Math.abs(L.cuts.at(-1) * TS - L.boss.gate) > 6 * TS) out.push('Panorama boundaries out of order');
   if (L.cuts.some((c, i) => i && c - L.cuts[i - 1] < 20)) out.push('A panorama has fewer than 20 columns to scroll by');
