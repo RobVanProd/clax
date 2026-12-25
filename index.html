@@ -50,9 +50,9 @@ header p{font:24px var(--label);color:#c3e7df;padding-top:16px}
 #album-screen{background:radial-gradient(ellipse at 50% 0%,#225869,#091628)}
 #album-screen header{margin-bottom:10px}
 #album-screen header h2{font-size:61px}
-#album-stages{display:flex;gap:8px}
-#album-stages .button{font-size:21px;height:63px;flex:1;padding:2px;letter-spacing:.3px}
-#album-stages .button[aria-pressed=true]{background:#ffc448;color:#231730;box-shadow:inset 0 -5px #df8431,0 4px #031427}
+#album-stages,#breath-stages{display:flex;gap:8px}
+#album-stages .button,#breath-stages .button{font-size:21px;height:63px;flex:1;padding:2px;letter-spacing:.3px}
+#album-stages .button[aria-pressed=true],#breath-stages .button[aria-pressed=true]{background:#ffc448;color:#231730;box-shadow:inset 0 -5px #df8431,0 4px #031427}
 #album-stages .unfound::before{content:"?";font-size:24px;color:#dae2f0;background:#081627;border-radius:50%;width:29px;height:29px;line-height:30px}
 #postcard-frame{position:relative;margin:25px 0 22px;height:356px;border:13px solid #fff3cb;border-radius:5px;box-shadow:0 8px 0 #010b1a,0 15px 30px #01060a94;background:linear-gradient(140deg,#282648,#0b3b48)}
 #panorama{display:block;width:100%;height:100%;object-fit:contain}
@@ -64,7 +64,22 @@ header p{font:24px var(--label);color:#c3e7df;padding-top:16px}
 .album-controls button{font:600 44px Arial;height:77px;padding:0}
 #open-album{margin-left:auto;color:var(--mint)}
 #stage-screen .back-top{margin-left:0}
-.touch-ui #album-stages .button{font-size:25px;height:82px}
+.touch-ui #album-stages .button,.touch-ui #breath-stages .button{font-size:25px;height:82px}
+#breath-stages .button span{color:#0d6f69;font-size:.86em}
+#breath-stages .button:not([aria-pressed=true]) span{color:var(--mint)}
+#breath-screen{background:radial-gradient(ellipse at 50% 10%,#1d5f78,#071524)}
+.breath-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 22px;margin-top:16px}
+.breath{display:flex;gap:16px;align-items:center;min-height:104px;background:#081a2cd1;border:3px solid #20445a;border-radius:18px;padding:8px 22px 8px 12px}
+.breath i{flex:none;width:82px;height:82px;background:url(assets/paint/bubble.webp) center/contain no-repeat;display:grid;place-items:center;font:44px var(--display);color:#eaffff;text-shadow:0 3px #06121f}
+.breath h3{font-size:23px;color:#ffda69;line-height:1.1}
+.breath p{font-size:19px;line-height:1.2;margin-top:3px}
+.breath.loose{border-style:dashed;opacity:.82}
+.breath.loose i{opacity:.5}
+.breath.loose h3{color:#a9c4cf}
+.breath.jar{border-color:#d8a546;background:#2b2436e0}
+.touch-ui .breath p{font-size:22px;line-height:1.1}
+.touch-ui .breath-grid{gap:8px 16px;margin-top:10px}
+.touch-ui .breath{min-height:98px;padding-block:3px}
 .touch-ui #album-screen{padding:24px 42px}
 .touch-ui #album-screen header{height:89px}
 .touch-ui #album-screen header p{font-size:27px}
@@ -140,6 +155,17 @@ select{background:var(--blue);border:2px solid #80cabe;padding:4px 16px;border-r
 #dialogue-portrait{width:239px;height:235px;object-fit:contain;position:absolute;bottom:-6px;left:-12px;filter:drop-shadow(0 6px 1px #0006)}
 #speaker{font:36px var(--display);letter-spacing:2px;display:inline-block;position:absolute;top:-31px;transform:rotate(-2deg);background:#ff993d;box-shadow:0 4px var(--ink);border:4px solid var(--ink);padding:2px 28px}
 #dialogue-text{font:700 26px/1.28 Arial,Helvetica,sans-serif;margin-top:7px;max-width:706px}
+#dialogue-text span{display:inline-block;white-space:pre;animation:word-in .17s ease-out both}
+#dialogue-text .shout{font:1.16em/1 var(--display);letter-spacing:1px;color:#c5311f;transform:rotate(-2deg)}
+@keyframes word-in{from{opacity:0;transform:translateY(9px) scale(.86)}}
+@keyframes stat-in{from{opacity:0;transform:translateX(-34px)}}
+@keyframes stamp-in{0%{opacity:0;transform:rotate(16deg) scale(3.4)}70%{opacity:1;transform:rotate(-11deg) scale(.9)}}
+#clear-screen:not([hidden]) .result-stat{animation:stat-in .3s ease-out both}
+#clear-screen:not([hidden]) .result-stat:nth-child(2){animation-delay:.1s}
+#clear-screen:not([hidden]) .result-stat:nth-child(4){animation-delay:.2s}
+#clear-screen:not([hidden]) .result-stat:nth-child(5){animation-delay:.3s}
+#clear-screen:not([hidden]) .result-stat.rank{animation:none}
+#clear-screen:not([hidden]) .rank strong{animation:stamp-in .34s .55s cubic-bezier(.3,.7,.4,1) both}
 .dialogue-bottom{padding-left:22px;margin-left:auto;align-self:flex-end;text-align:center}
 #dialogue-count{display:block;font:22px var(--label);color:#574440;margin-bottom:10px}
 #dialogue-next{font-size:20px;padding:0 16px}
@@ -231,13 +257,18 @@ select{background:var(--blue);border:2px solid #80cabe;padding:4px 16px;border-r
   </div>
 </section>
 <section id="log-screen" class="screen wide-screen" hidden>
-  <header><h2>Rescue log</h2><p id="log-progress"></p><button class="button" id="watch-ending" hidden>Watch ending</button><button class="button back-top" data-back>Back</button></header>
+  <header><h2>Rescue log</h2><p id="log-progress"></p><button class="button" id="watch-ending" hidden>Watch ending</button><button class="button" id="open-breaths">Loose breaths</button><button class="button back-top" data-back>Back</button></header>
   <div class="log-layout"><div class="log-grid"></div>
     <article class="file" aria-live="polite"><img id="file-face" alt="">
       <h3 id="file-name"></h3><p id="file-job"></p><p id="file-note"></p>
       <button class="button primary" id="file-stage"></button>
     </article>
   </div>
+</section>
+<section id="breath-screen" class="screen wide-screen" hidden>
+  <header><h2>Loose breaths</h2><p id="breath-count"></p><button class="button primary" id="breath-go">Search this stage</button><button class="button back-top" data-back>Rescue log</button></header>
+  <nav id="breath-stages" aria-label="Breaths by district"></nav>
+  <div class="breath-grid" aria-live="polite"></div>
 </section>
 <section id="guide-screen" class="screen wide-screen" hidden>
   <header><h2>How to play</h2><p>Stolen suit. Instructions included.</p><button class="button back-top" data-back>Back</button></header>
@@ -364,13 +395,27 @@ function makePlayer(x, y) {
     jumpBuffer: 0, jumps: 0, cut: false, dashTime: 0, dashDir: 1, airDash: false, drop: 0, support: null,
     slope: 0, wall: 0, wallCoyote: 0, wallDir: 0, wallLock: 0, floating: false, floatSpent: false, crouch: false,
     swing: null, launch: 0, pressure: 100, landV: 0, bounce: 0, touch: 0, oneWay: false, airTime: 0,
+    push: 0, tube: null, tubeCool: 0,
   };
 }
 
 function trackHeight(q, fraction) {
   return q.y0 + q.rise * fraction - 70 * Math.sin(fraction * 2 * Math.PI);
 }
+/* Everything that runs on the level clock: platforms, rings, currents and presses. Each is a pure function of
+   time (a crumbling ledge is the one exception), so the game, the audit and the route search always agree. */
+const cycle = (t, period, phase) => { const u = t / period + phase; return u - Math.floor(u); };
 function stepMovers(L, t, dt) {
+  for (const q of L.flows) {
+    // A steady current, a pulse that rests between pushes, or a lung that breathes both ways.
+    const k = q.period ? clamp(Math.sin(cycle(t, q.period, q.phase) * Math.PI * 2) * 1.8, -1, 1) : 1;
+    q.k = q.pulse ? Math.max(0, k) : k;
+  }
+  for (const q of L.presses) {
+    const s = cycle(t, q.period, q.phase) * q.period, up = clamp((s - .72) / .85, 0, 1);
+    q.down = s < .13 ? (s / .13) ** 2 : 1 - up * up * (3 - 2 * up);
+    q.hot = s < .2; q.warn = clamp((s - q.period + .72) / .72, 0, 1);
+  }
   for (const q of L.movers) {
     const ox = q.x, oy = q.y;
     if (q.kind === 'wheel') {
@@ -386,6 +431,10 @@ function stepMovers(L, t, dt) {
     } else if (q.kind === 'crumble') {
       if (q.timer > 0) { q.timer -= dt; if (q.timer <= 0) { q.absent = 2.8; q.timer = 0; } }
       if (q.absent > 0) q.absent = Math.max(0, q.absent - dt);
+    } else if (q.kind === 'beat') {
+      // Solid for its share of the bar. The shares overlap a little, so a hop on the beat always has a landing.
+      const u = cycle(t, q.period, q.phase);
+      q.absent = u < q.on ? 0 : 1; q.left = (q.on - u) * q.period; q.wait = (1 - u) * q.period;
     }
     q.dx = q.x - ox; q.dy = q.y - oy;
   }
@@ -431,13 +480,38 @@ function stepSwing(p, inp, L, dt, ev) {
   }
 }
 
+/* Pneumatic tubes. Clax is posted at the mouth and leaves the far end with a fixed velocity. */
+function tubeAt(q, s) {
+  let i = 1;
+  while (i < q.pts.length - 1 && q.at[i] < s) i++;
+  const a = q.pts[i - 1], b = q.pts[i], f = clamp((s - q.at[i - 1]) / Math.max(1, q.at[i] - q.at[i - 1]), 0, 1);
+  return { x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f, dx: b.x - a.x, dy: b.y - a.y };
+}
+function stepTube(p, dt, ev) {
+  const { q } = p.tube, total = q.at[q.at.length - 1];
+  p.tube.s += q.speed * dt;
+  const at = tubeAt(q, Math.min(total, p.tube.s));
+  p.vx = p.vy = 0; p.x = at.x; p.y = at.y + K.standH / 2; p.jumpBuffer = 0;
+  if (Math.abs(at.dx) > 1) p.facing = Math.sign(at.dx);
+  if (p.tube.s < total) return;
+  Object.assign(p, { tube: null, tubeCool: .5, vx: q.vx, vy: q.vy, launch: q.lock, grounded: false, support: null, push: 0,
+    jumps: 1, airDash: false, floatSpent: false, cut: true, bounce: .2, coyote: 0, wall: 0, pressure: 100 });
+  ev('eject', q);
+}
+
 /* inp: {x:-1|0|1, down:boolean, jumpHeld:boolean}. Buffered jump lives on p.jumpBuffer (set by the caller on press). */
 function stepPlayer(p, inp, L, dt, ev = () => {}) {
   p.px = p.x; p.py = p.y;
   p.jumpBuffer = Math.max(0, p.jumpBuffer - dt); p.drop = Math.max(0, p.drop - dt);
   p.wallLock = Math.max(0, p.wallLock - dt); p.launch = Math.max(0, p.launch - dt); p.bounce = Math.max(0, p.bounce - dt);
-  p.touch = 0;
-  if (p.swing) { p.rising = false; stepSwing(p, inp, L, dt, ev); return; }
+  p.touch = 0; p.tubeCool = Math.max(0, p.tubeCool - dt);
+  if (p.tube) { p.rising = false; stepTube(p, dt, ev); return; }
+  if (p.swing) { p.rising = false; p.push = 0; stepSwing(p, inp, L, dt, ev); return; }
+  if (p.tubeCool <= 0) for (const q of L.tubes) {
+    if (Math.hypot(q.pts[0].x - p.x, q.pts[0].y - (p.y - p.h / 2)) > 62) continue;
+    Object.assign(p, { tube: { q, s: 0 }, grounded: false, support: null, dashTime: 0, floating: false, wall: 0, crouch: false, h: K.standH, rising: false });
+    ev('tube', q); return;
+  }
 
   const wasGrounded = p.grounded;
   let ix = p.wallLock > 0 || p.launch > 0 ? 0 : inp.x;
@@ -500,12 +574,26 @@ function stepPlayer(p, inp, L, dt, ev = () => {}) {
   }
   p.rising = !!flue;
 
+  // Currents push the suit bodily. Belts only have a grip on boots.
+  let push = 0, lift = 0;
+  for (const q of L.flows) {
+    if (p.x < q.x || p.x > q.x + q.w) continue;
+    if (q.belt ? !(wasGrounded && !jumped && Math.abs(p.y - q.y) < 9) : p.y - 45 < q.y || p.y - 45 > q.y + q.h) continue;
+    push += q.vx * q.k; lift += q.vy * q.k;
+  }
+  if (p.dashTime > 0) push *= .35;
+  p.push = approach(p.push, push, (push ? 2600 : 1400) * dt);
+  if (lift < 0 && p.dashTime <= 0) {
+    if (p.vy > lift) p.vy = Math.max(lift, p.vy - (K.gravity + 2600) * dt);
+    p.jumps = Math.min(p.jumps, 1); p.airDash = false; p.floatSpent = false; p.cut = true;
+  } else if (lift > 0 && p.vy < lift) p.vy = Math.min(lift, p.vy + 2600 * dt);
+
   // ---- carried by a moving platform ----
   if (p.support && wasGrounded && !jumped) { p.x += p.support.dx || 0; p.y += p.support.dy || 0; }
 
   // ---- move X ----
   const oldY = p.y;
-  let nx = p.x + p.vx * dt;
+  let nx = p.x + (p.vx + p.push) * dt;
   const dir = Math.sign(nx - p.x);
   if (dir) {
     const skip = wasGrounded && !jumped ? K.stepUp : K.airStep;
@@ -518,7 +606,7 @@ function stepPlayer(p, inp, L, dt, ev = () => {}) {
           const s = SLOPE[ch], side = dir > 0 ? s[0] : s[1];             // height of the face we are running into
           hit = side > 0 && p.y - skip > (r + 1) * TS - side * TS && Math.floor(p.x / TS) !== c;
         }
-        if (hit) { nx = dir > 0 ? c * TS - p.w / 2 - .01 : (c + 1) * TS + p.w / 2 + .01; if (p.dashTime <= 0) p.vx = 0; p.touch = dir; break; }
+        if (hit) { nx = dir > 0 ? c * TS - p.w / 2 - .01 : (c + 1) * TS + p.w / 2 + .01; if (p.dashTime <= 0 && Math.sign(p.vx) === dir) p.vx = 0; p.push = 0; p.touch = dir; break; }
       }
     }
   }
@@ -540,7 +628,7 @@ function stepPlayer(p, inp, L, dt, ev = () => {}) {
     };
     ground = pick(p.x, ny);
     // stay glued to the ground when running over crests and down slopes (centre first, so descents start smoothly)
-    if (!ground && wasGrounded && !jumped && p.drop <= 0) ground = probe(L, p.x, ny, ny + 14 + Math.abs(p.vx) * dt * 1.6, true);
+    if (!ground && wasGrounded && !jumped && p.drop <= 0) ground = probe(L, p.x, ny, ny + 14 + Math.abs(p.vx + p.push) * dt * 1.6, true);
     if (!ground) { const a = pick(p.x - K.foot, ny), b = pick(p.x + K.foot, ny); ground = a && b ? (a.y < b.y ? a : b) : a || b; if (ground && ground.slope) ground = null; }
     if (ow) for (const q of L.movers) {
       if (q.absent > 0) continue;
@@ -588,7 +676,7 @@ function hazard(L, p) {
   return false;
 }
 
-const api = { TS, K, SLOPE, tile, isSolid, isSlope, slopeY, pointSolid, boxSolid, probe, groundBelow, belowCourse, makePlayer, stepMovers, stepPlayer, trackHeight, nearestHook, latch, hazard, clamp, approach };
+const api = { TS, K, SLOPE, tile, isSolid, isSlope, slopeY, pointSolid, boxSolid, probe, groundBelow, belowCourse, makePlayer, stepMovers, stepPlayer, tubeAt, trackHeight, nearestHook, latch, hazard, clamp, approach };
 root.CLAX_PHYS = api;
 if (typeof module !== 'undefined') module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
@@ -702,7 +790,7 @@ const outros = [
 ];
 
 // The log is cumulative across replays. Only credit people who actually made it home.
-function ending(masks) {
+function ending(masks, breathing = false) {
   const saved = stages.flatMap((st, i) => make(i).npcs.filter(n => masks[i] & (1 << n.id)).map(n => n.name));
   const lines = outros[outros.length - 1].slice();
   if (saved.includes('TILLY')) lines.push(['TILLY', 'I asked for a ham. They sent me a shrimp, a pea and half a diving bell. Get in here, supper’s ready.']);
@@ -718,6 +806,13 @@ function ending(masks) {
     lines.push(['ADA', 'There are eighteen people still waiting for a lift. I’ve put their names in your log.'],
       ['CLAX', 'First round’s on me. Who needs a ride?']);
   }
+  // Every loose breath is home, except the one that has been in the suit the whole time.
+  if (breathing) lines.push(['ADA', 'Forty-one loose breaths, all returned. There’s one jar left on the shelf. It has your name on it.'],
+    ['HICCUP', '“What if I’m only a shrimp?”'],
+    ['CLAX', 'I said that? When?', 'shock'],
+    ['ADA', 'Nine years ago. Your first application. You said it while licking the stamp.'],
+    ['CLAX', 'Huh. I thought it just tasted of worry.'],
+    ['HICCUP', '“You are only a shrimp. THAT WAS NEVER THE QUESTION.”']);
   return lines;
 }
 
@@ -753,9 +848,9 @@ const crossings = {
   gates:    [[10,13,32],[26,30,30],[45,50,32],[101,107,32],[111,121,31.8],[133,141,30]],
   carnival: [[12,15,18],[21,25,18],[34,40,18],[71,76,30],[93,99,36],[155,177,45]]
 };
-function setCrossings(L) {
+function setCrossings(L, more) {
   L.pitAt = [];
-  L.pits = crossings[L.art].map(([left,right,row]) => {
+  L.pits = [...crossings[L.art], ...more].map(([left,right,row]) => {
     const pit = { x:left*TS, w:(right-left)*TS, y:row*TS, bottom:(row+4.25)*TS };
     for (let c=left; c<right; c++) L.pitAt[c]=pit;
     return pit;
@@ -767,11 +862,12 @@ function builder(index, cols, rows) {
   const bk = Array.from({ length: rows }, () => Array(cols).fill(' '));
   const st = stages[index], bio = biomes[st.biome];
   const L = { index, biome: bio, biomeIndex: st.biome, art: st.art, fog: st.fog || bio.fog, name: st.name || bio.name, subtitle: st.subtitle || bio.subtitle, tag: String(index + 1).padStart(2, '0') + ' / ' + (st.tag || bio.tag.slice(5)), cols, rows, width: cols * TS, height: rows * TS, grid: g, back: bk, movers: [], hooks: [], springs: [],
+    flows: [], presses: [], tubes: [], chases: [], dark: [], breaths: [], arrows: [], rides: [],
     enemies: [], pickups: [], npcs: [], vents: [], flues: [], chutes: [], crates: [], checkpoints: [], signs: [], areas: [], radio: [], hints: [], deco: [], boss: null, exit: null, start: null };
   let id = 0;
   /* Anything that stands on the ground is resolved in done(), once ALL terrain exists, so a block added after a
      placement can never bury it (and a prop authored inside a wall climbs out to the surface above). */
-  const later = [], land = (o, c, r, dy = 0) => { later.push(() => { o.y = B.gy(c, r) + dy; if ('originY' in o) o.originY = o.y; }); return o; };
+  const pits = [], later = [], land = (o, c, r, dy = 0) => { later.push(() => { o.y = B.gy(c, r) + dy; if ('originY' in o) o.originY = o.y; }); return o; };
   const inb = (c, r) => c >= 0 && c < cols && r >= 0 && r < rows;
   const set = (c, r, ch) => { if (inb(c, r)) g[r][c] = ch; };
   const B = {
@@ -828,6 +924,48 @@ function builder(index, cols, rows) {
     wheel(cc, cr, radius, n, speed, w = 2.4) { for (let i = 0; i < n; i++) L.movers.push({ kind: 'wheel', cx: cc * TS, cy: cr * TS, radius: radius * TS, speed, phase: i / n * Math.PI * 2, w: w * TS, h: 26, x: 0, y: 0, dx: 0, dy: 0, hub: i === 0, count: n }); },
     chute(c, r, w) { B.deck(c,r,w); L.chutes.push({x:c*TS,y:r*TS,w:w*TS}); },
     flue(c, r, w, h) { L.flues.push({x:c*TS,y:r*TS,w:w*TS,h:h*TS}); },
+    /* ---- the second-act machinery. Speeds are in tiles per second, times in seconds. ---- */
+    // Conveyor laid on the surface at row r. Fills any gap under it with deck. Negative speed runs left.
+    belt(c, r, w, speed) {
+      L.flows.push({ belt: true, x: c * TS, y: r * TS, w: w * TS, h: 0, vx: speed * TS, vy: 0, k: 1 });
+      later.push(() => { for (let i = c; i < c + w; i++) if (g[r][i] === ' ') set(i, r, '='); });
+    },
+    // A current fills a box. {vx, vy} is its push. period makes it breathe both ways; pulse only ever pushes one way.
+    flow(c, r, w, h, o) { L.flows.push({ x: c * TS, y: r * TS, w: w * TS, h: h * TS, vx: (o.vx || 0) * TS, vy: (o.vy || 0) * TS, period: o.period || 0, phase: o.phase || 0, pulse: !!o.pulse, k: 0 }); },
+    // Platforms that are only solid on their beat. Group 0 and group 1 trade places every bar.
+    beat(c, r, w, group = 0, o = {}) {
+      const n = o.groups || 2, x = c * TS, y = r * TS;
+      L.movers.push({ kind: 'beat', x, y, baseX: x, baseY: y, w: w * TS, h: 26, group, period: o.period || 3.2, phase: -group / n, on: o.on || 1 / n + .1, absent: 0, left: 0, wait: 0, dx: 0, dy: 0 });
+    },
+    // A giant rubber stamp over column c, hammering the floor at row r. rise is how far it lifts.
+    press(c, r, o = {}) { L.presses.push({ x: B.px(c), y: r * TS, w: (o.w || 3) * TS, rise: (o.rise || 4.5) * TS, period: o.period || 3, phase: o.phase || 0, word: o.word || 'DENIED', down: 0, hot: false, warn: 0 }); },
+    // Pneumatic tube through a list of [column, row] points. Leaves the far end at {vx, vy} with steering locked for a moment.
+    tube(points, o = {}) {
+      const P0 = points.map(([c, r]) => ({ x: B.px(c), y: r * TS })), pts = [], at = [0];
+      const p = i => P0[Math.max(0, Math.min(P0.length - 1, i))];
+      for (let i = 0; i < P0.length - 1; i++) for (let k = 0; k < 10; k++) {
+        const f = k / 10, a = p(i - 1), b = p(i), c = p(i + 1), e = p(i + 2);
+        const curve = q => .5 * (2 * b[q] + (c[q] - a[q]) * f + (2 * a[q] - 5 * b[q] + 4 * c[q] - e[q]) * f * f + (3 * b[q] - a[q] - 3 * c[q] + e[q]) * f * f * f);
+        pts.push({ x: curve('x'), y: curve('y') });
+      }
+      pts.push(P0[P0.length - 1]);
+      for (let i = 1; i < pts.length; i++) at.push(at[i - 1] + Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y));
+      L.tubes.push({ pts, at, speed: (o.speed || 22) * TS, vx: (o.vx || 0) * TS, vy: (o.vy === undefined ? -9 : o.vy) * TS, lock: o.lock === undefined ? .3 : o.lock, cargo: o.cargo || 'bubble', used: -9 });
+    },
+    // Something large is coming. From column `from` to column `to` a pursuer follows Clax to the right, a little slower
+    // than he can run. Put a checkpoint just before it. art and lead are painting ids.
+    chase(from, to, o = {}) { L.chases.push({ kind: 'swarm', x0: from * TS, x1: to * TS, y0: (o.r0 || 0) * TS, y1: (o.r1 || rows) * TS, speed: (o.speed || 4.9) * TS, art: o.art || ['mail'], lead: o.lead || null, size: o.size || 300, name: o.name || 'RUN!', sub: o.sub || '', end: o.end || '', tint: o.tint || '#12061f', state: 'idle', front: 0 }); },
+    // Rising water, ink or fog between two columns, from row `r0` up to row `r1`.
+    flood(c0, c1, r0, r1, o = {}) { L.chases.push({ kind: 'flood', x0: c0 * TS, x1: c1 * TS, y0: r0 * TS, y1: r1 * TS, wake: (o.wake === undefined ? c0 : o.wake) * TS, speed: (o.speed || 1.7) * TS, name: o.name || 'CLIMB!', sub: o.sub || '', end: o.end || '', art: [], lead: null, state: 'idle', level: r0 * TS, rest: 0 }); },
+    // Lights out between two columns. The helmet lamp, tags and locals still glow.
+    dark(c0, c1, amount = .8, r0 = 0, r1 = rows) { L.dark.push({ x0: c0 * TS, x1: c1 * TS, y0: r0 * TS, y1: r1 * TS, amount }); },
+    // A loose breath, still carrying the last thing its owner said.
+    breath(c, r, owner, line) { const b = { index: L.breaths.length, owner, line }; L.breaths.push(b); L.pickups.push({ id: id++, x: B.px(c), y: r * TS, kind: 'breath', breath: b }); },
+    pit(left, right, row) { pits.push([left, right, row]); },
+    whale(c, r, route) { L.rides.push([c, r, route]); },
+    arrow(c, r, turn = 0) { L.arrows.push([c, r, turn]); },
+    // Boundaries of the panoramas in columns: first camera position, each change of painting, the boss gate.
+    cuts(...cols) { L.cuts = cols; },
     vent(c, r, phase = 0) { L.vents.push(land({ x: B.px(c), y: r * TS, phase, period: 3.4 - st.biome * .2 }, c, r)); },
     whistle(c, r, noise) { L.whistle = land({ x:B.px(c), y:r*TS, noise, last:-10 }, c, r); },
     sign(c, r, text) { L.signs.push(land({ x: B.px(c), y: r * TS, text }, c, r)); },
@@ -842,14 +980,16 @@ function builder(index, cols, rows) {
       L.boss = { ...sp, x: bx, y: by, floor: y, originX: bx, originY: by, minX: (c0 + 2) * TS, maxX: (c1 - 1.5) * TS, gate: (c0 - 1.5) * TS, dir: -1, t: 0, cool: 1.9, attackPhase: 'idle', hp: sp.hp, maxHp: sp.hp, hit: 0, dead: false, active: false, phaseTime: 0 };
       L.exit = { x: B.px(exitC), y };
     },
-    done() { for (const f of later) f(); L.grid = g.map(r => r.join('')); L.back = bk.map(r => r.join('')); P.stepMovers(L, 0, 0); setCrossings(L); return L; },
+    done() { for (const f of later) f(); L.grid = g.map(r => r.join('')); L.back = bk.map(r => r.join('')); P.stepMovers(L, 0, 0); setCrossings(L, pits); return L; },
   };
   return B;
 }
 
 /* ------------------------------------------------------------------ 01 SUNKEN RESCUE YARD */
 function yard() {
-  const B = builder(0, 246, 42), { T, R, C, BK, deck, E } = B;
+  const A = 217, Z = 130;          // the second act begins at column A and is Z columns long; the arena follows it
+  const B = builder(0, 246 + Z, 42), { T, R, C, BK, deck, E } = B;
+  B.cuts(10,48,106,154, A, A + Z + 3);
   // -- Slipway Nine: the stolen launch
   T(0, 27, 'F8 d3 F10 u1 F3 d1 F6 G3 F8');
   B.start(3, 20); B.sign(6, 20, 'RESCUE FIRST.\nASK LATER.');
@@ -935,18 +1075,27 @@ function yard() {
   E('eel', 197, 26); E('crab', 207, 24); B.vent(212, 26, 1.2); B.item('pressure', 198, 26); B.crate(214, 26);
   B.cp(215, 26);
   B.deco('crane', 180, 29, { h: 12 }); B.deco('crane', 196, 29, { h: 12, flip: true }); B.deco('chain', 187, 12, { len: 8 }); B.deco('lamp', 201, 27); B.deco('lamp', 169, 29);
+  yardAct(B, A, Z);
   // -- The Pump House
-  T(217, 29, 'F29'); deck(222, 26, 4); deck(235, 25, 5); B.hook(230,21.8); R(217, 0, 1, 23); BK(218, 17, 28, 12, 'v');
-  B.area(218, 'THE PUMP HOUSE', 'One coupler. One foreman. One opinion.');
-  B.arena(218, 244, 29, 243);
-  B.deco('pipe', 218, 19, { w: 27 }); B.deco('lamp', 226, 19.2, { hang: true }); B.deco('lamp', 238, 19.2, { hang: true });
+  T(217+Z, 29, 'F29'); deck(222+Z, 26, 4); deck(235+Z, 25, 5); B.hook(230+Z,21.8); R(217+Z, 0, 1, 23); BK(218+Z, 17, 28, 12, 'v');
+  B.area(218+Z, 'THE PUMP HOUSE', 'One coupler. One foreman. One opinion.');
+  B.arena(218+Z, 244+Z, 29, 243+Z);
+  B.deco('pipe', 218+Z, 19, { w: 27 }); B.deco('lamp', 226+Z, 19.2, { hang: true }); B.deco('lamp', 238+Z, 19.2, { hang: true });
   B.L.objective = 'Find the pump coupler. Get the stranded crew home.';
   return B.done();
 }
 
+/* Second act of the yard. Everything between column A and the arena at A + Z, joining row 29 at both ends. */
+function yardAct(B, A, Z) {
+  const { T, R, C, BK, deck, E } = B;
+  T(A, 29, 'F' + Z);
+}
+
 /* ------------------------------------------------------------------ 02 THE INFLATABLE FORTRESS */
 function fortress() {
-  const B = builder(2, 195, 62), { T, R, C, BK, deck, E } = B;
+  const A = 166, Z = 130;          // the second act begins at column A and is Z columns long; the arena follows it
+  const B = builder(2, 195 + Z, 62), { T, R, C, BK, deck, E } = B;
+  B.cuts(10,35,80,106, A, A + Z + 3);
   // -- Visitor Processing
   T(0, 54, 'F9 O3 F5 S-3 F7 O3 S-4 F9');
   B.start(3, 48); B.sign(6, 48, 'YOUR SAFETY\nIS NOT OPTIONAL.');
@@ -1016,19 +1165,28 @@ function fortress() {
   B.cp(160, 12); E('torpedo', 163, 14.4); B.item('health', 162, 12); B.crate(164, 12);
   for (const c of [107, 113, 121, 127, 146.4, 149.6, 159.4]) B.deco('flag', c, 15);
   B.deco('banner', 121, 14.4, { text: 'KEEP OFF THE KEEP' });
+  fortressAct(B, A, Z);
   // -- The Director's Office
-  T(166, 14, 'F29'); R(166, 0, 1, 8); R(173,14,3,1,'o'); R(185,14,3,1,'o');
-  deck(178,10,5); BK(167, 2, 28, 12, 'v');
-  B.area(167, 'THE DIRECTOR\'S OFFICE', 'Nine years. Zero incidents. One shrimp.', 0, 22);
-  B.arena(167, 193, 14, 192);
-  B.deco('window', 172, 6); B.deco('window', 180, 6); B.deco('window', 188, 6); B.deco('banner', 176, 3.6, { text: 'ZERO RECORDED INCIDENTS' });
+  T(166+Z, 14, 'F29'); R(166+Z, 0, 1, 8); R(173+Z,14,3,1,'o'); R(185+Z,14,3,1,'o');
+  deck(178+Z,10,5); BK(167+Z, 2, 28, 12, 'v');
+  B.area(167+Z, 'THE DIRECTOR\'S OFFICE', 'Nine years. Zero incidents. One shrimp.', 0, 22);
+  B.arena(167+Z, 193+Z, 14, 192+Z);
+  B.deco('window', 172+Z, 6); B.deco('window', 180+Z, 6); B.deco('window', 188+Z, 6); B.deco('banner', 176+Z, 3.6, { text: 'ZERO RECORDED INCIDENTS' });
   B.L.objective = 'Climb the keep. Break the Bureau lock. Recover the relief valve.';
   return B.done();
 }
 
+/* Second act of the fortress. Everything between column A and the arena at A + Z, joining row 14 at both ends. */
+function fortressAct(B, A, Z) {
+  const { T, R, C, BK, deck, E } = B;
+  T(A, 14, 'F' + Z);
+}
+
 /* ------------------------------------------------------------------ 03 PRESSURE TRENCH CARNIVAL */
 function carnival() {
-  const B = builder(5, 213, 60), { T, R, C, BK, deck, E } = B;
+  const A = 184, Z = 150;          // the second act begins at column A and is Z columns long; the arena follows it
+  const B = builder(5, 213 + Z, 60), { T, R, C, BK, deck, E } = B;
+  B.cuts(10,48,114,150, A, A + Z + 3);
   // -- The Midway
   T(0, 16, 'F12 G3 F6 G4 F9 G6 F8');
   B.start(3, 10); B.sign(6, 10, 'EVERY PRIZE\nIS A LIABILITY.');
@@ -1099,19 +1257,28 @@ function carnival() {
   B.hint(153, 'Ride a gondola up and step off at the top right.', 'Tilly is on the little deck above the hub. Jump from a gondola at its peak.', 20, 50);
   B.cp(179, 22); B.item('pressure', 181, 22); B.crate(182, 22);
   B.deco('bulbs', 151, 38, { w: 5 }); B.deco('tent', 180, 26, { s: 1.1 }); B.deco('bulbs', 177, 20, { w: 8 });
+  carnivalAct(B, A, Z);
   // -- The Refund Department
-  T(184, 26, 'F29'); R(184, 0, 1, 20); deck(187,23,3); deck(205,23,3);
-  B.rail(192,21.5,202,21.5,3,.5); BK(185, 14, 28, 12, 'v');
-  B.area(185, 'THE REFUND DEPARTMENT', 'Your call is important to our revenue.', 0, 30);
-  B.arena(185, 211, 26, 210);
-  B.deco('bulbs', 185, 15, { w: 26, sag: 3 }); B.deco('banner', 195, 15.6, { text: 'NO REFUNDS. NO ESCAPE.' });
+  T(184+Z, 26, 'F29'); R(184+Z, 0, 1, 20); deck(187+Z,23,3); deck(205+Z,23,3);
+  B.rail(192+Z,21.5,202+Z,21.5,3,.5); BK(185+Z, 14, 28, 12, 'v');
+  B.area(185+Z, 'THE REFUND DEPARTMENT', 'Your call is important to our revenue.', 0, 30);
+  B.arena(185+Z, 211+Z, 26, 210+Z);
+  B.deco('bulbs', 185+Z, 15, { w: 26, sag: 3 }); B.deco('banner', 195+Z, 15.6, { text: 'NO REFUNDS. NO ESCAPE.' });
   B.L.objective = 'Open the final valve. Give the harbor its air back.';
   return B.done();
 }
 
+/* Second act of the carnival. Everything between column A and the arena at A + Z, joining row 26 at both ends. */
+function carnivalAct(B, A, Z) {
+  const { T, R, C, BK, deck, E } = B;
+  T(A, 26, 'F' + Z);
+}
+
 /* ------------------------------------------------------------------ 02 THE DUTY CANAL (yard → fortress) */
 function canal() {
-  const B = builder(1, 231, 40), { T, R, C, BK, deck, E } = B;
+  const A = 202, Z = 130;          // the second act begins at column A and is Z columns long; the arena follows it
+  const B = builder(1, 231 + Z, 40), { T, R, C, BK, deck, E } = B;
+  B.cuts(10,46,100,138, A, A + Z + 3);
   // -- The Towpath
   T(0, 28, 'F14 G4 F5 G4 F7 U1 F6 D1 F6');
   B.start(3, 22); B.sign(6, 22, 'ALL GOODS MUST\nBE DECLARED.');
@@ -1188,19 +1355,28 @@ function canal() {
   B.arc(187.5, 23.8, 6, 6, 1.5); E('torpedo', 191, 21.8);
   E('turret', 197, 23); B.crate(195, 23); B.item('pressure', 199, 23); B.cp(200, 23);
   B.deco('crane', 158.5, 23, { h: 11 }); B.deco('lamp', 164, 25); B.deco('crane', 178, 25, { h: 12, flip: true }); B.deco('lamp', 195.5, 23);
+  canalAct(B, A, Z);
   // -- The Lock
-  T(202, 25, 'F29'); B.mover(207.5,22,3.8,{ax:2,ay:.95,speed:1.32});
-  B.mover(219,21.4,3.8,{ax:3,ay:1.25,speed:1.32,phase:Math.PI}); R(202, 0, 1, 19); BK(203, 13, 28, 12, 'v');
-  B.area(203, 'THE LOCK', 'One gate. One quartermaster. One toll.');
-  B.arena(203, 229, 25, 228);
-  B.deco('pipe', 203, 15, { w: 27 }); B.deco('lamp', 211, 15.2, { hang: true }); B.deco('lamp', 223, 15.2, { hang: true });
+  T(202+Z, 25, 'F29'); B.mover(207.5+Z,22,3.8,{ax:2,ay:.95,speed:1.32});
+  B.mover(219+Z,21.4,3.8,{ax:3,ay:1.25,speed:1.32,phase:Math.PI}); R(202+Z, 0, 1, 19); BK(203+Z, 13, 28, 12, 'v');
+  B.area(203+Z, 'THE LOCK', 'One gate. One quartermaster. One toll.');
+  B.arena(203+Z, 229+Z, 25, 228+Z);
+  B.deco('pipe', 203+Z, 15, { w: 27 }); B.deco('lamp', 211+Z, 15.2, { hang: true }); B.deco('lamp', 223+Z, 15.2, { hang: true });
   B.L.objective = 'Cross the canal. Break the customs lock. Look for stranded passengers.';
   return B.done();
 }
 
+/* Second act of the canal. Everything between column A and the arena at A + Z, joining row 25 at both ends. */
+function canalAct(B, A, Z) {
+  const { T, R, C, BK, deck, E } = B;
+  T(A, 25, 'F' + Z);
+}
+
 /* ------------------------------------------------------------------ 04 THE UNRECORDED ARCHIVE (below the keep) */
 function archive() {
-  const B = builder(3, 167, 52), { T, R, C, BK, deck, E } = B;
+  const A = 138, Z = 124;          // the second act begins at column A and is Z columns long; the arena follows it
+  const B = builder(3, 167 + Z, 52), { T, R, C, BK, deck, E } = B;
+  B.cuts(10,30,62,100, A, A + Z + 3);
   // -- Records Reception
   T(0, 12, 'F16 O3 F6');
   B.start(3, 6); B.sign(6, 6, 'NOTHING HAPPENED\nHERE. SEE FILE.');
@@ -1262,19 +1438,28 @@ function archive() {
   B.arc(105,37,8,11,3);
   B.area(105,'THE INKWELLS','The ink is permanent. So are the stains.',22,46);
 
+  archiveAct(B, A, Z);
   // -- The Reading Room
-  T(138, 40, 'F29'); R(138, 0, 1, 34); B.crumble(144,37,3.5); B.crumble(152,35,3.5);
-  B.mover(158,37,3.1,{ax:1.5,ay:1,speed:1.3}); BK(139, 28, 28, 12, 'v');
-  B.area(139, 'THE READING ROOM', 'Silence. This is your final warning.', 20, 46);
-  B.arena(139, 165, 40, 164);
-  B.deco('window', 144, 32); B.deco('window', 152, 32); B.deco('window', 160, 32); B.deco('banner', 147, 29.6, { text: 'NO TALKING. NO EVIDENCE.' });
+  T(138+Z, 40, 'F29'); R(138+Z, 0, 1, 34); B.crumble(144+Z,37,3.5); B.crumble(152+Z,35,3.5);
+  B.mover(158+Z,37,3.1,{ax:1.5,ay:1,speed:1.3}); BK(139+Z, 28, 28, 12, 'v');
+  B.area(139+Z, 'THE READING ROOM', 'Silence. This is your final warning.', 20, 46);
+  B.arena(139+Z, 165+Z, 40, 164+Z);
+  B.deco('window', 144+Z, 32); B.deco('window', 152+Z, 32); B.deco('window', 160+Z, 32); B.deco('banner', 147+Z, 29.6, { text: 'NO TALKING. NO EVIDENCE.' });
   B.L.objective = 'Descend the stacks. Recover the lease. Mind the Head Archivist.';
   return B.done();
 }
 
+/* Second act of the archive. Everything between column A and the arena at A + Z, joining row 40 at both ends. */
+function archiveAct(B, A, Z) {
+  const { T, R, C, BK, deck, E } = B;
+  T(A, 40, 'F' + Z);
+}
+
 /* ------------------------------------------------------------------ 05 THE ADMISSION GATES (carnival approach) */
 function gates() {
-  const B = builder(4, 182, 44), { T, R, C, BK, deck, E } = B;
+  const A = 153, Z = 126;          // the second act begins at column A and is Z columns long; the arena follows it
+  const B = builder(4, 182 + Z, 44), { T, R, C, BK, deck, E } = B;
+  B.cuts(10,56,96,123, A, A + Z + 3);
   // -- The Back of the Line
   T(0, 30, 'F10 G3 F5 U2 F6 G4 F6 D2 F7 G5 F6');
   B.start(3, 24); B.sign(6, 24, 'THE LINE\nSTARTS HERE.');
@@ -1332,13 +1517,20 @@ function gates() {
   E('carnival', 144.5, 26);
   B.cp(150, 27); B.item('health', 151.5, 27);
   B.deco('bulbs', 98, 22, { w: 12, sag: 4 }); B.deco('tent', 108.5, 30, { s: 1 }); B.deco('bulbs', 121, 21, { w: 11, sag: 3 }); B.deco('tent', 143.5, 28, { s: 1.1, stall:true }); B.deco('banner', 126.6, 22.6, { text: 'ONE WAY. NOT YOUR WAY.' });
+  gatesAct(B, A, Z);
   // -- The Admission Gates
-  T(153, 29, 'F29'); R(153, 0, 1, 23); B.wheel(166.5,25,2.9,4,-.77,2.7); BK(154, 17, 28, 12, 'v');
-  B.area(154, 'THE ADMISSION GATES', 'Free to enter. Itemised to leave.', 0, 36);
-  B.arena(154, 180, 29, 179);
-  B.deco('bulbs', 154, 18, { w: 26, sag: 3 }); B.deco('banner', 163, 18.6, { text: 'STEP RIGHT UP. STAY RIGHT DOWN.' });
+  T(153+Z, 29, 'F29'); R(153+Z, 0, 1, 23); B.wheel(166.5+Z,25,2.9,4,-.77,2.7); BK(154+Z, 17, 28, 12, 'v');
+  B.area(154+Z, 'THE ADMISSION GATES', 'Free to enter. Itemised to leave.', 0, 36);
+  B.arena(154+Z, 180+Z, 29, 179+Z);
+  B.deco('bulbs', 154+Z, 18, { w: 26, sag: 3 }); B.deco('banner', 163+Z, 18.6, { text: 'STEP RIGHT UP. STAY RIGHT DOWN.' });
   B.L.objective = 'Cut the queue. Open the gates. Silence the megaphone.';
   return B.done();
+}
+
+/* Second act of the gates. Everything between column A and the arena at A + Z, joining row 29 at both ends. */
+function gatesAct(B, A, Z) {
+  const { T, R, C, BK, deck, E } = B;
+  T(A, 29, 'F' + Z);
 }
 
 /* Campaign order. biome/boss index into the tables above; name/subtitle/tag override the biome's for interludes. */
@@ -1362,7 +1554,7 @@ function addWhales(L) {
     [[18,15.8], [47.8,15.7, [[53,18,0],[59,20,1],[64,21,-1.6],[70,25,1],[76,25,-2],
       [82,28.5,1.7],[88,31,1.8],[95,31.2,-1.6],[101,31.8,.7],[106,36.7]]]]
   ];
-  L.whales = stops[L.index].map(([col, row, route]) => {
+  L.whales = [...stops[L.index], ...L.rides].map(([col, row, route]) => {
     const x = (col + .5) * TS, y = row * TS;
     const stops = route && [{ x, y }, ...route.map(([c, r, bonus]) => ({ x: (c + .5) * TS, y: r * TS, bonus }))];
     return { x, y, homeX:x, homeY:y, route:stops, state:'wait', timer:0, dir:1 };
@@ -1390,7 +1582,7 @@ function make(index) {
   const L = stages[index].fn(); addWhales(L);
   return L;
 }
-const api = { biomes, lines, chapters, intros, outros, ending, enemyInfo, bosses, stages, make, trackY, rideLimit, TS };
+const api = { biomes, lines, chapters, intros, outros, ending, enemyInfo, bosses, stages, make, builder, trackY, rideLimit, TS };
 root.CLAX_WORLD = api;
 if (typeof module !== 'undefined') module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
@@ -1438,6 +1630,20 @@ case 'deny':
 case 'inhale':
   this.hiss(.48,.17,t,1250); this.tone(85,.85,'triangle',.22,t,540);
   this.tone(102,.9,'sine',.24,t+.18,620); break;
+case 'stamp':
+  this.tone(96,.2,'triangle',.34,t,38); this.hiss(.1,.24,t,1500); this.tone(720,.05,'square',.03,t+.02,300); break;
+case 'tube':
+  this.hiss(.5,.2,t,5200); this.tone(180,.42,'sine',.2,t,880); break;
+case 'eject':
+  this.tone(300,.16,'sine',.3,t,1040); this.hiss(.2,.16,t,3000); break;
+case 'tick': this.tone(784,.08,'triangle',.14,t,770); break;
+case 'tock': this.tone(523,.08,'triangle',.14,t,515); break;
+case 'chase':
+  [98,104,110,117].forEach((f,i)=>this.tone(f,.26,'sawtooth',.1,t+i*.13,f*1.4)); this.hiss(.8,.16,t,900); break;
+case 'escape':
+  [523,659,784,1047].forEach((f,i)=>this.tone(f,.16,'triangle',.18,t+i*.07)); break;
+case 'breath':
+  this.hiss(.7,.09,t,1800); [660,990,1320].forEach((f,i)=>this.tone(f,.5,'sine',.1,t+i*.11,f*1.01)); break;
 case 'puff':
   this.hiss(.16,.1,t,1200); this.tone(190,.21,'sine',.3,t,960); break;
 case 'sneeze':
@@ -1504,7 +1710,10 @@ const logoReady = loadArt('logo', 'assets/story/logo.webp', im => {
   $('.brand span').hidden = true;
 });
 const coverReady = loadArt('harbor', 'assets/story/harbor.webp', () => $('#title-screen').classList.add('painted'));
-const towns = DB.stages.map((_, i) => DB.make(i).npcs);
+const charts = DB.stages.map((_, i) => DB.make(i));
+const towns = charts.map(L => L.npcs);
+// Loose breaths, by stage. Each keeps the last thing its owner said.
+const breaths = charts.map(L => L.breaths);
 const locals = towns.flat();
 const paint = [
   'suit_body','suit_arm','suit_pincer','suit_jaw','suit_hose','suit_leg','dash','wave','blast','puffball',
@@ -1541,15 +1750,17 @@ function preloadBackdrop(art,layer) {
   const id = 'bg_' + art + '_' + layer;
   return backSets[id] ||= loadArt(id, backdropUrl(art,layer));
 }
-// Five boundaries per stage including its first camera position and the boss gate.
-// Four wide paintings overlap. Their left edges feather into their neighbours.
+// Wide paintings overlap. Their left edges feather into their neighbours. The level
+// lists the boundaries (B.cuts), from its first camera position to the boss gate.
+// The album shows the first four. The fifth is the second act: one of the same
+// paintings, turned around and relit.
 const vistas = {
-  yard:     { art:['slipway','heap','engine','gantry'],   cuts:[10,48,106,154,220], tint:'#063445', light:'#affeeb' },
-  canal:    { art:['towpath','flotilla','customs','sluice'], cuts:[10,46,100,138,204], tint:'#162e42', light:'#ffd58a' },
-  fortress: { art:['ocean','bailey','tower','summit'],    cuts:[10,35,80,106,168], tint:'#29365c', light:'#ffeaa0' },
-  archive:  { art:['reception','bottles','rookery','ink'],cuts:[10,30,62,100,140], tint:'#151d3b', light:'#7affee' },
-  gates:    { art:['parade','lungs','balloons','carousel'],cuts:[10,56,96,123,155], tint:'#352046', light:'#ffaca1' },
-  carnival: { art:['midway','leviathan','mirrors','palace'],cuts:[10,48,114,150,186], tint:'#161636', light:'#ff8be3' }
+  yard:     { art:['slipway','heap','engine','gantry','yard_deep'], tint:'#063445', light:'#affeeb' },
+  canal:    { art:['towpath','flotilla','customs','sluice','canal_deep'], tint:'#162e42', light:'#ffd58a' },
+  fortress: { art:['ocean','bailey','tower','summit','fortress_deep'], tint:'#29365c', light:'#ffeaa0' },
+  archive:  { art:['reception','bottles','rookery','ink','archive_deep'], tint:'#151d3b', light:'#7affee' },
+  gates:    { art:['parade','lungs','balloons','carousel','gates_deep'], tint:'#352046', light:'#ffaca1' },
+  carnival: { art:['midway','leviathan','mirrors','palace','carnival_deep'], tint:'#161636', light:'#ff8be3' }
 };
 const scenery = ['foot','ceiling','visitor','lift','sign','whistle','gag'];
 const vistaReady = {};
@@ -1640,6 +1851,7 @@ function preloadStage(i, level) {
     ...[...new Set(level.enemies.map(e => e.type))].flatMap(type =>
       (enemyPoses[type] || []).map(pose => preloadPaint(type + '_' + pose))),
     ...towns[i].map(n => preloadPaint(n.name.toLowerCase())),
+    ...[...new Set(level.chases.flatMap(q => q.lead ? [...q.art,q.lead] : q.art))].map(preloadPaint),
     preloadBoss(b), preloadBoss(DB.bosses[1]),
     loadArt('arena_' + art, 'assets/arenas/' + art + '.webp'),
     ...['windup','attack','recover','defeat'].map(phase => preloadPaint(b.art + '_' + phase))
@@ -1666,7 +1878,7 @@ function image(n, x, y, w, h, flip = false, alpha = 1) { const im = images[n]; i
 const N = DB.stages.length, LAST = N - 1;
 const saveKey = 'clax_unsinkable_v1';
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-let save = { v: 3, unlocked: 0, active: 0, started: false, best: Array(N).fill(0), masks: Array(N).fill(0), postcards: 0, complete: false,
+let save = { v: 3, unlocked: 0, active: 0, started: false, best: Array(N).fill(0), masks: Array(N).fill(0), breaths: Array(N).fill(0), postcards: 0, complete: false,
   settings: { mute: false, volume: .65, music: true, shake: !reducedMotion, assist: false, touch: 'auto' } };
 try {
   const s = JSON.parse(localStorage.getItem(saveKey));
@@ -1685,6 +1897,7 @@ try {
     save.best = save.best.map((_, i) => Math.max(0, s.best?.[i] | 0));
     save.postcards = (s.postcards | 0) & ((1 << N)-1);
     save.masks = save.masks.map((_, i) => (s.masks?.[i] | 0) & 7);
+    save.breaths = save.breaths.map((_, i) => (s.breaths?.[i] | 0) & ((1 << breaths[i].length) - 1));
   }
 } catch (e) {}
 const persist = () => { try { localStorage.setItem(saveKey, JSON.stringify(save)); } catch (e) {} };
@@ -1693,6 +1906,10 @@ audio.volume = save.settings.volume;
 const logged = (i, id) => !!(save.masks[i] & (1 << id));
 const totalRescued = () => locals.filter((n, k) => logged(Math.floor(k / 3), n.id)).length;
 
+const caught = (i, k) => !!(save.breaths[i] & (1 << k));
+const breathCount = i => breaths[i].filter((_, k) => caught(i, k)).length;
+const totalBreaths = () => breaths.reduce((n, _, i) => n + breathCount(i), 0), allBreaths = breaths.flat().length;
+
 const homecoming = () => save.complete && totalRescued() === locals.length;
 function prepareEnding() {
   preloadStory('breath');
@@ -1700,7 +1917,7 @@ function prepareEnding() {
   if (totalRescued() === locals.length) preloadStory('homecoming');
 }
 
-const G = { mode: 'title', level: DB.make(0), player: null, camera: { x: 0, y: 0, px: 0, py: 0, lead: 0, anchor: 0, look: 0 }, time: 0, clock: 0, elapsed: 0, particles: [], waves: [], bullets: [], floaters: [], effects: [],
+const G = { mode: 'title', level: DB.make(0), player: null, camera: { x: 0, y: 0, px: 0, py: 0, lead: 0, anchor: 0, look: 0, zoom: 1, pz: 1, punch: 0 }, night: 0, time: 0, clock: 0, elapsed: 0, particles: [], waves: [], bullets: [], floaters: [], effects: [],
   score: 0, tags: 0, rescued: 0, deaths: 0, combo: 0, bestCombo: 0, comboTime: 0, kills: 0, shake: 0, hitstop: 0, slow: 0, deathTimer: 0, toast: null, toastTimer: 0, speech: null, speechTimer: 0, speechCool: 0,
   chapterTimer: 0, area: null, areaTimer: 0, radioQueue: [], checkpoint: { x: 190, y: 612 }, safe: { x: 190, y: 612 }, safeTimer: 0, dialogue: null, afterDialogue: null, fps: 60, renderSamples: [], frames: 0, testMode: false, finishPending: false };
 const held = new Set(), keyHeld = new Set(), touchHeld = new Set(); let gamepadHeld = new Set(), viewScale = 1, viewX = 0, viewY = 0, dpr = 1, accum = 0, last = performance.now();
@@ -1718,7 +1935,7 @@ function menuSelection() {
   const active = document.activeElement;
   if (active.closest('.screen:not([hidden])')) return active;
   const initial = { title: save.started ? '#continue' : '#start', stages: '[data-stage="0"]',
-    album: '#album-stages [aria-pressed=true]', log: '.log-cell.current', pause: '#resume', clear: '#next-stage', settings: '#setting-mute', dialogue: '#dialogue-next' };
+    album: '#album-stages [aria-pressed=true]', breaths: '#breath-stages [aria-pressed=true]', log: '.log-cell.current', pause: '#resume', clear: '#next-stage', settings: '#setting-mute', dialogue: '#dialogue-next' };
   return $(initial[G.mode] || '.screen:not([hidden]) [data-back]');
 }
 function navigateMenu(dir) {
@@ -1869,14 +2086,15 @@ function start(i = 0, skip = false) {
     if (G.mode==='dialogue') prepareStart(level);
   });
   G.time = G.elapsed = G.score = G.tags = G.rescued = G.deaths = G.kills = G.combo = G.bestCombo = G.comboTime = 0;
-  G.mail = G.denied = G.rideCount = G.rings = G.parries = G.assists = 0;
+  G.mail = G.denied = G.rideCount = G.rings = G.parries = G.assists = G.night = 0;
   G.shake = G.hitstop = G.slow = G.deathTimer = G.speechTimer = G.speechCool = G.toastTimer = G.areaTimer = 0;
   G.particles = []; G.effects = []; G.waves = []; G.bullets = []; G.floaters = []; G.radioQueue = [];
   G.finishPending = false; G.safeTimer = 0; G.area = null; G.dialogue = null; G.afterDialogue = null;
   G.checkpoint = { ...G.level.start }; G.safe = { ...G.level.start }; G.player = makePlayer(G.checkpoint.x, G.checkpoint.y); resetRig();
   snapCamera(); G.chapterTimer = 2.8; G.mode = 'play'; save.active = i; save.started = true;
   save.unlocked = Math.max(save.unlocked, i); persist(); clearInput(); screen(null); accum = 0;
-  if (!skip) showDialogue(DB.intros[i], () => { G.mode = 'play'; screen(null); });
+  G.opened = G.clock;
+  if (!skip) showDialogue(DB.intros[i], () => { G.mode = 'play'; G.opened = G.clock; screen(null); });
   if (i === LAST) prepareEnding();
   else preloadStory(DB.stages[i + 1].art);
 }
@@ -1933,7 +2151,13 @@ function refreshDialogue() {
   if (panel === 'ending') audio.fx('delivery');
   if (panel === 'homecoming') audio.fx('win');
   $('#speaker').textContent = who;
-  $('#dialogue-text').textContent = line;
+  // Words arrive one after another. The whole line is in the page from the start, and one press still means one line.
+  $('#dialogue-text').replaceChildren(...line.split(/(?<= )/).map((word, i) => {
+    const el = document.createElement('span');
+    el.textContent = word; el.style.animationDelay = Math.min(i * 26, 900) + 'ms';
+    if (/[A-Z]{3}/.test(word) && !/[a-z]/.test(word)) el.className = 'shout';
+    return el;
+  }));
   $('#dialogue-count').textContent = (G.dialogue.index + 1) + ' / ' + G.dialogue.lines.length;
   refreshPortrait();
   if (who === 'HICCUP') audio.fx('chirp');
@@ -1958,7 +2182,7 @@ function finishLevel() {
   save.active = Math.min(LAST, i + 1); if (finale) save.complete = true;
   persist();
   if (finale) prepareEnding();
-  showDialogue(finale ? DB.ending(save.masks) : DB.outros[i], () => {
+  showDialogue(finale ? DB.ending(save.masks, allBreaths > 0 && totalBreaths() === allBreaths) : DB.outros[i], () => {
     G.mode = 'clear'; audio.running = false;
     const all = totalRescued() === locals.length;
     $('#clear-title').textContent = finale ? (all ? 'Welcome to the Corps!' : 'The harbor breathes!') : G.level.name;
@@ -1971,6 +2195,7 @@ function finishLevel() {
     const ride = G.level.whales.find(q => q.route);
     const feats = [G.tags + ' tags', G.parries + ' returned', G.assists + ' assists', G.denied + ' denied'];
     if (G.level.pickups.some(p => p.kind === 'postcard' && p.taken)) feats.push('Postcard');
+    if (G.level.breaths.length) feats.push(breathCount(i) + '/' + G.level.breaths.length + ' breaths');
     if (ride) feats.push(G.rings + '/' + (ride.route.length - 2) + ' rings');
     $('#result-feats').textContent = feats.join('   ·   ');
     $('#result-deaths').textContent = G.deaths;
@@ -2027,6 +2252,7 @@ function logMenu() {
     preloadBoss(DB.bosses[DB.stages[LAST].boss]);
   }
   $('#log-progress').textContent = totalRescued() + ' / 18 aboard';
+  $('#open-breaths').textContent = 'Loose breaths  ' + totalBreaths() + '/' + allBreaths;
   $('.log-grid').innerHTML = locals.map((n, k) => {
     const found = logged(Math.floor(k / 3), n.id);
     return `<button class="log-cell" aria-label="${n.name}, ${found ? 'rescued' : 'missing'}">
@@ -2035,6 +2261,36 @@ function logMenu() {
   document.querySelectorAll('.log-cell').forEach((b, k) => { b.onclick = b.onfocus = () => selectFile(k); });
   selectFile(Math.max(0, locals.findIndex((n, k) => !logged(Math.floor(k / 3), n.id))));
 }
+// The 41 things people said just before the harbor took their breath away. The last jar is only labelled once the rest are home.
+function showBreaths(i) {
+  const L = charts[i];
+  $('#breath-stages').querySelectorAll('button').forEach((b, k) => b.setAttribute('aria-pressed', i === k));
+  $('#breath-go').onclick = () => { goBig(); start(i); };
+  const card = (kind, mark, name, note) => {
+    const el = document.createElement('div'); el.className = 'breath ' + kind;
+    el.innerHTML = '<i></i><div><h3></h3><p></p></div>';
+    el.querySelector('i').textContent = mark; el.querySelector('h3').textContent = name; el.querySelector('p').textContent = note;
+    return el;
+  };
+  const cards = L.pickups.filter(it => it.kind === 'breath').map(it => {
+    const { index, owner, line } = it.breath;
+    if (caught(i, index)) return card('found', '', owner, '“' + line + '”');
+    const near = L.areas.filter(z => z.x && z.x <= it.x + TS && it.y >= z.y0 && it.y <= z.y1).sort((a, b) => b.x - a.x)[0];
+    return card('loose', '?', 'Still loose', 'Last heard near ' + (near ? near.name : 'the way in') + '.');
+  });
+  if (i === LAST) cards.push(allBreaths && totalBreaths() === allBreaths ?
+    card('jar', '', 'CLAX', '“What if I’m only a shrimp?”') :
+    card('jar', '42', 'A sealed jar', 'The label is turned to the wall. Bring the others home first.'));
+  $('.breath-grid').replaceChildren(...cards);
+}
+function breathMenu() {
+  G.mode = 'breaths'; screen('breath-screen');
+  $('#breath-count').textContent = totalBreaths() + ' / ' + allBreaths + ' returned';
+  $('#breath-stages').innerHTML = postcards.map(([name], i) => `<button class="button">${name} <span>${breathCount(i)}/${breaths[i].length}</span></button>`).join('');
+  $('#breath-stages').querySelectorAll('button').forEach((b, i) => b.onclick = () => showBreaths(i));
+  showBreaths(save.active);
+}
+$('#open-breaths').onclick = breathMenu;
 // A district's postcard opens all four wide views, even on a later visit.
 const postcards = [
   ['The Yard','Follow the high lifeboats after Hiccup’s first sneeze.',
@@ -2149,6 +2405,7 @@ function back() {
   else if (G.mode === 'play') pause();
   else if (G.mode === 'pause') resume();
   else if (G.mode === 'album') stageMenu();
+  else if (G.mode === 'breaths') logMenu();
   else if (fromPause && ['guide', 'settings'].includes(G.mode)) pause();
   else showTitle();
 }
@@ -2158,7 +2415,7 @@ $('#continue').onclick = () => { goBig(); start(save.active); };
 $('#choose-stage').onclick = stageMenu;
 $('#watch-ending').onclick = () => {
   audio.init(); audio.setMute(save.settings.mute);
-  showDialogue(DB.ending(save.masks), logMenu, true, true);
+  showDialogue(DB.ending(save.masks, allBreaths > 0 && totalBreaths() === allBreaths), logMenu, true, true);
 };
 $('#open-log').onclick = logMenu;
 $('#open-guide').onclick = $('#pause-guide').onclick = guide;
@@ -2193,7 +2450,16 @@ function particles(x, y, n, color = '#ffd98b', force = 150, kind = 'spark', bias
   for (let i = 0; i < n; i++) { if (G.particles.length > 460) G.particles.shift(); const a = rand() * Math.PI * 2, v = (.3 + rand() * .7) * force; G.particles.push({ x, y, px: x, py: y, vx: Math.cos(a) * v + (bias ? bias[0] : 0), vy: Math.sin(a) * v - 40 + (bias ? bias[1] : 0), life: .35 + rand() * .5, size: 2 + rand() * 5, color, kind }); }
 }
 function floater(s, x, y, color = '#ffe19d', size = 21) { G.floaters.push({ s, x, y, life: 1.1, color, size }); }
-function shake(n) { if (save.settings.shake) G.shake = Math.max(G.shake, n); }
+function shake(n) { if (!save.settings.shake) return; G.shake = Math.max(G.shake, n); if (n >= 4) rumble(n); }
+// Strong hits reach the hands too: a controller's motors, or a short buzz on a phone.
+function rumble(n) {
+  if (G.testMode || reducedMotion) return;
+  try {
+    const k = clamp(n / 14, 0, 1);
+    if (G.pad) [...navigator.getGamepads()].find(Boolean)?.vibrationActuator?.playEffect?.('dual-rumble', { duration: 70 + 170 * k, strongMagnitude: k, weakMagnitude: .3 + .5 * k })?.catch?.(() => {});
+    else if (G.touch && n >= 6) navigator.vibrate?.(12 + 34 * k);
+  } catch (e) {}
+}
 function shoot(owner, x, y, vx, vy, kind = 'bolt', damage = 1) {
   G.bullets.push({ owner, x, y, px:x, py:y, vx, vy, r:kind === 'floor' ? 15 : 11, kind, damage, life:kind === 'floor' ? 3.5 : 4 });
 }
@@ -2284,15 +2550,16 @@ function drawDenial(e, t) {
   ctx.restore();
 }
 function damagePlayer(d, x) {
-  const p = G.player; if (p.ride || p.invincible > 0 || p.dashTime > 0 || G.deathTimer > 0) return;
+  const p = G.player; if (p.ride || p.tube || p.invincible > 0 || p.dashTime > 0 || G.deathTimer > 0) return;
   if (rejectDamage(p, x)) return;
   p.hp -= p.maxHp > 6 ? d * .5 : d; p.invincible = 1.25; p.flash = .25; p.hurt = .45; p.swing = null; p.vx = x < p.x ? 260 : -260; p.vy = -330; p.grounded = false; p.support = null; p.floating = false;
   G.combo = 0; G.comboTime = 0; shake(8); audio.fx('hurt'); particles(p.x, p.y - 60, 16, '#ffb37a', 200); rigKick(0, -8); slosh(x < p.x ? 1 : -1, 1); quip('hurt'); if (p.hp <= 0) die();
 }
 function die() { if (G.deathTimer > 0) return; G.deathTimer = .85; G.deaths++; shake(12); audio.fx('burst'); particles(G.player.x, G.player.y - 60, 36, '#f4bf64', 310); quip('death', 'CLAX', true); G.bullets = []; }
 function respawn() {
-  const old = G.player; G.player = makePlayer(G.checkpoint.x, G.checkpoint.y); G.player.over = Math.max(40, old.over); G.player.invincible = 2; G.safe = { ...G.checkpoint }; resetRig(); snapCamera();
+  const old = G.player; G.player = makePlayer(G.checkpoint.x, G.checkpoint.y); G.player.over = Math.max(40, old.over); G.player.invincible = 2; G.safe = { ...G.checkpoint }; resetRig(); snapCamera(); G.opened = G.clock;
   G.bullets = []; G.waves = []; G.combo = 0; G.level.boss.helper = null; G.level.boss.stunt = null; G.hitstop = 0; Object.assign(G.level.boss, { attackPhase: 'idle', phaseTime: 0, cool: 1.8, leap: null, dive: false, y: G.level.boss.originY }); if (!G.level.boss.dead) { G.level.boss.active = false; audio.boss = false; }
+  for (const q of G.level.chases) if (q.x1 > G.checkpoint.x) resetChase(q);
   toast('EMERGENCY RELOCATION', 'The suit refuses to discuss the landing.', 2);
 }
 /* Falling out of the world costs one hull point and puts you back on the last solid ground. */
@@ -2302,7 +2569,8 @@ function fellOut() {
   if (p.hp <= 0) { die(); return; }
   Object.assign(p, { x: G.safe.x, y: G.safe.y, px: G.safe.x, py: G.safe.y, vx: 0, vy: 0, grounded: true, swing: null, dashTime: 0, jumps: 0, invincible: 1.6, floating: false, wall: 0, launch: 0 });
   Object.assign(p, { support:null, oneWay:false, wallLock:0, wallCoyote:0, airDash:false, floatSpent:false,
-    drop:0, crouch:false, h:P.K.standH, jumpBuffer:0, dashBuffer:0, bounce:0, hurt:0 });
+    drop:0, crouch:false, h:P.K.standH, jumpBuffer:0, dashBuffer:0, bounce:0, hurt:0, push:0, tube:null });
+  for (const q of G.level.chases) if (q.state === 'run') { q.front = Math.min(q.front, p.x - 900); q.level = Math.min(q.y0, Math.max(q.level, p.y + 420)); q.rest = 1; }
   G.letterX = p.x; G.letterY = p.y - 80;
   if (rejectDamage(p, p.x)) p.invincible = 1.6;
   resetRig(); snapCamera(); particles(p.x, p.y - 60, 18, '#a4f1e8', 160, 'bubble'); if (rand() < .6) quip('fall', 'ADA', true);
@@ -2577,7 +2845,7 @@ function damageEnemy(e, d, x, ignore = false) {
   if (e.hp <= 0) {
     e.hp = 0; e.dead = true; e.death = 0; e.deathDir = Math.sign(e.x - x) || 1; G.kills++; G.combo++; G.comboTime = 4; G.bestCombo = Math.max(G.bestCombo, G.combo); const score = (e.score || 1500) * Math.min(8, G.combo); G.score += score; floater('+' + score, e.x, e.y - e.h, '#ffe0a3', 25);
     particles(e.x, e.y - e.h * .45, boss ? 65 : 23, '#ffb45e', 240); G.player.over = clamp(G.player.over + 7, 0, 100);
-    if (boss) { G.slow = .55; audio.boss = false; audio.fx('win'); G.bullets = []; G.player.hp = Math.min(G.player.maxHp, G.player.hp + 2); G.player.win = 1.6; toast('BUREAU OVERRULED', 'The way is open. Head for the exit hatch.', 4); say('Rescue successful. Dignity unrecoverable.', 'ADA', true); }
+    if (boss) { G.slow = 1.15; G.hitstop = .2; punch(.1); shake(14); G.effects.push({ kind:'impact', x:e.x, y:e.y - e.h * .5, size:420, spin:.2, life:.3, max:.3 }); audio.boss = false; audio.fx('win'); G.bullets = []; G.player.hp = Math.min(G.player.maxHp, G.player.hp + 2); G.player.win = 1.6; toast('BUREAU OVERRULED', 'The way is open. Head for the exit hatch.', 4); say('Rescue successful. Dignity unrecoverable.', 'ADA', true); }
     else if (rand() < .24) G.level.pickups.push({ x: e.x, y: e.y - 50, kind: 'pressure' });
   }
 }
@@ -2597,6 +2865,8 @@ function physEvent(name, a) {
   else if (name === 'release') { audio.fx('release'); rigKick(0, -8); }
   else if (name === 'wall') { audio.fx('land'); }
   else if (name === 'crumble') audio.fx('crumble');
+  else if (name === 'tube') { a.used = G.time; audio.fx('tube'); particles(p.x, p.y - 55, 16, '#c8fff3', 190, 'bubble'); }
+  else if (name === 'eject') { audio.fx('eject'); punch(.05); particles(p.x, p.y - 55, 22, '#c8fff3', 260, 'bubble', [a.vx * .4, a.vy * .3]); rigKick(0, 18); slosh(Math.sign(a.vx) || 1, 1.3); shake(4); }
   else if (name === 'bonk') { rigKick(0, 8); slosh(0, .7); }
 }
 
@@ -2607,6 +2877,7 @@ function update(dt) {
   if (G.speechTimer > 0 && radioVisible()) G.speechTimer = Math.max(0, G.speechTimer - dt);
   G.shake = Math.max(0, G.shake - dt * 22);
   if (G.hitstop > 0) { G.hitstop -= dt; return; } if (G.slow > 0) { G.slow -= dt; dt *= .45; }
+  if (G.level.boss.intro > 0) G.level.boss.intro -= dt;
   G.time += dt; G.elapsed += dt; G.chapterTimer = Math.max(0, G.chapterTimer - dt); G.comboTime -= dt; if (G.comboTime <= 0) G.combo = 0;
   const p = G.player, L = G.level, boss = L.boss; G.camera.px = G.camera.x; G.camera.py = G.camera.y;
   P.stepMovers(L, G.time, dt);
@@ -2616,7 +2887,8 @@ function update(dt) {
   const inp = { x: (held.has('right') ? 1 : 0) - (held.has('left') ? 1 : 0), down: held.has('down'), jumpHeld: held.has('jump') };
   if (p.hurt > .2) inp.x = 0;
   if (inp.x && !p.swing && !p.ride && !p.wall && p.dashTime <= 0) p.facing = inp.x;
-  if (!p.ride && ((held.has('snap') && p.attackCool <= 0 && !p.swing) || p.snapBuffer > 0)) { snap(p.snapBuffer > 0); p.snapBuffer = 0; }
+  if (p.tube) p.snapBuffer = p.dashBuffer = p.burstBuffer = 0;
+  if (!p.ride && !p.tube && ((held.has('snap') && p.attackCool <= 0 && !p.swing) || p.snapBuffer > 0)) { snap(p.snapBuffer > 0); p.snapBuffer = 0; }
   if (!p.ride && p.dashBuffer > 0) { dash(); p.dashBuffer = 0; }
   if (!p.ride && p.burstBuffer > 0) { burst(); p.burstBuffer = 0; }
   const wasFloating = p.floating, wasGrounded = p.grounded, vx0 = p.vx;
@@ -2663,6 +2935,7 @@ function update(dt) {
         toast(first ? 'POSTCARD  ' + albumCount() + '/6' : 'WISH YOU WERE DRY!',
               first ? 'Four new paintings in Stage select → Postcards.' : 'Another copy for the fridge.',3.7);
       }
+      else if (it.kind === 'breath') catchBreath(L, it, p);
       else if (it.kind === 'health') { p.hp = Math.min(p.maxHp, p.hp + 2); audio.fx('rescue'); floater('+ HULL', p.x, p.y - 130, '#90efb5', 18); }
       else { p.pressure = Math.min(100, p.pressure + 28); p.over = clamp(p.over + 6, 0, 100); audio.fx('pressure'); }
       particles(it.x, it.y, 6, it.kind === 'tag' ? '#ffd98b' : '#8fe7da', 80);
@@ -2680,6 +2953,9 @@ function update(dt) {
   }
   for (const v of L.vents) { const ph = mod(G.time + v.phase, v.period); v.warning = ph > v.period - 1.2 && ph < v.period - .75; v.active = ph >= v.period - .75; if (v.active && Math.abs(p.x - v.x) < 31 && p.y > v.y - 125 && p.y - p.h < v.y) damagePlayer(1, v.x); }
   for (const s of L.springs) s.fired = Math.max(0, s.fired - dt);
+  updateMachines(L, p, dt);
+  for (const q of L.chases) updateChase(q, p, dt);
+  if (G.deathTimer > 0) return;
   const inZone = z => !z.seen && p.x >= z.x && p.x < z.x + 900 && p.y >= z.y0 && p.y <= z.y1;
   for (const z of L.areas) if (inZone(z)) { z.seen = true; G.area = z; G.areaTimer = z.x ? 2.6 : 0; }
   for (const z of L.hints) if (inZone(z)) {
@@ -2695,7 +2971,7 @@ function update(dt) {
   if (G.radioQueue.length && G.speechTimer <= 0) { const [who, line] = G.radioQueue.shift(); G.speech = { s: line, speaker: who }; G.speechTimer = Math.max(3.2, 1.8 + line.length * .05); G.speechCool = 5; audio.fx('radio'); }
 
   for (const e of L.enemies) updateEnemy(e, dt);
-  if (p.x > boss.gate + 60 && Math.abs(p.y - boss.y) < 420 && !boss.active && !boss.dead) { boss.active = true; G.speechTimer = 0; G.areaTimer = 0; audio.boss = true; audio.fx('boss'); toast(boss.title, '', 1.8); G.checkpoint = { x: boss.gate + 110, y: boss.floor }; G.safe = { ...G.checkpoint }; p.pressure = 100; p.over = Math.max(p.over, 50); G.radioQueue = []; }
+  if (p.x > boss.gate + 60 && Math.abs(p.y - boss.y) < 420 && !boss.active && !boss.dead) { boss.active = true; boss.intro = 1.9; G.speechTimer = 0; G.areaTimer = 0; G.toastTimer = 0; audio.boss = true; audio.fx('boss'); G.checkpoint = { x: boss.gate + 110, y: boss.floor }; G.safe = { ...G.checkpoint }; p.pressure = 100; p.over = Math.max(p.over, 50); G.radioQueue = []; }
   if (boss.active && !boss.dead) { updateBoss(boss, dt); updateBackup(boss, dt); moveStunt(boss, dt); }
   if (boss.dead && (boss.death || 0) < 1.3) { boss.death = (boss.death || 0) + dt; if (rand() < .35) particles(boss.x + (rand() - .5) * boss.w * .7, boss.y - rand() * boss.h * .8, 3, rand() < .5 ? '#ffd98b' : '#bfeee6', 150, rand() < .5 ? 'bubble' : 'spark'); }
   for (const w of G.waves) {
@@ -2720,6 +2996,96 @@ function update(dt) {
   if (boss.dead && Math.abs(p.x - L.exit.x) < 60 && Math.abs(p.y - L.exit.y) < 80 && p.grounded) finishLevel();
 }
 
+// Belts carry the staff as well. Stamps are not particular about who they stamp.
+function updateMachines(L, p, dt) {
+  const near = q => Math.abs(q.x - p.x) < 900 && Math.abs(q.y - p.y) < 620;
+  for (const q of L.presses) {
+    if (q.hot && !q.wasHot && near(q)) {
+      audio.fx('stamp'); shake(Math.abs(q.x - p.x) < 420 ? 5 : 2);
+      particles(q.x, q.y, 14, '#e8d9b0', 190, 'spark', [0, -60]);
+      q.ink = G.time;
+      for (const c of L.crates) if (Math.abs(c.x - q.x) < q.w * .6 && Math.abs(c.y - q.y) < 40) breakCrate(c);
+    }
+    q.wasHot = q.hot;
+    const foot = q.y - (1 - q.down) * q.rise;
+    if (q.hot) for (const e of L.enemies) if (!e.dead && Math.abs(e.x - q.x) < q.w * .5 && e.y > foot - 60 && e.y < q.y + 12) damageEnemy(e, 9, q.x, true);
+    if (q.down > .3 && Math.abs(p.x - q.x) < q.w * .5 + p.w * .28 && p.y - p.h < foot - 8 && p.y > foot - 150) damagePlayer(1, q.x);
+  }
+  // Two alternating sets share one clock, so one audible beat covers a whole room.
+  let bar = 0;
+  for (const q of L.movers) if (q.kind === 'beat') {
+    const on = !q.absent;
+    if (q.wasOn !== undefined && on !== q.wasOn && near(q)) {
+      if (on) { bar = 1 + q.group; q.pop = G.time; }
+      else particles(q.x + q.w / 2, q.y + 8, 6, '#fff0c6', 90, 'bubble');
+    }
+    q.wasOn = on;
+  }
+  if (bar) audio.fx(bar % 2 ? 'tick' : 'tock');
+}
+function resetChase(q) { q.state = 'idle'; q.front = 0; q.level = q.y0; q.rest = 0; q.lag = undefined; }
+function updateChase(q, p, dt) {
+  const L = G.level;
+  if (q.state === 'done') {
+    // High water stays where it stopped. It has made its point, and only throws Clax back out.
+    if (q.kind === 'flood' && p.x > q.x0 && p.x < q.x1 && p.y > q.level + 26 && p.y < q.y0 && p.vy >= 0 && !p.tube && !p.ride) {
+      Object.assign(p, { vy: -1080, grounded: false, support: null, swing: null, jumps: 1, airDash: false, floatSpent: false, cut: true, bounce: .25 }); audio.fx('puff');
+    }
+    return;
+  }
+  if (q.state === 'idle') {
+    const inside = q.kind === 'flood' ? p.x > q.wake && p.x < q.x1 && p.y < q.y0 + 200 && p.y > q.y1 : p.x > q.x0 && p.x < q.x1 && p.y > q.y0 && p.y < q.y1;
+    if (!inside) return;
+    q.state = 'run'; q.front = p.x - 1000; q.level = q.y0; q.rest = .8; q.hits = 0;
+    toast(q.name, q.sub, 2.2); audio.fx('chase'); shake(9);
+    return;
+  }
+  q.rest = Math.max(0, q.rest - dt);
+  if (!G.shake && !reducedMotion) shake(1.4);
+  if (q.kind === 'flood') {
+    // Rises steadily, hurries when it is out of sight, and pauses after a bite.
+    const gap = q.level - p.y;
+    if (!q.rest) q.level = Math.max(q.y1, q.level - q.speed * (gap > 640 ? 2.4 : gap < 150 ? .72 : 1) * dt);
+    if (rand() < .3) particles(lerp(Math.max(q.x0, p.x - 600), Math.min(q.x1, p.x + 600), rand()), q.level, 1, vistas[L.art].light, 90, 'bubble', [0, -110]);
+    if (p.x > q.x0 && p.x < q.x1 && p.y > q.level + 26 && !p.tube && !p.ride) {
+      damagePlayer(1, p.x); q.hits++;
+      if (G.deathTimer > 0) return;
+      Object.assign(p, { vy: -1080, grounded: false, support: null, swing: null, jumps: 1, airDash: false, floatSpent: false, cut: true, bounce: .25 });
+      q.level = Math.min(q.y0, q.level + 150); q.rest = 1.1; audio.fx('puff');
+      particles(p.x, q.level, 20, vistas[L.art].light, 240, 'bubble', [0, -200]);
+    }
+    if (p.x >= q.x1 || q.level <= q.y1) endChase(q, p, q.level);
+    return;
+  }
+  // The pursuer keeps the pressure on: quick when it drops back, merciful when it is close.
+  const gap = p.x - q.front;
+  if (!q.rest) q.front += q.speed * dt * clamp(1 + (gap - 360) / 520, .72, 2.4);
+  q.front = Math.max(q.front, p.x - 1250);
+  if (gap < 44 && !p.ride && !p.tube) {
+    if (p.invincible <= 0 && p.dashTime <= 0) {
+      damagePlayer(1, p.x - 60); q.hits++;
+      if (G.deathTimer > 0) return;
+      p.vx = 430; p.vy = -460; q.front = p.x - 520; q.rest = .55;
+    } else q.front = p.x - 60;
+  }
+  if (p.x >= q.x1) endChase(q, p, p.y - 60);
+}
+function endChase(q, p, y) {
+  q.state = 'done'; q.over = G.time;
+  if (q.end) floater(q.end, p.x + 40, p.y - 190, '#fff79f', 34);
+  if (!q.hits) { G.score += 800; floater('+800', p.x + 40, p.y - 150, '#9effd0', 28); }
+  audio.fx('escape'); shake(8); p.over = Math.min(100, p.over + 20);
+}
+function catchBreath(L, it, p) {
+  const { index, owner, line } = it.breath, first = !caught(L.index, index);
+  save.breaths[L.index] |= 1 << index; persist();
+  G.score += first ? 600 : 200; p.pressure = 100; p.over = clamp(p.over + 8, 0, 100);
+  audio.fx('breath'); particles(it.x, it.y, 26, '#caffff', 190, 'bubble', [0, -60]);
+  floater(first ? 'LOOSE BREATH  ' + breathCount(L.index) + '/' + L.breaths.length : 'BREATH', it.x, it.y - 70, '#caffff', 26);
+  G.speech = { s: '“' + line + '”', speaker: owner, breath: true }; G.speechTimer = Math.max(3.4, 2 + line.length * .055); G.speechCool = 6;
+}
+function punch(n) { if (!reducedMotion) G.camera.punch = Math.max(G.camera.punch, n); }
+
 function cameraTarget() {
   const p = G.player, L = G.level, c = G.camera;
   if (p.ride) c.anchor = p.y + 110;
@@ -2727,15 +3093,25 @@ function cameraTarget() {
   const pit = L.pitAt[Math.floor(p.x / TS)];
   // Keep the rim in view during a miss so a wall kick is easy to aim.
   const bottom = pit ? Math.min(pit.y - 280, L.height - H) : L.height - H;
-  return [clamp(p.x - W / 2 + c.lead, 0, L.width - W), clamp(c.anchor - 505 + c.look, 0, bottom)];
+  const boss = L.boss, fight = boss.active && !boss.dead ? clamp((boss.x - p.x) * .3, -190, 190) - c.lead * .5 : 0;
+  return [clamp(p.x - W / 2 + c.lead + fight, 0, L.width - W), clamp(c.anchor - 505 + c.look, 0, bottom)];
 }
 function updateCamera(dt) {
   const p = G.player, c = G.camera;
-  c.lead = ease(c.lead, p.facing * 105 + clamp(p.vx * .16, -70, 70), 2.6, dt);
+  const chased = G.level.chases.some(q => q.state === 'run' && q.kind === 'swarm');
+  c.lead = ease(c.lead, chased ? 45 : p.facing * 105 + clamp(p.vx * .16, -70, 70), 2.6, dt);
   c.look = ease(c.look, p.crouch && p.idle === 0 && Math.abs(p.vx) < 5 ? 150 : p.vy > 900 ? 120 : 0, p.crouch ? 1.4 : 3, dt);
   const [tx, ty] = cameraTarget(); c.x = ease(c.x, tx, 7, dt); c.y = ease(c.y, ty, p.grounded ? 5.5 : 7, dt);
+  // Pull back for spectacle, lean in for the finish.
+  const boss = G.level.boss, apart = Math.abs(boss.x - p.x);
+  const want = reducedMotion ? 1 : boss.dead && boss.death < 1.2 ? 1.2 : boss.active && !boss.dead ? (apart > 620 || boss.intro > 0 ? .87 : .95) :
+    G.level.chases.some(q => q.state === 'run') ? .87 : p.ride ? .91 : p.tube ? .93 : 1;
+  c.punch = Math.max(0, c.punch - dt * .28);
+  c.pz = c.zoom; c.zoom = ease(c.zoom, want, want > 1 ? 5 : 2.2, dt);
+  const n = G.level.dark.reduce((a, q) => p.x > q.x0 && p.x < q.x1 && p.y > q.y0 && p.y < q.y1 ? Math.max(a, q.amount) : a, 0);
+  G.night = approach(G.night, n, dt * .9);
 }
-function snapCamera() { const c = G.camera; c.lead = G.player.facing * 105; c.look = 0; c.anchor = G.player.y; const [tx, ty] = cameraTarget(); c.x = c.px = tx; c.y = c.py = ty; }
+function snapCamera() { const c = G.camera; c.zoom = c.pz = 1; c.punch = 0; c.lead = G.player.facing * 105; c.look = 0; c.anchor = G.player.y; const [tx, ty] = cameraTarget(); c.x = c.px = tx; c.y = c.py = ty; }
 
 function updateEnemy(e, dt) {
   if (e.dead) { e.death = (e.death || 0) + dt; return; }
@@ -3025,10 +3401,10 @@ const motes = Array.from({ length: 46 }, () => ({ x: rand() * W, y: rand() * H, 
 // Progress through the paintings. A shaft has its own vertical track, so
 // backtracking up a floor doesn't scroll the entire previous room into view.
 function vistaPosition(art, x, y) {
-  const { cuts } = vistas[art];
+  const { cuts } = G.level, last = cuts.length - 1;
   const part = (start,end) => clamp((x-start)/(end-start),0,1);
   let pos = 0;
-  for (let i=0; i<4; i++) pos += part(cuts[i],cuts[i+1]);
+  for (let i=0; i<last; i++) pos += part(cuts[i],cuts[i+1]);
   // Horizontal and vertical motion both contribute inside the switchbacks.
   // Limit vertical travel to the shaft and ease it out at the exit.
   const shaft = (start, end, entry, exit, rise) => {
@@ -3041,7 +3417,7 @@ function vistaPosition(art, x, y) {
   if (art === 'fortress') pos = shaft(80,106,42,18,.72);
   if (art === 'gates') pos = shaft(56,96,30,18,.62);
   if (art === 'carnival') pos = shaft(114,150,43,30,.52);
-  return clamp(pos,0,4);
+  return clamp(pos,0,last);
 }
 function panorama(cx, cy, t) {
   const L = G.level, key = L.art, v = vistas[key];
@@ -3054,7 +3430,7 @@ function panorama(cx, cy, t) {
   // The first and last paintings have a shorter pan to keep their outer
   // edges off screen. Only the overlaps are masked, once per painting.
   const pad = (W - overlap) / 2;
-  const scroll = pos * stride - pad * (clamp(pos,0,1) + clamp(pos-3,0,1));
+  const scroll = pos * stride - pad * (clamp(pos,0,1) + clamp(pos-art.length+1,0,1));
   for (let i = 0; i < art.length; i++) {
     const im = art[i], sx = i * stride - scroll, sy = -depth * (h - H);
     if (sx > W || sx + w < 0) continue;
@@ -3141,7 +3517,7 @@ function undertow(L,cx,cy,t) {
   const now=reducedMotion ? 0 : t;
   const shine=key==='archive' ? '#63ffdd' : key==='gates' ? '#ffbd69' : '#ffebaf';
   for (const {x,y,w} of L.pits) {
-    if (x>cx+W || x+w<cx || y>cy+H+105) continue;
+    if (x>cx+W+110 || x+w<cx-110 || y>cy+H+165) continue;
     const sheet=shoal(im,key);
     const drift=water ? Math.sin(now*1.8+x)*5 : Math.cos(now*.5+y)*4;
     const h=water ? 232 : 318, top=y+drift-(water ? 57 : 112);
@@ -3371,8 +3747,8 @@ function getChunk(layer, i, j, paintNow) {
   const c0 = Math.floor(i * CH / TS) - 1, r0 = Math.floor(j * CH / TS) - 1, c1 = Math.floor((i + 1) * CH / TS) + 1, r1 = Math.floor((j + 1) * CH / TS) + 1; let any = false;
   for (let r = Math.max(0, r0); r <= Math.min(L.rows - 1, r1) && !any; r++) for (let c = Math.max(0, c0); c <= Math.min(L.cols - 1, c1); c++) if ((layer === 'b' ? L.back : L.grid)[r][c] !== ' ') { any = true; break; }
   if (!any) cv = null; else { cv = document.createElement('canvas'); cv.width = cv.height = CH * chunkScale; const g = cv.getContext('2d'); g.scale(chunkScale, chunkScale); g.translate(-i * CH, -j * CH); (layer === 'b' ? paintBack : paintFront)(g, c0, r0, c1, r1); }
-  // At most 60 chunks are needed by the viewport and its warm-up ring.
-  if (chunkCache.size >= 72) chunkCache.delete(chunkCache.keys().next().value);
+  // At most 72 chunks are needed by the widest view and its warm-up ring.
+  if (chunkCache.size >= 88) chunkCache.delete(chunkCache.keys().next().value);
   chunkCache.set(key, cv);
   return cv;
 }
@@ -3399,9 +3775,9 @@ function prepareStart(L) {
   }
   whenIdle(next);
 }
-function drawChunks(layer, cx, cy) {
+function drawChunks(layer, cx, cy, w = W, h = H) {
   const L=G.level; resetChunks(L);
-  const i0 = Math.floor(cx / CH), i1 = Math.floor((cx + W) / CH), j0 = Math.floor(cy / CH), j1 = Math.floor((cy + H) / CH), ok = (i, j) => i >= 0 && j >= 0 && i * CH < L.width && j * CH < L.height + CH;
+  const i0 = Math.floor(cx / CH), i1 = Math.floor((cx + w) / CH), j0 = Math.floor(cy / CH), j1 = Math.floor((cy + h) / CH), ok = (i, j) => i >= 0 && j >= 0 && i * CH < L.width && j * CH < L.height + CH;
   for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { if (!ok(i, j)) continue; const cv = getChunk(layer, i, j, true); if (cv) ctx.drawImage(cv, i * CH, j * CH, CH + .5, CH + .5); }
   // paint one chunk of the surrounding ring per frame so scrolling never has to paint a whole column at once
   if (layer === 'f') { let budget = 1; for (let j = j0 - 1; j <= j1 + 1 && budget; j++) for (let i = i0 - 1; i <= i1 + 1 && budget; i++) { if (!ok(i, j)) continue; for (const ly of ['f', 'b']) if (budget && getChunk(ly, i, j, false) === undefined) { getChunk(ly, i, j, true); budget--; } } }
@@ -3829,8 +4205,9 @@ function fallbackCheckpoint(c) { ctx.save(); ctx.translate(c.x, c.y); ctx.fillSt
 function fallbackPod(n) { if (n.rescued) return; ctx.save(); ctx.translate(n.x, n.y + Math.sin(G.clock * 3 + n.id) * 3); glow(0, -40, 110, '#b7f7c1', .18); ctx.fillStyle = 'rgba(1,20,28,.35)'; ctx.beginPath(); ctx.ellipse(0, -2, 29, 7, 0, 0, Math.PI * 2); ctx.fill(); box(-28, -66, 56, 64, '#e1c780', '#192e36', 18, 3); box(-23, -61, 46, 38, '#416f76', '#172f39', 16, 2); ctx.fillStyle = ['#b2e4a1', '#f2a8bc', '#f0cb6a'][n.kind]; ctx.beginPath(); ctx.ellipse(0, -43, 16, 12, 0, 0, Math.PI * 2); ctx.fill(); const look = clamp((G.player.x - n.x) / 200, -1, 1) * 2; ctx.fillStyle = '#fcf2d5'; ctx.beginPath(); ctx.arc(-6, -47, 6, 0, Math.PI * 2); ctx.arc(6, -47, 6, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#143439'; ctx.beginPath(); ctx.arc(-6 + look, -46, 2.2, 0, Math.PI * 2); ctx.arc(6 + look, -46, 2.2, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#fdedbc'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-9, -13); ctx.lineTo(9, -13); ctx.moveTo(0, -22); ctx.lineTo(0, -5); ctx.stroke(); const bob = Math.sin(G.clock * 5) * 4; box(-14, -100 + bob, 28, 23, '#b9edbd', '#1c423f', 5); text('!', 0, -83 + bob, 19, '#173b38', 'center', 900); text(n.name, 0, -108, 11, '#d0f4c8', 'center', 900); ctx.restore(); }
 function pickups(cx, cy) {
   for (const i of G.level.pickups) {
-    if (i.taken || i.x < cx - 40 || i.x > cx + W + 40 || i.y < cy - 60 || i.y > cy + H + 60) continue; const y = i.y + Math.sin(G.clock * 3.5 + i.x * .02) * 5;
+    if (i.taken || i.x < cx - 150 || i.x > cx + W + 150 || i.y < cy - 130 || i.y > cy + H + 130) continue; const y = i.y + Math.sin(G.clock * 3.5 + i.x * .02) * 5;
     if (i.kind === 'postcard') { postcardPickup(i,y); continue; }
+    if (i.kind === 'breath') { breathPickup(i, y); continue; }
     if (images[painting(i.kind)]) { paintedPickup(i, y); continue; }
     if (i.kind === 'tag') { ctx.save(); ctx.translate(i.x, y); ctx.rotate(Math.sin(G.clock * 2 + i.x) * .12); ctx.scale(.78 + Math.abs(Math.sin(G.clock * 1.8 + i.x * .01)) * .22, 1); box(-10, -14, 20, 28, '#edbc63', '#5e442b', 3, 2); ctx.fillStyle = '#624e34'; ctx.beginPath(); ctx.arc(0, -7, 2.5, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#fff1b5'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-5, 2); ctx.lineTo(5, 2); ctx.moveTo(-5, 7); ctx.lineTo(3, 7); ctx.stroke(); ctx.restore(); }
     else if (i.kind === 'pressure') { box(i.x - 11, y - 17, 22, 34, '#65b4ad', '#183d48', 5, 2); box(i.x - 7, y - 22, 14, 7, '#ebc37e', '#17343d', 2); ctx.fillStyle = '#edecd0'; ctx.fillRect(i.x - 8, y - 5, 16, 5); ctx.fillStyle = '#b5f3db'; ctx.fillRect(i.x - 3, y + 3, 6, 8); }
@@ -3861,7 +4238,7 @@ const wayfinding = [
 ];
 function directions(L,vis) {
   if (!images.paint_arrow) return;
-  for (const [col,row,turn] of wayfinding[L.index]) {
+  for (const [col,row,turn] of [...wayfinding[L.index], ...L.arrows]) {
     const x = col * TS, y = row * TS;
     if (!vis(x,y)) continue;
     ctx.save(); ctx.translate(x,y); ctx.rotate(turn * Math.PI / 2);
@@ -3971,6 +4348,188 @@ function current(q,cy) {
     guiBadge('HOLD ' + actionKey('jump'),x+w/2,py,'#84fff0',23);
   }
 }
+// Conveyors reuse the district's own deck, with lit arrows running along it.
+function beltTop(q, cx) {
+  const art = images[painting(G.level.art + '_deck')], dir = Math.sign(q.vx), pitch = 58, t = reducedMotion ? 0 : G.time;
+  ctx.save(); ctx.beginPath(); ctx.roundRect(q.x, q.y - 3, q.w, 40, 10); ctx.clip();
+  if (art) ctx.drawImage(art, q.x, q.y - 2, q.w, Math.max(38, Math.min(54, q.w * art.height / art.width)));
+  ctx.fillStyle = '#081523d0'; ctx.fillRect(q.x, q.y - 3, q.w, 27);
+  ctx.fillStyle = '#ffd36a'; ctx.fillRect(q.x, q.y - 3, q.w, 3); ctx.fillStyle = '#0a1c26'; ctx.fillRect(q.x, q.y + 23, q.w, 3);
+  const run = mod(t * q.vx, pitch);
+  for (let x = Math.floor((Math.max(q.x, cx - 200) - q.x) / pitch) * pitch - pitch; x < Math.min(q.w, cx + W + 200 - q.x) + pitch; x += pitch) {
+    ctx.save(); ctx.translate(q.x + x + run, q.y + 11); ctx.scale(dir, 1);
+    if (images.paint_arrow) ctx.drawImage(images.paint_arrow, -15, -10, 30, 20); else label('»', 0, 0, 26, '#8dffe0');
+    ctx.restore();
+  }
+  ctx.restore();
+  for (const x of [q.x + 14, q.x + q.w - 14]) { // rollers
+    ctx.save(); ctx.translate(x, q.y + 13); ctx.rotate(t * q.vx / 14);
+    box(-13, -13, 26, 26, '#b98a45', '#0a1c26', 13, 3); ctx.fillStyle = '#0a1c26'; ctx.fillRect(-10, -1.5, 20, 3); ctx.fillRect(-1.5, -10, 3, 20); ctx.restore();
+  }
+}
+// Currents: bubbles and streaks that travel exactly as fast as they push. A breathing current changes colour as it turns.
+function flowField(q, cx, cy) {
+  if (q.belt) return;
+  const speed = Math.hypot(q.vx, q.vy) || 1, ux = q.vx / speed, uy = q.vy / speed, k = q.k, force = Math.abs(k);
+  const out = k >= 0, tone = out ? '#9ffcf0' : '#ffb38c', t = reducedMotion ? 0 : G.time;
+  // Integrate the push so that streaks never jump when the current turns.
+  if (q.period) { q.run = (q.run || 0) + k * clamp(G.time - (q.seen ?? G.time), 0, .05); q.seen = G.time; } else q.run = t;
+  const { x, y, w, h } = q, n = Math.min(46, Math.round(w * h / 17000) + 6);
+  ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+  ctx.globalAlpha = .05 + .13 * force; ctx.fillStyle = tone; ctx.fillRect(x, y, w, h);
+  for (let i = 0; i < n; i++) {
+    const a = hash(i, q.x | 0), b = hash(i, (q.y | 0) + 9), v = speed * (.75 + .5 * a), run = reducedMotion ? 0 : q.run * v;
+    const px = x + mod(a * w * 7 + ux * run, w), py = y + mod(b * h * 7 + uy * run, h);
+    if (px < cx - 120 || px > cx + W + 120 || py < cy - 80 || py > cy + H + 80) continue;
+    ctx.globalAlpha = (.2 + .7 * force) * (.45 + .55 * a);
+    if (i % 3 === 0 && images.paint_bubble) { const s = 12 + 24 * b; fit(images.paint_bubble, px, py, s, s); continue; }
+    const len = (18 + 72 * a) * (.15 + force) * (out ? 1 : -1);
+    ctx.strokeStyle = tone; ctx.lineWidth = 2 + 3.5 * b; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px - ux * len, py - uy * len); ctx.stroke();
+  }
+  if (images.paint_arrow && force > .25) {
+    const gap = 300; ctx.globalAlpha = .85 * force;
+    for (let gx = gap / 2; gx < Math.max(w, gap); gx += gap) for (let gy = Math.min(h / 2, gap / 2); gy < h; gy += gap) {
+      const px = x + mod(gx + (reducedMotion ? 0 : q.run * q.vx * .4), Math.max(w, 1)), py = y + mod(gy + (reducedMotion ? 0 : q.run * q.vy * .4), Math.max(h, 1));
+      ctx.save(); ctx.translate(px, py); ctx.rotate(Math.atan2(uy * k, ux * k)); ctx.drawImage(images.paint_arrow, -27, -18, 54, 36); ctx.restore();
+    }
+  }
+  ctx.restore();
+}
+// A glass post tube with brass collars. Bubbles or letters rush through it the way Clax will go.
+function postTube(q) {
+  const path = () => { ctx.beginPath(); q.pts.forEach((a, i) => i ? ctx.lineTo(a.x, a.y) : ctx.moveTo(a.x, a.y)); };
+  const stroke = (w, c) => { path(); ctx.lineWidth = w; ctx.strokeStyle = c; ctx.stroke(); };
+  ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'butt';
+  stroke(112, '#06121fe8'); stroke(102, '#a9763a'); stroke(94, '#0b2433'); stroke(86, '#1d5a69c0'); stroke(60, '#2f8590a0');
+  const total = q.at.at(-1), t = reducedMotion ? 0 : G.time, art = images[painting(q.cargo)];
+  for (let i = 0, n = Math.floor(total / 210); i < n; i++) {
+    const a = P.tubeAt(q, mod(i * total / n + t * q.speed * .55, total));
+    ctx.save(); ctx.globalAlpha = .75; ctx.translate(a.x, a.y); ctx.rotate(Math.atan2(a.dy, a.dx) + Math.sin(t * 6 + i) * .3); fit(art, 0, 0, 40, 40); ctx.restore();
+  }
+  ctx.save(); ctx.translate(-13, -19); stroke(9, '#d9fff43d'); ctx.restore();
+  for (let s = 0; s <= total + 1; s += Math.max(150, total / Math.round(total / 260))) {
+    const a = P.tubeAt(q, Math.min(total, s));
+    ctx.save(); ctx.translate(a.x, a.y); ctx.rotate(Math.atan2(a.dy, a.dx));
+    box(-13, -61, 26, 122, '#c18a41', '#0a1826', 7, 4); ctx.fillStyle = '#ffe3a0'; ctx.fillRect(-7, -56, 5, 112);
+    ctx.restore();
+  }
+  const a = q.pts[0], z = q.pts.at(-1), near = !G.player.tube && Math.hypot(a.x - G.player.x, a.y - G.player.y + 55) < 330;
+  glow(a.x, a.y, 150, '#6bffe3', .4 + .14 * Math.sin(G.clock * 5)); glow(z.x, z.y, 120, '#ffd36a', .3);
+  if (images.paint_porthole) { image('paint_porthole', a.x - 68, a.y - 66, 136, 132, false, .96); image('paint_porthole', z.x - 58, z.y - 56, 116, 112, false, .9); }
+  ctx.save(); ctx.translate(a.x, a.y); ctx.rotate(Math.atan2(q.pts[3].y - a.y, q.pts[3].x - a.x));
+  if (images.paint_arrow) ctx.drawImage(images.paint_arrow, -30 + 6 * Math.sin(G.clock * 7), -20, 60, 40); ctx.restore();
+  if (near) label('IN!', a.x, a.y - 96 + Math.sin(G.clock * 5) * 4, 30, '#8dffe0', 'center', 140, 6, true);
+  ctx.restore();
+}
+// The stamp hangs from its own chain, shivers before it drops and leaves its verdict on the floor.
+function stampPress(q) {
+  const foot = q.y - (1 - q.down) * q.rise, art = images.paint_stamp, shiver = q.warn ? Math.sin(G.time * 62) * 4.5 * q.warn : 0, h = q.w * 1.12;
+  ctx.save();
+  if (q.warn || q.down > .6) {
+    const g = ctx.createLinearGradient(0, q.y - q.rise, 0, q.y), a = q.warn || q.down; g.addColorStop(0, '#ff6b3a00'); g.addColorStop(1, `rgba(255,84,40,${.42 * a})`);
+    ctx.fillStyle = g; ctx.fillRect(q.x - q.w / 2, q.y - q.rise, q.w, q.rise);
+  }
+  const age = G.time - (q.ink ?? -9);
+  if (age < 2.2) { ctx.save(); ctx.globalAlpha = clamp((2.2 - age) * 1.4, 0, .95); ctx.translate(q.x, q.y - 26); ctx.rotate(-.07); label(q.word, 0, 0, 30, '#ff4b3e', 'center', q.w + 70, 5, true); ctx.restore(); }
+  chainLine(q.x - q.w * .16, foot - h - q.rise * .55 - 120, foot - h + 22); chainLine(q.x + q.w * .16, foot - h - q.rise * .55 - 120, foot - h + 22);
+  ctx.translate(q.x + shiver, foot); const sq = q.hot ? 1.1 : 1; ctx.scale(sq, 2 - sq);
+  if (art) ctx.drawImage(ink(art, 'foe').cv, -q.w * .56, -h, q.w * 1.12, h * 1.03); else box(-q.w / 2, -h, q.w, h, '#a33b34', '#10131f', 8, 4);
+  ctx.restore();
+  if (q.warn > .1) label('!', q.x, q.y - 40 - q.rise * .1, 44, '#ffcf5c', 'center', 60, 7, true);
+}
+// Whatever is coming fills the left of the screen: a dark front, a crowd of paintings and one large leader.
+function pursuer(q, cx, cy) {
+  if (q.kind !== 'swarm' || q.state === 'idle') return;
+  const age = q.state === 'done' ? G.time - q.over : 0; if (age > 1) return;
+  const x = q.front - age * 900, p = G.player, t = G.time, left = cx - 200; if (x < left - 260) return;
+  ctx.save(); ctx.globalAlpha = 1 - age;
+  const g = ctx.createLinearGradient(x - 420, 0, x + 40, 0); g.addColorStop(0, q.tint); g.addColorStop(.55, q.tint + 'd8'); g.addColorStop(1, q.tint + '00');
+  ctx.fillStyle = g; ctx.fillRect(left - 60, cy - 120, Math.max(0, x + 100 - left), H + 240);
+  const arts = q.art.map(id => images[painting(id)]).filter(Boolean);
+  if (arts.length) for (let i = 0; i < 46; i++) {
+    const a = hash(i, 5), b = hash(i, 17), back = 30 + Math.pow(a, .8) * 520, s = 58 + 74 * hash(i, 29);
+    const px = x - back + Math.sin(t * (3 + 4 * b) + i) * 38, py = cy - 60 + mod(b * (H + 120) + Math.sin(t * 2.2 + i * 1.7) * 60 + cy * .12, H + 120);
+    if (px < left || px > cx + W + 200) continue;
+    ctx.save(); ctx.translate(px, py); ctx.rotate(Math.sin(t * (6 + 5 * a) + i) * .5); fit(arts[i % arts.length], 0, 0, s, s, 'foe'); ctx.restore();
+  }
+  const lead = images[painting(q.lead)];
+  if (lead) {
+    q.lag = lerp(q.lag ?? p.y - 90, p.y - 90, .06);
+    const bite = 1 + .1 * Math.abs(Math.sin(t * 9));
+    ctx.translate(x - q.size * .36, q.lag); ctx.rotate(Math.sin(t * 5) * .07); glow(0, 0, q.size * .8, '#ff7a4a', .3);
+    ctx.scale(bite, 2 - bite); fit(lead, 0, 0, q.size, q.size, 'boss');
+  }
+  ctx.restore();
+}
+// Rising water in front of the scenery and, more faintly, in front of Clax.
+function floodWater(q, cx, cy, front) {
+  if (q.kind !== 'flood' || q.state === 'idle' || q.level > cy + H + 140) return;
+  const key = G.level.art, light = vistas[key].light, t = reducedMotion ? 0 : G.time, x0 = Math.max(q.x0, cx - 130), x1 = Math.min(q.x1, cx + W + 130); if (x1 <= x0) return;
+  const top = q.level + Math.sin(t * 2.2) * 5, im = images['vista_' + key + '_below'];
+  ctx.save(); ctx.beginPath(); ctx.moveTo(x0, cy + H + 200);
+  for (let x = x0; x <= x1 + 19; x += 20) ctx.lineTo(Math.min(x, x1), top + Math.sin(x * .021 + t * 3.4) * 7 + Math.sin(x * .047 - t * 2.3) * 4);
+  ctx.lineTo(x1, cy + H + 200); ctx.closePath(); ctx.clip();
+  if (!front && im) { const h = 300, w = h * im.width / im.height, off = mod(t * 26 + q.x0, w); for (let x = q.x0 - off; x < x1; x += w) if (x + w > x0) ctx.drawImage(im, x, top - 8, w + 1, h); ctx.fillStyle = vistas[key].tint; ctx.fillRect(x0, top + 288, x1 - x0, H + 400); }
+  const g = ctx.createLinearGradient(0, top, 0, top + 340); g.addColorStop(0, rgba(vistas[key].tint, front ? .3 : .1)); g.addColorStop(1, rgba(vistas[key].tint, front ? .74 : .9)); ctx.fillStyle = g; ctx.fillRect(x0, top - 20, x1 - x0, H + 420);
+  ctx.restore();
+  if (front) { ctx.save(); ctx.strokeStyle = light; ctx.lineWidth = 5; ctx.globalAlpha = .85; ctx.beginPath(); for (let x = x0; x <= x1; x += 20) ctx.lineTo(x, top + Math.sin(x * .021 + t * 3.4) * 7 + Math.sin(x * .047 - t * 2.3) * 4); ctx.stroke(); ctx.restore(); }
+}
+function breathPickup(i, y) {
+  const known = caught(G.level.index, i.breath.index), t = G.clock * 2 + i.x, s = 78 + Math.sin(t) * 5;
+  ctx.save(); ctx.translate(i.x + Math.sin(t * .7) * 5, y);
+  glow(0, 0, 118, known ? '#7aa7b8' : '#9ffcf0', .5);
+  if (images.paint_bubble) fit(images.paint_bubble, 0, 0, s, s); else { ctx.strokeStyle = '#daffff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, s / 2, 0, Math.PI * 2); ctx.stroke(); }
+  ctx.globalAlpha = known ? .6 : 1; label('“…”', 0, 5, 36, '#eaffff', 'center', 70, 5, true);
+  ctx.restore();
+}
+// Darkness is drawn at a quarter of the resolution, then lamps are cut out of it.
+const shade = document.createElement('canvas'), shadeCtx = shade.getContext('2d'), beam = document.createElement('canvas');
+shade.width = W / 4; shade.height = H / 4; beam.width = beam.height = 128;
+{ const g = beam.getContext('2d'), r = g.createRadialGradient(64, 64, 4, 64, 64, 64); r.addColorStop(0, '#000'); r.addColorStop(.45, '#000b'); r.addColorStop(1, '#0000'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); }
+function nightfall(L, p, vx, vy, z) {
+  if (G.night < .01) return;
+  const g = shadeCtx; g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, W / 4, H / 4);
+  g.fillStyle = `rgba(3,5,22,${G.night})`; g.fillRect(0, 0, W / 4, H / 4); g.globalCompositeOperation = 'destination-out';
+  const lamp = (x, y, r, a = 1) => { const sx = (x - vx) * z / 4, sy = (y - vy) * z / 4, s = r * z / 4; if (sx < -s || sy < -s || sx > W / 4 + s || sy > H / 4 + s) return; g.globalAlpha = a; g.drawImage(beam, sx - s, sy - s, s * 2, s * 2); };
+  lamp(p.x, p.y - 80, 330); lamp(p.x + p.facing * 210, p.y - 70, 270, .85);
+  for (const c of L.checkpoints) lamp(c.x, c.y - 120, 250);
+  for (const n of L.npcs) if (!n.rescued) lamp(n.x, n.y - 60, 230);
+  for (const i of L.pickups) if (!i.taken) lamp(i.x, i.y, i.kind === 'tag' ? 74 : i.kind === 'breath' ? 190 : 130, .85);
+  for (const h of L.hooks) lamp(h.x, h.y, 130, .8);
+  for (const s of L.springs) lamp(s.x, s.y - 20, 120, .8);
+  for (const q of L.whales) if (q.state !== 'gone') lamp(q.x, q.y - 50, 270);
+  for (const q of L.movers) if (!q.absent) lamp(q.x + q.w / 2, q.y, q.w * .62 + 40, .62);
+  for (const q of L.tubes) for (const a of [q.pts[0], q.pts.at(-1)]) lamp(a.x, a.y, 210);
+  for (const q of L.presses) lamp(q.x, q.y - 40, 190, .35 + .6 * Math.max(q.warn, q.down));
+  for (const e of L.enemies) if (!e.dead) lamp(e.x, e.y - e.h * .6, 130, .7);
+  for (const b of G.bullets) lamp(b.x, b.y, 130);
+  for (const w of G.waves) lamp(w.x, w.y, 210);
+  for (const e of G.effects) lamp(e.x, e.y, 300, clamp(e.life / e.max, 0, 1));
+  for (const q of L.chases) if (q.state === 'run' && q.kind === 'swarm') lamp(q.front - 60, q.lag ?? p.y - 80, 430);
+  for (const d of L.deco) if (d.t === 'lamp' || d.t === 'bulbs') lamp(d.x + (d.w || 0) * TS / 2, d.t === 'lamp' ? d.y - (d.hang ? -58 : 150) : d.y, d.t === 'lamp' ? 270 : (d.w || 4) * TS * .7, .9);
+  g.globalAlpha = 1; ctx.drawImage(shade, 0, 0, W, H);
+}
+// An old cartoon trick: the picture closes on Clax and opens on him again.
+function iris(x, y) {
+  const open = (G.clock - (G.opened ?? -9)) / .5, shut = G.deathTimer > 0 ? clamp(G.deathTimer / .42, 0, 1) : 1;
+  const k = Math.min(shut, open >= 1 ? 1 : clamp(open, 0, 1)); if (k >= 1) return;
+  if (reducedMotion) { ctx.fillStyle = `rgba(4,9,18,${1 - k})`; ctx.fillRect(0, 0, W, H); return; }
+  const r = 1500 * k * k;
+  ctx.save(); ctx.beginPath(); ctx.rect(-4, -4, W + 8, H + 8); ctx.arc(x, y, r, 0, Math.PI * 2, true); ctx.fillStyle = '#04080f'; ctx.fill('evenodd');
+  if (r > 6) { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.lineWidth = 12; ctx.strokeStyle = '#c18a41'; ctx.stroke(); ctx.lineWidth = 4; ctx.strokeStyle = '#ffe3a0'; ctx.stroke(); }
+  ctx.restore();
+}
+// The foreman's name arrives in the last quiet moment before the fight.
+function bossCard(b) {
+  if (!(b.intro > 0) || b.dead) return;
+  const t = 1.9 - b.intro, k = clamp(t / .22, 0, 1), out = clamp(b.intro / .25, 0, 1), slide = (1 - (1 - k) ** 3) * out;
+  ctx.save(); ctx.fillStyle = '#04080f'; ctx.fillRect(0, 0, W, 58 * slide); ctx.fillRect(0, H - 58 * slide, W, 58);
+  ctx.globalAlpha = Math.min(1, k * 1.4) * out; ctx.translate(W / 2 + (reducedMotion ? 0 : (1 - k) * -420 + t * 10), 556); ctx.transform(1, -.035, -.12, 1, 0, 0);
+  ctx.fillStyle = '#d8382e'; ctx.fillRect(-W, -52, W * 2, 100); ctx.fillStyle = '#ffce50'; ctx.fillRect(-W, 48, W * 2, 7); ctx.fillRect(-W, -59, W * 2, 7);
+  label(b.name, 0, -12, 66, '#fff6dc', 'center', 1050, 9, true); label(b.title, 0, 32, 25, '#ffe28c', 'center', 900, 5);
+  ctx.restore();
+}
 function hookRing(h) {
   const p = G.player, near = !p.swing && !p.grounded && P.nearestHook(G.level, p) === h, held2 = p.swing && p.swing.hook === h;
   chainLine(h.x, Math.min(h.anchorY, h.y - 60), h.y - 22, 0);
@@ -3985,7 +4544,31 @@ function hookRing(h) {
   if (near) { box(-17, 34, 34, 22, 'rgba(8,28,37,.85)', '#ffe19d', 5, 1.5); text('J', 0, 51, 14, '#ffe19d', 'center', 900); }
   ctx.restore();
 }
+// A bar of the anthem. Both sets are always visible: the resting one lies flat and outlined, then
+// swells a moment before it is safe, so the next hop can be read before it exists.
+function beatDeck(q) {
+  const on = !q.absent, art = images.paint_fortress_lift && G.level.art === 'fortress' ? images.paint_fortress_lift : images[painting(G.level.art + '_lift')] || images.paint_moving;
+  const x = q.x + q.w / 2, tone = q.group % 2 ? '#7fe9ff' : '#ffd15c';
+  const soon = on ? 0 : clamp(1 - q.wait / .55, 0, 1), late = on ? clamp(1 - q.left / .5, 0, 1) : 0;
+  const pop = Math.max(0, 1 - (G.time - (q.pop ?? -9)) / .22), h = art ? q.w * art.height / art.width : 30;
+  ctx.save(); ctx.translate(x, q.y);
+  if (on) {
+    const shiver = late ? Math.sin(G.time * 70) * 2.2 * late : 0;
+    glow(0, 8, q.w * .62, tone, .2 + pop * .4);
+    ctx.translate(shiver, 0); ctx.scale(1 + pop * .13, 1 + pop * .3 - late * .16);
+    if (art) ctx.drawImage(art, -q.w / 2, -h * .02, q.w, h); else box(-q.w / 2, 0, q.w, 26, tone, '#10232c', 9, 3);
+    ctx.fillStyle = tone; ctx.fillRect(-q.w / 2 + 7, 0, q.w - 14, 4);
+  } else {
+    ctx.globalAlpha = .28 + soon * .4;
+    ctx.save(); ctx.scale(1 - .05 * (1 - soon), .2 + soon * .5);
+    if (art) ctx.drawImage(art, -q.w / 2, 0, q.w, h); ctx.restore();
+    ctx.setLineDash([13, 9]); ctx.lineDashOffset = -G.clock * 22; ctx.lineWidth = 3; ctx.strokeStyle = tone; ctx.globalAlpha = .55 + soon * .45;
+    ctx.beginPath(); ctx.roundRect(-q.w / 2 + 3, 2, q.w - 6, 24, 9); ctx.stroke(); ctx.setLineDash([]);
+  }
+  ctx.restore();
+}
 function mover(q) {
+  if (q.kind === 'beat') return beatDeck(q);
   if (q.absent > 0) return; const b = G.level.biome; ctx.save(); if (q.timer > 0) ctx.translate(Math.sin(G.time * 83) * 2, Math.cos(G.time * 61) * 1.5);
   const x = q.x, y = q.y, w = q.w, cel = images[painting(q.kind)];
   const lift = images[painting(G.level.art + '_lift')];
@@ -4293,7 +4876,8 @@ function radioHUD() {
   const h = 45 + lines.length * (size + 3), x = (W - w) / 2, y = touch ? 125 : H - h - 18;
   ctx.save(); ctx.globalAlpha = Math.min(1, G.speechTimer / .25);
   box(x, y, w, h, '#071426ed', '#12293b', 14, 3);
-  fit(faceImage(speaker), x + 42, y + h * .46, 96, 94);
+  if (G.speech.breath) { glow(x + 42, y + h * .46, 80, '#9ffcf0', .6); fit(images.paint_bubble, x + 42, y + h * .46, 92 + Math.sin(G.clock * 5) * 5, 92); }
+  else fit(faceImage(speaker), x + 42, y + h * .46, 96, 94);
   label(speaker, x + 100, y + 20, size - 1, col, 'left');
   lines.forEach((line, i) => text(line, x + 100, y + 30 + (i + 1) * (size + 3), size, '#fff5dc', 'left'));
   ctx.restore();
@@ -4337,44 +4921,60 @@ let lastDraw = performance.now();
 function draw(a = 1) {
   const start = performance.now(), fdt = clamp((start - lastDraw) / 1000, 0, .05); lastDraw = start;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = '#07141e'; ctx.fillRect(0, 0, canvas.width / dpr, canvas.height / dpr); ctx.translate(viewX, viewY); ctx.scale(viewScale, viewScale); ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip();
-  const menu = !G.player || ['title', 'stages', 'log', 'album', 'settings', 'guide','dialogue'].includes(G.mode), cx = menu ? G.clock * 12 : lerp(G.camera.px, G.camera.x, a), cy = menu ? Math.max(0, G.level.height - H - 200) : lerp(G.camera.py, G.camera.y, a);
+  const menu = !G.player || ['title', 'stages', 'log', 'album', 'breaths', 'settings', 'guide','dialogue'].includes(G.mode), cx = menu ? G.clock * 12 : lerp(G.camera.px, G.camera.x, a), cy = menu ? Math.max(0, G.level.height - H - 200) : lerp(G.camera.py, G.camera.y, a);
   if (menu || !panorama(cx, cy, G.clock)) backdrop(cx, cy, G.clock);
   if (menu) { ctx.fillStyle = 'rgba(5,20,29,.28)'; ctx.fillRect(0, 0, W, H); }
   else {
-    const L = G.level, p = G.player; ctx.save(); if (G.shake > 0) ctx.translate(Math.sin(G.clock * 93) * G.shake * .65, Math.cos(G.clock * 119) * G.shake * .5); ctx.translate(-Math.round(cx * 2) / 2, -Math.round(cy * 2) / 2);
+    const L = G.level, p = G.player; ctx.save(); if (G.shake > 0) ctx.translate(Math.sin(G.clock * 93) * G.shake * .65, Math.cos(G.clock * 119) * G.shake * .5); 
+    // Zoom about the middle of the screen, without ever showing past the edge of the level.
+    const z = lerp(G.camera.pz, G.camera.zoom, a) + G.camera.punch, vw = W / z, vh = H / z;
+    const vx = z === 1 ? cx : clamp(cx + (W - vw) / 2, 0, L.width - vw), vy = z === 1 ? cy : clamp(cy + (H - vh) / 2, 0, L.height - vh);
+    ctx.scale(z, z); ctx.translate(-Math.round(vx * 2) / 2, -Math.round(vy * 2) / 2);
     const vis = (x, y, m = 140) => x > cx - m && x < cx + W + m && y > cy - m - 200 && y < cy + H + m + 200;
     for (const d of L.deco) if (['crane', 'tent'].includes(d.t) && vis(d.x, d.y, 700)) drawDeco(d, G.clock);
-    drawChunks('b', cx, cy); drawArena(L, cx); undertow(L,cx,cy,G.clock);
+    drawChunks('b', vx, vy, vw, vh); drawArena(L, cx); undertow(L,cx,cy,G.clock);
     for (const d of L.deco) if (!['crane', 'tent'].includes(d.t) && vis(d.x + (d.w || 0) * TS / 2, d.y, 200 + (d.w || d.len || 0) * TS)) drawDeco(d, G.clock);
     for (const q of L.movers) if (q.kind === 'wheel' && q.hub && vis(q.cx, q.cy, 900)) wheelFrame(q);
     for (const q of L.movers) if (q.kind === 'rail' && vis(q.baseX,q.baseY,q.span)) rollerRail(q);
     for (const q of L.flues) if (vis(q.x,q.y,q.h)) current(q,cy);
+    for (const q of L.flows) if (vis(q.x + q.w / 2, q.y + q.h / 2, 200 + Math.max(q.w, q.h) / 2)) flowField(q, cx, cy);
+    for (const q of L.chases) floodWater(q, cx, cy, false);
     directions(L,vis);
     for (const s of L.signs) if (vis(s.x, s.y)) sign(s); for (const c of L.checkpoints) if (vis(c.x, c.y)) checkpoint(c);
-    exitDoor(); drawChunks('f', cx, cy);
+    exitDoor(); drawChunks('f', vx, vy, vw, vh);
+    for (const q of L.tubes) if (q.pts.some(o => vis(o.x, o.y, 260))) postTube(q);
+    for (const q of L.flows) if (q.belt && vis(q.x + q.w / 2, q.y, 200 + q.w / 2)) beltTop(q, cx);
     for (const q of L.chutes) if (vis(q.x,q.y,310)) mailSlot(q);
-    ctx.save(); ctx.translate(cx,cy); foreground(cx,cy,G.clock,p); ctx.restore();
+    if (z > .99) { ctx.save(); ctx.translate(cx,cy); foreground(cx,cy,G.clock,p); ctx.restore(); }
     for (const q of L.movers) if (vis(q.x, q.y, 260)) mover(q); for (const h of L.hooks) if (vis(h.x, h.y, 500)) hookRing(h);
     for (const v of L.vents) if (vis(v.x, v.y)) vent(v); for (const s of L.springs) if (vis(s.x, s.y)) spring(s); for (const c of L.crates) if (vis(c.x, c.y)) crate(c);
     if (L.whistle && vis(L.whistle.x,L.whistle.y,380)) drawWhistle(L);
+    for (const q of L.presses) if (vis(q.x, q.y, 260)) stampPress(q);
     stuntWarning(L.boss,cx,cy);
     pickups(cx, cy); for (const q of L.whales) drawWhale(q);
     for (const n of L.npcs) if (vis(n.x, n.y)) npc(n);
     for (const e of L.enemies) if (vis(e.x, e.y, 200)) enemy(e, a); enemy(L.boss, a);
+    for (const q of L.chases) pursuer(q, cx, cy);
     if (p && G.deathTimer <= 0) {
       const x = lerp(p.px, p.x, a), y = lerp(p.py, p.y, a); if (G.mode === 'play' && G.hitstop <= 0) updateRig(p, fdt);
       if (p.grounded) { ctx.fillStyle = 'rgba(0,18,25,.3)'; ctx.beginPath(); ctx.ellipse(x, y + 2, 49, 7, 0, 0, Math.PI * 2); ctx.fill(); }
-      if (p.dashTime>0) jet(x,y,p);
-      drawLetter(); drawPlayer(x, y, p);
+      if (p.dashTime>0) {
+        jet(x,y,p);
+        if (!reducedMotion) for (const back of [96, 52]) { ctx.save(); ctx.globalAlpha = back > 60 ? .16 : .3; drawPlayer(x - p.facing * back * Math.min(1, (P.K.dashTime - p.dashTime) / .07), y, p); ctx.restore(); }
+      }
+      if (p.tube) { ctx.save(); ctx.translate(x, y - 55); ctx.scale(.62, .62); ctx.rotate(G.time * 7 * p.facing); ctx.translate(-x, 55 - y); drawPlayer(x, y, p); ctx.restore(); }
+      else { drawLetter(); drawPlayer(x, y, p); }
     }
     if (L.boss.helper && !L.boss.dead && !L.boss.vacuum) {
       const helper = L.boss.helper;
       bubble(faceImage(helper.n.name), helper.x, helper.y, 105);
     }
+    for (const q of L.chases) floodWater(q, cx, cy, true);
     effects(a); ctx.restore();
+    nightfall(L, p, vx, vy, z);
     // foreground: soft vignette keeps the eye on the play plane
     const vg = ctx.createRadialGradient(W / 2, H / 2, H * .45, W / 2, H / 2, H * .95); vg.addColorStop(0, 'rgba(3,10,18,0)'); vg.addColorStop(1, 'rgba(3,10,18,.42)'); ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
-    if (p) hud();
+    if (p) { if (G.mode === 'play') iris((p.x - vx) * z, (p.y - 62 - vy) * z); hud(); bossCard(L.boss); }
     if (['pause', 'clear', 'dialogue'].includes(G.mode)) { ctx.fillStyle = G.mode === 'dialogue' ? 'rgba(4,15,23,.34)' : 'rgba(4,15,23,.68)'; ctx.fillRect(0, 0, W, H); }
     if (G.deathTimer > 0) { ctx.fillStyle = `rgba(12,23,31,${.25 + Math.sin(G.deathTimer / .85 * Math.PI) * .25})`; ctx.fillRect(0, 0, W, H); text('EMERGENCY RELOCATION', 640, 335, 34, '#ffe0a4', 'center', 900); text('Please disregard the previous landing.', 640, 368, 16, '#b6d7cc', 'center', 500); }
   }

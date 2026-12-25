@@ -48,6 +48,21 @@ for (let i = 0; i < n; i++) {
       out.push(`No headroom on ${q.kind} at ${cr(q.x,q.y)}`);
     }
   }
+  // Second-act machinery. Belts and stamps need a floor, tubes need a clear way in and out, floods need a way up.
+  for (const q of L.flows) if (q.belt) for (let x = q.x + TS / 2; x < q.x + q.w; x += TS) {
+    if (!P.probe(L, x, q.y - 1.5, q.y + 1.5, true)) out.push(`belt has no floor at ${cr(x, q.y)}`);
+    if (P.boxSolid(L, x - 26, q.y - P.K.standH, x + 26, q.y - 2)) out.push(`No headroom on belt at ${cr(x, q.y)}`);
+  }
+  for (const q of L.flows) if (q.x < 0 || q.x + q.w > L.width || q.y < 0 || q.y + q.h > L.height) out.push(`current leaves the map at ${cr(q.x, q.y)}`);
+  for (const q of L.presses) {
+    if (!P.probe(L, q.x, q.y - 1.5, q.y + 1.5, true)) out.push(`stamp has no floor at ${cr(q.x, q.y)}`);
+    if (P.boxSolid(L, q.x - q.w * .45, q.y - q.rise - q.w, q.x + q.w * .45, q.y - 6)) out.push(`stamp hits terrain at ${cr(q.x, q.y)}`);
+    if (q.period < 2.2) out.push(`stamp leaves no time to pass at ${cr(q.x, q.y)}`);
+    for (const o of [...L.checkpoints, ...L.npcs, L.start]) if (Math.abs(o.x - q.x) < q.w * .5 + 60 && Math.abs(o.y - q.y) < 140) out.push(`stamp lands on a safe spot at ${cr(q.x, q.y)}`);
+  }
+  for (const q of L.tubes) for (const a of [q.pts[0], q.pts.at(-1)]) if (P.boxSolid(L, a.x - 24, a.y - 50, a.x + 24, a.y + 46)) out.push(`tube end in terrain at ${cr(a.x, a.y)}`);
+  for (const q of L.chases) if (q.x1 >= L.boss.gate || q.x0 >= q.x1 || q.y0 === q.y1) out.push(`chase runs into the arena at ${cr(q.x0, q.y0)}`);
+  if (L.cuts.some((c, i) => i && c <= L.cuts[i - 1]) || Math.abs(L.cuts.at(-1) * TS - L.boss.gate) > 6 * TS) out.push('Panorama boundaries out of order');
   if (L.pickups.filter(it => it.kind === 'postcard').length !== 1) out.push('Expected one hidden postcard');
   P.stepMovers(L, 0, 0);
   for (const q of L.whales) {
@@ -81,12 +96,12 @@ for (let i = 0; i < n; i++) {
   for (let j = 0; j < L.pickups.length; j++) {
     const a = L.pickups[j];
     for (const b of L.pickups.slice(j+1)) {
-      const min = a.kind === 'postcard' || b.kind === 'postcard' ? 86 : 47;
+      const min = [a.kind, b.kind].includes('postcard') ? 86 : [a.kind, b.kind].includes('breath') ? 70 : 47;
       if (Math.hypot(b.x-a.x, b.y-a.y) < min) out.push(`Overlapping ${a.kind} and ${b.kind} at ${cr(a.x,a.y)} / ${cr(b.x,b.y)}`);
     }
   }
   for (const it of L.pickups) if (P.pointSolid(L, it.x, it.y)) out.push(`pickup:${it.kind} IN TERRAIN at ${cr(it.x, it.y)}`);
-  for (const it of L.pickups) if (it.kind !== 'tag' && !onSurface(it.x, it.y + 56)) out.push(`pickup:${it.kind} FLOATING at ${cr(it.x, it.y)} (${gap(it.x, it.y + 56)})`);
+  for (const it of L.pickups) if (!['tag', 'breath'].includes(it.kind) && !onSurface(it.x, it.y + 56)) out.push(`pickup:${it.kind} FLOATING at ${cr(it.x, it.y)} (${gap(it.x, it.y + 56)})`);
   grounded('start', L.start); grounded('exit', L.exit, 40); if (L.boss) grounded('boss', L.boss.fly ? { x: L.boss.x, y: L.exit.y } : L.boss);
   bad += out.length;
   console.log(`[${i + 1}] ${L.name || L.biome.name}: ${out.length ? out.length + ' placement finding(s)' : 'clean'}`);
