@@ -188,6 +188,16 @@ if (require.main === module) (async () => {
     }
     })();
     await Promise.all([rest, wants('game') && game(browser, rest)]);
+    if (wants('game')) {
+      // The same, called sixty times a second with no painting in the way, for the two busiest scores.
+      const client = await pg.context().newCDPSession(pg), out = {};
+      for (const rate of [1, 4]) {
+        await client.send('Emulation.setCPUThrottlingRate', { rate });
+        for (const id of [1, 5]) out[`${themes[id]} boss, last stand${rate > 1 ? ', four times slower' : ''}`] = await pg.evaluate(async id => { const t = []; await perform({ id, length: 12, mood: { boss: true, phase: 2 }, hop: 1 / 60, bare: true, also: b => { const f = b.schedule; b.schedule = function () { const a = performance.now(); f.call(this); t.push(performance.now() - a); }; } }); const u = t.slice(240).sort((a, b) => a - b), k = x => +x.toFixed(2); return { frames: u.length, 'mean ms': k(u.reduce((a, b) => a + b, 0) / u.length), 'p95 ms': k(u[Math.floor(u.length * .95)]), 'max ms': k(u.at(-1)) }; }, id);
+      }
+      await client.send('Emulation.setCPUThrottlingRate', { rate: 1 }); console.log('\nschedule() at sixty frames a second'); console.table(out);
+      for (const [k, v] of Object.entries(out)) if (v['mean ms'] > 1.5) fail(`schedule() takes ${v['mean ms']} ms a frame: ${k}`);
+    }
     if (errors.length) fail('console: ' + errors.join(' | '));
   } finally { await browser.close(); }
   console.log(`\n${((Date.now() - began) / 1000).toFixed(0)} s`);
