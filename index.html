@@ -2257,7 +2257,7 @@ class Harbor {
     // Tempo leans toward where it is going, a third of the way each beat.
     let goal = T.bpm * ({ chase: 1.13, boss: phase > 1 ? 1.15 : 1.08, talk: .84, dark: .95 }[this.now.arr] || 1);
     if (this.locked && this.ctx.currentTime < this.locked.until) goal = this.locked.bpm;
-    this.tempo += (goal - this.tempo) * (this.tempo ? .35 : 1); this.sixteenth = 60 / this.tempo / T.beat; 
+    this.tempo += (goal - this.tempo) * (this.tempo ? .35 : 1); this.sixteenth = 60 / this.tempo / T.beat;
     if (this.lean) { this.next += this.lean * .4; this.lean *= .6; if (Math.abs(this.lean) < .003) this.lean = 0; }
     this.pulse = { at: this.next, len: 60 / this.tempo };
     return T;
