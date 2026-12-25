@@ -110,7 +110,7 @@ async function run() {
       assert.equal(await pg.textContent('#result-rank'), 'S');
     }
     console.table(results);
-    assert.equal(results.reduce((n, r) => n + r.rides, 0), 4);
+    assert.equal(results.reduce((n, r) => n + r.rides, 0), 6);
     for (const k of ['rings','denied','returns']) assert(results.some(r => r[k]), 'never triggered ' + k);
     await pg.click('#next-stage');
     await pg.reload();
@@ -133,7 +133,7 @@ async function run() {
     await pg.click('#dialogue-skip');
     assert(await pg.isVisible('#log-screen'));
     assert.deepEqual(errors, []);
-    console.log('PASS: six exits, 18 rescues, four rides, full ending, save and replay.');
+    console.log('PASS: six exits, 18 rescues, six rides, full ending, save and replay.');
   } finally {
     await browser.close();
   }

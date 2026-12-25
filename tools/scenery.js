@@ -24,7 +24,7 @@ async function testScenery() {
     check((await CLAX_POSES).every(Boolean), 'missing district art');
     const L = G.level, h = L.whistle;
     const panoramas = Object.keys(images).filter(id => id.startsWith('vista_'));
-    check(panoramas.length===5 && present('vista_'+L.art+'_below'), 'stale panorama '+panoramas);
+    check(panoramas.length===7 && present('vista_'+L.art+'_deep') && present('vista_'+L.art+'_far') && present('vista_'+L.art+'_below'), 'stale panorama '+panoramas);
     check(present('arena_'+L.art) && Object.keys(images).filter(id => id.startsWith('arena_')).length===1,
       'stale arena');
     check(present('paint_'+L.art+'_gag') && present('paint_'+L.art+'_whistle'), 'missing prop');

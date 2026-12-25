@@ -86,7 +86,7 @@ async function run() {
     await pg.goto(gameUrl());
     await pg.waitForFunction('window.CLAX_READY');
     const results=await pg.evaluate(recover);
-    assert.deepEqual(results,{pits:34, checkpoints:22, bosses:6, slots:5});
+    assert.deepEqual(results,{pits:57, checkpoints:48, bosses:6, slots:8});
     assert.deepEqual(errors,[]);
     console.log('PASS: all pit recoveries, wall kicks, checkpoints, boss retries and mail slots.',results);
   } finally {await browser.close();}

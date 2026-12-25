@@ -48,13 +48,13 @@ async function run() {
     await pg.reload();
     await pg.waitForFunction('window.CLAX_READY');
     await openAlbum();
-    assert.equal(await pg.textContent('#album-count'), '6 / 6 postcards  ·  24 views');
+    assert.equal(await pg.textContent('#album-count'), '6 / 6 postcards  ·  36 views');
     for (const i of searches.keys()) {
       await pg.locator('#album-stages button').nth(i).click();
       assert(await pg.isHidden('.postcard-clue'));
       await pg.click('#prev-view');
-      assert.match(await pg.textContent('#view-name'), /4 \/ 4/);
-      for (let j=0;j<4;j++) {
+      assert.match(await pg.textContent('#view-name'), /6 \/ 6/);
+      for (let j=0;j<6;j++) {
         await pg.click('#next-view');
         await pg.waitForFunction(() => {
           const im = document.getElementById('panorama');
@@ -64,10 +64,10 @@ async function run() {
         captions.add(await pg.textContent('#view-note'));
       }
     }
-    assert.equal(views.size,24);
-    assert.equal(captions.size,24);
+    assert.equal(views.size,36);
+    assert.equal(captions.size,36);
     assert.deepEqual(errors,[]);
-    console.log('PASS: six searches, 24 pictures, captions, paging and persistence.');
+    console.log('PASS: six searches, 36 pictures, captions, paging and persistence.');
   } finally {
     await browser.close();
   }
